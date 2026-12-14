@@ -1,0 +1,42 @@
+{
+  "schema_version": "v2_m1_stress_manifest_1.0",
+  "source_test_main_sha256": "5ee483cfdc59fcffa0322422429d27a628c8c5152801080599a5593666a2a559",
+  "max_seq_len": 768,
+  "files": {
+    "test_anon_tools.jsonl": {
+      "stress_key": "anon_tools",
+      "count": 300,
+      "sha256": "6b474415f5a6d5fd14ee13b63b118db5750d9c5fc5a9f70727a311fb43643897",
+      "normal_max_input_tokens": 639,
+      "strong_max_input_tokens": 678
+    },
+    "test_order_p0.jsonl": {
+      "stress_key": "order_p0",
+      "count": 300,
+      "sha256": "8dc1772faa1a2c32bd318c62a2372c5b4decb1c77104749b95988ee979e3b8ac",
+      "normal_max_input_tokens": 645,
+      "strong_max_input_tokens": 684
+    },
+    "test_order_p1.jsonl": {
+      "stress_key": "order_p1",
+      "count": 300,
+      "sha256": "dffb56c655a794aefe2957aa7dfe97780622b76176c5c7b2bd27b22eab43abf1",
+      "normal_max_input_tokens": 645,
+      "strong_max_input_tokens": 684
+    },
+    "test_order_p2.jsonl": {
+      "stress_key": "order_p2",
+      "count": 300,
+      "sha256": "931ee447caf8866084b96d9d506ec7ae454e4abc9913b8350b56023051828530",
+      "normal_max_input_tokens": 645,
+      "strong_max_input_tokens": 684
+    },
+    "test_hard_distractor.jsonl": {
+      "stress_key": "hard_distractor",
+      "count": 300,
+      "sha256": "669d6dffbff2ccfbae60b949b73c702ad847119168ff532c6a15e02f794b33e5",
+      "normal_max_input_tokens": 673,
+      "strong_max_input_tokens": 712
+    }
+  }
+}
