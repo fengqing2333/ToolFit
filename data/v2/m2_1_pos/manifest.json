@@ -1,0 +1,435 @@
+{
+  "schema_version": "v2_m2_1_pos_manifest_1.0",
+  "historical_source_sha256": {
+    "v1_train_s1": "fcd5e491685c47df15bfe34246e612f18e2534d849241467d5cf3a3fdddd4981",
+    "v1_train_s2": "42ea4fc82c85b83d0a27189899624256112a4fb659183e71d5bdd6e6af312476",
+    "v2_orig_train_smix": "8a194c9efadefa6c54fc9bd77fc4fc8c30e724c1a160d7489da2d795dd0de815"
+  },
+  "posonly_semantic_identity_audit": {
+    "pairs_checked": 360,
+    "s2_table_correspondence_units": 60,
+    "overall_slots": {
+      "callable": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "missing_arg": [
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    "per_source_slots": {
+      "S1": {
+        "callable": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "missing_arg": [
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "S2": {
+        "callable": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "missing_arg": [
+          15,
+          15,
+          15,
+          15
+        ]
+      }
+    }
+  },
+  "paired_token_checks": {
+    "smix_posonly_vs_orig": {
+      "pairs": 360,
+      "supervised_tokens": 6175,
+      "max_input_tokens": 671
+    },
+    "smix_balanced_vs_s1": {
+      "pairs": 360,
+      "supervised_tokens": 6175,
+      "max_input_tokens": 671
+    },
+    "smix_balanced_vs_s2": {
+      "pairs": 360,
+      "supervised_tokens": 6175,
+      "max_input_tokens": 671
+    },
+    "bal_n120_smix_vs_s1": {
+      "pairs": 120,
+      "supervised_tokens": 2067,
+      "max_input_tokens": 667
+    },
+    "bal_n120_smix_vs_s2": {
+      "pairs": 120,
+      "supervised_tokens": 2067,
+      "max_input_tokens": 667
+    },
+    "bal_n240_smix_vs_s1": {
+      "pairs": 240,
+      "supervised_tokens": 4119,
+      "max_input_tokens": 667
+    },
+    "bal_n240_smix_vs_s2": {
+      "pairs": 240,
+      "supervised_tokens": 4119,
+      "max_input_tokens": 667
+    }
+  },
+  "files": {
+    "dev_pos_1.jsonl": {
+      "count": 120,
+      "sha256": "a9d9a2e8e42964feff1b316ed35191757fe35b69d5b92d212917812c8eb19860",
+      "callable_slots": [
+        40,
+        0,
+        0,
+        0
+      ],
+      "missing_arg_slots": [
+        40,
+        0,
+        0,
+        0
+      ]
+    },
+    "dev_pos_2.jsonl": {
+      "count": 120,
+      "sha256": "c738b7dfef15eaee03d35cb32965eb39ad504544f5ebe0c23b906ebdd1632905",
+      "callable_slots": [
+        0,
+        40,
+        0,
+        0
+      ],
+      "missing_arg_slots": [
+        0,
+        40,
+        0,
+        0
+      ]
+    },
+    "dev_pos_3.jsonl": {
+      "count": 120,
+      "sha256": "ebc3c847ffb91c1bf24075aa9d7e5cc1452ff64c0799c90ab26cab84be3655d4",
+      "callable_slots": [
+        0,
+        0,
+        40,
+        0
+      ],
+      "missing_arg_slots": [
+        0,
+        0,
+        40,
+        0
+      ]
+    },
+    "dev_pos_4.jsonl": {
+      "count": 120,
+      "sha256": "d86ef7187568ce4d2c3aa5b8cc11e52d42b0beabb98d1871bc0f4fade57e24da",
+      "callable_slots": [
+        0,
+        0,
+        0,
+        40
+      ],
+      "missing_arg_slots": [
+        0,
+        0,
+        0,
+        40
+      ]
+    },
+    "test_main_pos_1.jsonl": {
+      "count": 300,
+      "sha256": "344cfbe3f33a44b93266801d6eaead9de310c438da1c2e41b4c00846c9214f68",
+      "callable_slots": [
+        100,
+        0,
+        0,
+        0
+      ],
+      "missing_arg_slots": [
+        100,
+        0,
+        0,
+        0
+      ]
+    },
+    "test_main_pos_2.jsonl": {
+      "count": 300,
+      "sha256": "41e444418a8122f1f8418ce9911df05b4cc09e2204fd85870a7d2747075dd2df",
+      "callable_slots": [
+        0,
+        100,
+        0,
+        0
+      ],
+      "missing_arg_slots": [
+        0,
+        100,
+        0,
+        0
+      ]
+    },
+    "test_main_pos_3.jsonl": {
+      "count": 300,
+      "sha256": "63d2f0ab0db984f2e375c57e34dae7f10201c34c723c2e5c8caf937a1ff4c4e1",
+      "callable_slots": [
+        0,
+        0,
+        100,
+        0
+      ],
+      "missing_arg_slots": [
+        0,
+        0,
+        100,
+        0
+      ]
+    },
+    "test_main_pos_4.jsonl": {
+      "count": 300,
+      "sha256": "7199a9597b1990ba22ec2550f28ed6bf7a305a68c21a03e087b76e3b8d1a33d0",
+      "callable_slots": [
+        0,
+        0,
+        0,
+        100
+      ],
+      "missing_arg_slots": [
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    "confirm_v2.jsonl": {
+      "count": 60,
+      "sha256": "6daf4c102d846c319da93d833cbabf328006e255c49d9b7120ea7077fdaa156f",
+      "callable_slots": [
+        6,
+        6,
+        4,
+        4
+      ],
+      "missing_arg_slots": [
+        6,
+        6,
+        4,
+        4
+      ]
+    },
+    "confirm_v2_pos_1.jsonl": {
+      "count": 60,
+      "sha256": "e4a32d777ec69d4948684fb36f53f432240fe84b3fc0a623fda7e39316541f0b",
+      "callable_slots": [
+        20,
+        0,
+        0,
+        0
+      ],
+      "missing_arg_slots": [
+        20,
+        0,
+        0,
+        0
+      ]
+    },
+    "confirm_v2_pos_2.jsonl": {
+      "count": 60,
+      "sha256": "a2f6779a812a3afa541de74da7da96b34034a7650c9fea9dcc70dcbf835ec249",
+      "callable_slots": [
+        0,
+        20,
+        0,
+        0
+      ],
+      "missing_arg_slots": [
+        0,
+        20,
+        0,
+        0
+      ]
+    },
+    "confirm_v2_pos_3.jsonl": {
+      "count": 60,
+      "sha256": "d97364414937dd054aac3c420be86b46b8da9983b485d376a694b4ecccdbab9f",
+      "callable_slots": [
+        0,
+        0,
+        20,
+        0
+      ],
+      "missing_arg_slots": [
+        0,
+        0,
+        20,
+        0
+      ]
+    },
+    "confirm_v2_pos_4.jsonl": {
+      "count": 60,
+      "sha256": "24d4da92de7b9d0e41b18da4c8fe5a2dae5f76a59c1a50a8e4093bb01d0bb8b7",
+      "callable_slots": [
+        0,
+        0,
+        0,
+        20
+      ],
+      "missing_arg_slots": [
+        0,
+        0,
+        0,
+        20
+      ]
+    },
+    "train_smix_posonly.jsonl": {
+      "count": 360,
+      "sha256": "144c4bac18d08af8563045e468754cb1543ae82588bd81db910d9df68f33a8ac",
+      "callable_slots": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "missing_arg_slots": [
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    "train_smix_balanced.jsonl": {
+      "count": 360,
+      "sha256": "9c253daaefac0650e03ccc31bbf35c2a3a518c6364e973c70381154d8688146f",
+      "callable_slots": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "missing_arg_slots": [
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    "train_smix_balanced_n120.jsonl": {
+      "count": 120,
+      "sha256": "5793a69faf2d753a33b6465f48becb8698ba9dcae4dd9d5ebe8e83e9229f19f7",
+      "callable_slots": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "missing_arg_slots": [
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    "train_s1_bal_n120.jsonl": {
+      "count": 120,
+      "sha256": "de3c0a62352b54494c47302a24cb5b4f9d6816614b2def114b5cfe4158a3bc4a",
+      "callable_slots": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "missing_arg_slots": [
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    "train_s2_bal_n120.jsonl": {
+      "count": 120,
+      "sha256": "9be900d70a8ef5df3265061d0c64e14c2879a9a8d4901c6c388d87bd7594594a",
+      "callable_slots": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "missing_arg_slots": [
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    "train_smix_balanced_n240.jsonl": {
+      "count": 240,
+      "sha256": "40f3a578444b1518aa1d23fde9a4652db1be6c802196fde4b6d0dd5a81f63d98",
+      "callable_slots": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "missing_arg_slots": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "train_s1_bal_n240.jsonl": {
+      "count": 240,
+      "sha256": "1b0a8605042cb487bcf346387ac2bc9af1a42d41e1ce5badba98afb82382b3b1",
+      "callable_slots": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "missing_arg_slots": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "train_s2_bal_n240.jsonl": {
+      "count": 240,
+      "sha256": "a84c2ad1d28eba8ec588b05ebe2e7b7e3c1c917c92da399afd6d39733efa2378",
+      "callable_slots": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "missing_arg_slots": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "smix_balanced_lineage.json": {
+      "count": 1,
+      "sha256": "b012560bf018e4c47dee5d296e11025e952f51c3c97575ac6b0c173a4818497b"
+    }
+  }
+}
