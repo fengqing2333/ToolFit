@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 import json
+from pathlib import Path
 import re
-from typing import Any
+from typing import Any, Sequence
 
 VALID_ACTIONS: tuple[str, ...] = ("call", "clarify", "unavailable")
 VALID_CONDITIONS: tuple[str, ...] = (
@@ -75,6 +77,25 @@ class ToolSpec:
             },
         }
 
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "description": self.description,
+            "required_param": self.required_param,
+            "param_description": self.param_description,
+            "target_attribute": self.target_attribute,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> ToolSpec:
+        return cls(
+            name=data["name"],
+            description=data["description"],
+            required_param=data["required_param"],
+            param_description=data["param_description"],
+            target_attribute=data["target_attribute"],
+        )
+
 
 @dataclass(frozen=True)
 class ToolTable:
@@ -98,6 +119,21 @@ class ToolTable:
 
     def to_prompt_list(self) -> list[dict[str, Any]]:
         return [tool.to_prompt_dict() for tool in self.tools]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "table_id": self.table_id,
+            "domain": self.domain,
+            "tools": [tool.to_dict() for tool in self.tools],
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> ToolTable:
+        return cls(
+            table_id=data["table_id"],
+            domain=data["domain"],
+            tools=tuple(ToolSpec.from_dict(t) for t in data["tools"]),
+        )
 
 
 @dataclass(frozen=True)
@@ -148,6 +184,18 @@ class ExpectedAnswer:
         """Serialize in canonical key order without ASCII escaping."""
         return json.dumps(self.to_canonical_dict(), ensure_ascii=False)
 
+    def to_dict(self) -> dict[str, Any]:
+        return self.to_canonical_dict()
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> ExpectedAnswer:
+        return cls(
+            action=data["action"],
+            tool=data.get("tool"),
+            arguments=data.get("arguments"),
+            field=data.get("field"),
+        )
+
 
 @dataclass(frozen=True)
 class Sample:
@@ -180,6 +228,72 @@ class Sample:
             raise ValueError(
                 f"Invalid condition {self.condition!r}; expected one of {VALID_CONDITIONS}"
             )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "sample_id": self.sample_id,
+            "split": self.split,
+            "domain": self.domain,
+            "swap_block_id": self.swap_block_id,
+            "group_id": self.group_id,
+            "expression_family_id": self.expression_family_id,
+            "condition": self.condition,
+            "user_request": self.user_request,
+            "tool_table": self.tool_table.to_dict(),
+            "expected": self.expected.to_dict(),
+            "budget_unit_id": self.budget_unit_id,
+            "expected_exec_result": self.expected_exec_result,
+            "entity_id": self.entity_id,
+            "mock_world": self.mock_world,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Sample:
+        return cls(
+            sample_id=data["sample_id"],
+            split=data["split"],
+            domain=data["domain"],
+            swap_block_id=data["swap_block_id"],
+            group_id=data["group_id"],
+            expression_family_id=data["expression_family_id"],
+            condition=data["condition"],
+            user_request=data["user_request"],
+            tool_table=ToolTable.from_dict(data["tool_table"]),
+            expected=ExpectedAnswer.from_dict(data["expected"]),
+            budget_unit_id=data.get("budget_unit_id"),
+            expected_exec_result=data.get("expected_exec_result"),
+            entity_id=data.get("entity_id"),
+            mock_world=data.get("mock_world"),
+        )
+
+
+def save_samples_jsonl(samples: Sequence[Sample], path: Path) -> None:
+    """Write samples to a UTF-8 JSONL file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        for sample in samples:
+            f.write(json.dumps(sample.to_dict(), ensure_ascii=False) + "\n")
+
+
+def load_samples_jsonl(path: Path) -> list[Sample]:
+    """Load samples from a UTF-8 JSONL file."""
+    samples: list[Sample] = []
+    with path.open("r", encoding="utf-8") as f:
+        for line in f:
+            stripped = line.strip()
+            if not stripped:
+                continue
+            samples.append(Sample.from_dict(json.loads(stripped)))
+    return samples
+
+
+def compute_file_sha256(path: Path) -> str:
+    """Compute SHA256 hex digest of a file."""
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 @dataclass(frozen=True)

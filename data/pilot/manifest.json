@@ -1,0 +1,31 @@
+{
+  "dataset": "pilot_v1",
+  "purpose": "v1-M1 development and shortcut diagnostics only; never merge into final test",
+  "total_samples": 48,
+  "main_samples": 36,
+  "challenge_samples": 12,
+  "swap_blocks": 6,
+  "groups": 12,
+  "domains": [
+    "artifact_pkg",
+    "build_task",
+    "defect_ticket"
+  ],
+  "target_slot_distribution": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1
+  ],
+  "demonstrative_groups": 6,
+  "non_demonstrative_groups": 6,
+  "number_distractor_groups": 6,
+  "files": {
+    "pilot_v1.jsonl": {
+      "sha256": "fa3e6326a97c07e1383c1366effa9e1b4c22d1c4756ad2f7ea3f6a8299f8df67",
+      "rows": 48
+    }
+  }
+}

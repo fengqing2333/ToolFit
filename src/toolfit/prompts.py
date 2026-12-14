@@ -46,7 +46,14 @@ def build_messages(
 
     cfg = load_prompt_config(config_path)
     system_prompt = cfg[prompt_mode].strip()
-    tools_json = json.dumps(sample.tool_table.to_prompt_list(), ensure_ascii=False, indent=2)
+    tools_json = (
+        "[\n"
+        + ",\n".join(
+            json.dumps(tool, ensure_ascii=False)
+            for tool in sample.tool_table.to_prompt_list()
+        )
+        + "\n]"
+    )
     user_prompt = cfg["user_template"].format(
         user_request=sample.user_request,
         tools_json=tools_json,
