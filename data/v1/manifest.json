@@ -1,0 +1,54 @@
+{
+  "dataset_version": "v1.0",
+  "seed": 20261214,
+  "rotation": 0,
+  "counts": {
+    "train_s1": 360,
+    "train_s2": 360,
+    "dev": 120,
+    "dev_groups": 40,
+    "test_main": 300,
+    "test_id": 180,
+    "test_ood": 120,
+    "test_groups": 100,
+    "test_challenge_double_missing": 100,
+    "total_samples": 1240
+  },
+  "domains": {
+    "train": [
+      "build_task",
+      "defect_ticket",
+      "artifact_pkg"
+    ],
+    "ood": [
+      "library_loan",
+      "venue_booking"
+    ]
+  },
+  "files": {
+    "train_s1.jsonl": {
+      "sha256": "fcd5e491685c47df15bfe34246e612f18e2534d849241467d5cf3a3fdddd4981",
+      "bytes": 779548
+    },
+    "train_s2.jsonl": {
+      "sha256": "42ea4fc82c85b83d0a27189899624256112a4fb659183e71d5bdd6e6af312476",
+      "bytes": 780229
+    },
+    "train_pool_lineage.json": {
+      "sha256": "2cc7131fd8d0e679e548c0b0df14d8c17ce55ab79e6276297afd0722be1eeb36",
+      "bytes": 66954
+    },
+    "dev.jsonl": {
+      "sha256": "e98b6fe3de3c036b64277f7e5dbf1b9f8a8ed8638a4c1027ab079a1ad17ea3dc",
+      "bytes": 258411
+    },
+    "test_main.jsonl": {
+      "sha256": "5ee483cfdc59fcffa0322422429d27a628c8c5152801080599a5593666a2a559",
+      "bytes": 667495
+    },
+    "test_challenge_double_missing.jsonl": {
+      "sha256": "ba459824bfd7a390518004c7edf2974d222e0ef8b0c876eaddea2719738f3e76",
+      "bytes": 217455
+    }
+  }
+}

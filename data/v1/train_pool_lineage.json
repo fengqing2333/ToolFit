@@ -1,0 +1,2522 @@
+[
+  {
+    "budget_unit_id": "unit_000",
+    "domain": "build_task",
+    "target_attribute": "duration",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_000_p1",
+      "entity_id": "BG-234",
+      "expression_family_id": "build_task_duration_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_000_p0",
+      "entity_id": "霜飞",
+      "expression_family_id": "build_task_duration_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_000_p2",
+      "entity_id": "6404",
+      "expression_family_id": "build_task_duration_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_001",
+    "domain": "build_task",
+    "target_attribute": "duration",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_001_p0",
+      "entity_id": "岚泽",
+      "expression_family_id": "build_task_duration_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_001_p2",
+      "entity_id": "2917",
+      "expression_family_id": "build_task_duration_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_001_p1",
+      "entity_id": "BG-877",
+      "expression_family_id": "build_task_duration_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_002",
+    "domain": "build_task",
+    "target_attribute": "status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_002_p0",
+      "entity_id": "朝鸣",
+      "expression_family_id": "build_task_status_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_002_p2",
+      "entity_id": "6300",
+      "expression_family_id": "build_task_status_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_002_p1",
+      "entity_id": "AR-287",
+      "expression_family_id": "build_task_status_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_003",
+    "domain": "build_task",
+    "target_attribute": "duration",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_003_p1",
+      "entity_id": "TS-512",
+      "expression_family_id": "build_task_duration_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_003_p0",
+      "entity_id": "晨琴",
+      "expression_family_id": "build_task_duration_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_003_p2",
+      "entity_id": "1826",
+      "expression_family_id": "build_task_duration_train_04"
+    }
+  },
+  {
+    "budget_unit_id": "unit_004",
+    "domain": "build_task",
+    "target_attribute": "trigger_source",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_004_p0",
+      "entity_id": "野墨",
+      "expression_family_id": "build_task_trigger_source_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_004_p1",
+      "entity_id": "LB-274",
+      "expression_family_id": "build_task_trigger_source_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_004_p2",
+      "entity_id": "9864",
+      "expression_family_id": "build_task_trigger_source_train_04"
+    }
+  },
+  {
+    "budget_unit_id": "unit_005",
+    "domain": "build_task",
+    "target_attribute": "owner",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_005_p0",
+      "entity_id": "柏书",
+      "expression_family_id": "build_task_owner_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_005_p1",
+      "entity_id": "RM-481",
+      "expression_family_id": "build_task_owner_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_005_p2",
+      "entity_id": "8043",
+      "expression_family_id": "build_task_owner_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_006",
+    "domain": "build_task",
+    "target_attribute": "exit_code",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_006_p2",
+      "entity_id": "5528",
+      "expression_family_id": "build_task_exit_code_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_006_p1",
+      "entity_id": "RM-768",
+      "expression_family_id": "build_task_exit_code_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_006_p0",
+      "entity_id": "辰泽",
+      "expression_family_id": "build_task_exit_code_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_007",
+    "domain": "build_task",
+    "target_attribute": "exit_code",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_007_p0",
+      "entity_id": "湖洲",
+      "expression_family_id": "build_task_exit_code_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_007_p1",
+      "entity_id": "RM-286",
+      "expression_family_id": "build_task_exit_code_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_007_p2",
+      "entity_id": "5796",
+      "expression_family_id": "build_task_exit_code_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_008",
+    "domain": "build_task",
+    "target_attribute": "duration",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_008_p0",
+      "entity_id": "辰书",
+      "expression_family_id": "build_task_duration_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_008_p1",
+      "entity_id": "RM-367",
+      "expression_family_id": "build_task_duration_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_008_p2",
+      "entity_id": "3673",
+      "expression_family_id": "build_task_duration_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_009",
+    "domain": "build_task",
+    "target_attribute": "duration",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_009_p1",
+      "entity_id": "VN-542",
+      "expression_family_id": "build_task_duration_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_009_p2",
+      "entity_id": "7597",
+      "expression_family_id": "build_task_duration_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_009_p0",
+      "entity_id": "月渊",
+      "expression_family_id": "build_task_duration_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_010",
+    "domain": "build_task",
+    "target_attribute": "owner",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_010_p1",
+      "entity_id": "RM-318",
+      "expression_family_id": "build_task_owner_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_010_p2",
+      "entity_id": "7055",
+      "expression_family_id": "build_task_owner_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_010_p0",
+      "entity_id": "岚潭",
+      "expression_family_id": "build_task_owner_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_011",
+    "domain": "build_task",
+    "target_attribute": "exit_code",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_011_p1",
+      "entity_id": "BT-599",
+      "expression_family_id": "build_task_exit_code_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_011_p2",
+      "entity_id": "3164",
+      "expression_family_id": "build_task_exit_code_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_011_p0",
+      "entity_id": "林阁",
+      "expression_family_id": "build_task_exit_code_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_012",
+    "domain": "build_task",
+    "target_attribute": "branch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_012_p1",
+      "entity_id": "LB-561",
+      "expression_family_id": "build_task_branch_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_012_p2",
+      "entity_id": "9508",
+      "expression_family_id": "build_task_branch_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_012_p0",
+      "entity_id": "竹鸣",
+      "expression_family_id": "build_task_branch_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_013",
+    "domain": "build_task",
+    "target_attribute": "trigger_source",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_013_p2",
+      "entity_id": "8853",
+      "expression_family_id": "build_task_trigger_source_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_013_p0",
+      "entity_id": "原棋",
+      "expression_family_id": "build_task_trigger_source_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_013_p1",
+      "entity_id": "DK-844",
+      "expression_family_id": "build_task_trigger_source_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_014",
+    "domain": "build_task",
+    "target_attribute": "trigger_source",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_014_p1",
+      "entity_id": "BT-825",
+      "expression_family_id": "build_task_trigger_source_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_014_p2",
+      "entity_id": "6579",
+      "expression_family_id": "build_task_trigger_source_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_014_p0",
+      "entity_id": "竹斋",
+      "expression_family_id": "build_task_trigger_source_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_015",
+    "domain": "build_task",
+    "target_attribute": "trigger_source",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_015_p2",
+      "entity_id": "7828",
+      "expression_family_id": "build_task_trigger_source_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_015_p1",
+      "entity_id": "AR-358",
+      "expression_family_id": "build_task_trigger_source_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_015_p0",
+      "entity_id": "朝灯",
+      "expression_family_id": "build_task_trigger_source_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_016",
+    "domain": "build_task",
+    "target_attribute": "owner",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_016_p0",
+      "entity_id": "朝律",
+      "expression_family_id": "build_task_owner_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_016_p2",
+      "entity_id": "2828",
+      "expression_family_id": "build_task_owner_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_016_p1",
+      "entity_id": "VN-964",
+      "expression_family_id": "build_task_owner_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_017",
+    "domain": "build_task",
+    "target_attribute": "duration",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_017_p1",
+      "entity_id": "BK-618",
+      "expression_family_id": "build_task_duration_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_017_p2",
+      "entity_id": "7618",
+      "expression_family_id": "build_task_duration_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_017_p0",
+      "entity_id": "溪池",
+      "expression_family_id": "build_task_duration_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_018",
+    "domain": "build_task",
+    "target_attribute": "branch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_018_p0",
+      "entity_id": "竹画",
+      "expression_family_id": "build_task_branch_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_018_p1",
+      "entity_id": "VN-121",
+      "expression_family_id": "build_task_branch_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_018_p2",
+      "entity_id": "7774",
+      "expression_family_id": "build_task_branch_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_019",
+    "domain": "build_task",
+    "target_attribute": "owner",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_019_p1",
+      "entity_id": "BT-208",
+      "expression_family_id": "build_task_owner_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_019_p2",
+      "entity_id": "6283",
+      "expression_family_id": "build_task_owner_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_019_p0",
+      "entity_id": "谷律",
+      "expression_family_id": "build_task_owner_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_020",
+    "domain": "build_task",
+    "target_attribute": "branch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_020_p2",
+      "entity_id": "3865",
+      "expression_family_id": "build_task_branch_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_020_p1",
+      "entity_id": "TS-395",
+      "expression_family_id": "build_task_branch_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_020_p0",
+      "entity_id": "竹书",
+      "expression_family_id": "build_task_branch_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_021",
+    "domain": "build_task",
+    "target_attribute": "exit_code",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_021_p0",
+      "entity_id": "岭灯",
+      "expression_family_id": "build_task_exit_code_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_021_p2",
+      "entity_id": "8840",
+      "expression_family_id": "build_task_exit_code_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_021_p1",
+      "entity_id": "RM-616",
+      "expression_family_id": "build_task_exit_code_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_022",
+    "domain": "build_task",
+    "target_attribute": "owner",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_022_p1",
+      "entity_id": "TS-416",
+      "expression_family_id": "build_task_owner_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_022_p2",
+      "entity_id": "3452",
+      "expression_family_id": "build_task_owner_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_022_p0",
+      "entity_id": "风律",
+      "expression_family_id": "build_task_owner_train_04"
+    }
+  },
+  {
+    "budget_unit_id": "unit_023",
+    "domain": "build_task",
+    "target_attribute": "exit_code",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_023_p0",
+      "entity_id": "湖廊",
+      "expression_family_id": "build_task_exit_code_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_023_p2",
+      "entity_id": "7465",
+      "expression_family_id": "build_task_exit_code_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_023_p1",
+      "entity_id": "RM-971",
+      "expression_family_id": "build_task_exit_code_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_024",
+    "domain": "build_task",
+    "target_attribute": "status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_024_p0",
+      "entity_id": "峰翎",
+      "expression_family_id": "build_task_status_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_024_p1",
+      "entity_id": "PK-931",
+      "expression_family_id": "build_task_status_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_024_p2",
+      "entity_id": "3999",
+      "expression_family_id": "build_task_status_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_025",
+    "domain": "build_task",
+    "target_attribute": "status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_025_p1",
+      "entity_id": "BG-467",
+      "expression_family_id": "build_task_status_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_025_p2",
+      "entity_id": "7298",
+      "expression_family_id": "build_task_status_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_025_p0",
+      "entity_id": "原渡",
+      "expression_family_id": "build_task_status_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_026",
+    "domain": "build_task",
+    "target_attribute": "owner",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_026_p0",
+      "entity_id": "川汀",
+      "expression_family_id": "build_task_owner_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_026_p1",
+      "entity_id": "PK-538",
+      "expression_family_id": "build_task_owner_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_026_p2",
+      "entity_id": "7724",
+      "expression_family_id": "build_task_owner_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_027",
+    "domain": "build_task",
+    "target_attribute": "branch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_027_p2",
+      "entity_id": "2939",
+      "expression_family_id": "build_task_branch_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_027_p1",
+      "entity_id": "BG-484",
+      "expression_family_id": "build_task_branch_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_027_p0",
+      "entity_id": "江安",
+      "expression_family_id": "build_task_branch_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_028",
+    "domain": "build_task",
+    "target_attribute": "status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_028_p0",
+      "entity_id": "松安",
+      "expression_family_id": "build_task_status_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_028_p1",
+      "entity_id": "BK-506",
+      "expression_family_id": "build_task_status_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_028_p2",
+      "entity_id": "4161",
+      "expression_family_id": "build_task_status_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_029",
+    "domain": "build_task",
+    "target_attribute": "branch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_029_p2",
+      "entity_id": "5043",
+      "expression_family_id": "build_task_branch_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_029_p1",
+      "entity_id": "TS-625",
+      "expression_family_id": "build_task_branch_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_029_p0",
+      "entity_id": "洲韵",
+      "expression_family_id": "build_task_branch_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_030",
+    "domain": "build_task",
+    "target_attribute": "exit_code",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_030_p1",
+      "entity_id": "BG-326",
+      "expression_family_id": "build_task_exit_code_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_030_p2",
+      "entity_id": "8549",
+      "expression_family_id": "build_task_exit_code_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_030_p0",
+      "entity_id": "泉斋",
+      "expression_family_id": "build_task_exit_code_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_031",
+    "domain": "build_task",
+    "target_attribute": "trigger_source",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_031_p1",
+      "entity_id": "RM-845",
+      "expression_family_id": "build_task_trigger_source_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_031_p2",
+      "entity_id": "7304",
+      "expression_family_id": "build_task_trigger_source_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_031_p0",
+      "entity_id": "辉棋",
+      "expression_family_id": "build_task_trigger_source_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_032",
+    "domain": "build_task",
+    "target_attribute": "trigger_source",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_032_p2",
+      "entity_id": "8626",
+      "expression_family_id": "build_task_trigger_source_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_032_p1",
+      "entity_id": "LB-320",
+      "expression_family_id": "build_task_trigger_source_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_032_p0",
+      "entity_id": "江琴",
+      "expression_family_id": "build_task_trigger_source_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_033",
+    "domain": "build_task",
+    "target_attribute": "duration",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_033_p2",
+      "entity_id": "8922",
+      "expression_family_id": "build_task_duration_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_033_p1",
+      "entity_id": "BG-792",
+      "expression_family_id": "build_task_duration_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_033_p0",
+      "entity_id": "沧韵",
+      "expression_family_id": "build_task_duration_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_034",
+    "domain": "build_task",
+    "target_attribute": "branch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_034_p0",
+      "entity_id": "岭跃",
+      "expression_family_id": "build_task_branch_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_034_p2",
+      "entity_id": "6026",
+      "expression_family_id": "build_task_branch_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_034_p1",
+      "entity_id": "VN-412",
+      "expression_family_id": "build_task_branch_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_035",
+    "domain": "build_task",
+    "target_attribute": "status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_035_p0",
+      "entity_id": "野琴",
+      "expression_family_id": "build_task_status_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_035_p2",
+      "entity_id": "7401",
+      "expression_family_id": "build_task_status_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_035_p1",
+      "entity_id": "PK-912",
+      "expression_family_id": "build_task_status_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_036",
+    "domain": "build_task",
+    "target_attribute": "status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_036_p2",
+      "entity_id": "1344",
+      "expression_family_id": "build_task_status_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_036_p0",
+      "entity_id": "柏翼",
+      "expression_family_id": "build_task_status_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_036_p1",
+      "entity_id": "VN-181",
+      "expression_family_id": "build_task_status_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_037",
+    "domain": "build_task",
+    "target_attribute": "exit_code",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_037_p0",
+      "entity_id": "涧渡",
+      "expression_family_id": "build_task_exit_code_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_037_p2",
+      "entity_id": "3538",
+      "expression_family_id": "build_task_exit_code_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_037_p1",
+      "entity_id": "BK-936",
+      "expression_family_id": "build_task_exit_code_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_038",
+    "domain": "build_task",
+    "target_attribute": "branch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_038_p0",
+      "entity_id": "清渡",
+      "expression_family_id": "build_task_branch_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_038_p2",
+      "entity_id": "1915",
+      "expression_family_id": "build_task_branch_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_038_p1",
+      "entity_id": "BK-359",
+      "expression_family_id": "build_task_branch_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_039",
+    "domain": "build_task",
+    "target_attribute": "status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_039_p2",
+      "entity_id": "5902",
+      "expression_family_id": "build_task_status_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_039_p1",
+      "entity_id": "BT-308",
+      "expression_family_id": "build_task_status_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_039_p0",
+      "entity_id": "星轩",
+      "expression_family_id": "build_task_status_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_040",
+    "domain": "defect_ticket",
+    "target_attribute": "module",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_040_p0",
+      "entity_id": "辰汀",
+      "expression_family_id": "defect_ticket_module_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_040_p1",
+      "entity_id": "VN-613",
+      "expression_family_id": "defect_ticket_module_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_040_p2",
+      "entity_id": "8772",
+      "expression_family_id": "defect_ticket_module_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_041",
+    "domain": "defect_ticket",
+    "target_attribute": "reporter",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_041_p1",
+      "entity_id": "DK-336",
+      "expression_family_id": "defect_ticket_reporter_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_041_p2",
+      "entity_id": "8089",
+      "expression_family_id": "defect_ticket_reporter_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_041_p0",
+      "entity_id": "岚池",
+      "expression_family_id": "defect_ticket_reporter_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_042",
+    "domain": "defect_ticket",
+    "target_attribute": "assignee",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_042_p0",
+      "entity_id": "谷飞",
+      "expression_family_id": "defect_ticket_assignee_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_042_p1",
+      "entity_id": "AR-547",
+      "expression_family_id": "defect_ticket_assignee_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_042_p2",
+      "entity_id": "6205",
+      "expression_family_id": "defect_ticket_assignee_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_043",
+    "domain": "defect_ticket",
+    "target_attribute": "fix_version",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_043_p1",
+      "entity_id": "VN-115",
+      "expression_family_id": "defect_ticket_fix_version_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_043_p0",
+      "entity_id": "辰灯",
+      "expression_family_id": "defect_ticket_fix_version_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_043_p2",
+      "entity_id": "3457",
+      "expression_family_id": "defect_ticket_fix_version_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_044",
+    "domain": "defect_ticket",
+    "target_attribute": "assignee",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_044_p0",
+      "entity_id": "云画",
+      "expression_family_id": "defect_ticket_assignee_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_044_p2",
+      "entity_id": "2971",
+      "expression_family_id": "defect_ticket_assignee_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_044_p1",
+      "entity_id": "LB-833",
+      "expression_family_id": "defect_ticket_assignee_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_045",
+    "domain": "defect_ticket",
+    "target_attribute": "repro_env",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_045_p0",
+      "entity_id": "沧镜",
+      "expression_family_id": "defect_ticket_repro_env_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_045_p2",
+      "entity_id": "9205",
+      "expression_family_id": "defect_ticket_repro_env_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_045_p1",
+      "entity_id": "BG-400",
+      "expression_family_id": "defect_ticket_repro_env_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_046",
+    "domain": "defect_ticket",
+    "target_attribute": "severity",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_046_p0",
+      "entity_id": "溪翎",
+      "expression_family_id": "defect_ticket_severity_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_046_p2",
+      "entity_id": "1779",
+      "expression_family_id": "defect_ticket_severity_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_046_p1",
+      "entity_id": "VN-383",
+      "expression_family_id": "defect_ticket_severity_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_047",
+    "domain": "defect_ticket",
+    "target_attribute": "repro_env",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_047_p0",
+      "entity_id": "溪鸣",
+      "expression_family_id": "defect_ticket_repro_env_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_047_p2",
+      "entity_id": "9501",
+      "expression_family_id": "defect_ticket_repro_env_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_047_p1",
+      "entity_id": "DK-276",
+      "expression_family_id": "defect_ticket_repro_env_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_048",
+    "domain": "defect_ticket",
+    "target_attribute": "repro_env",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_048_p2",
+      "entity_id": "5892",
+      "expression_family_id": "defect_ticket_repro_env_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_048_p1",
+      "entity_id": "DK-779",
+      "expression_family_id": "defect_ticket_repro_env_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_048_p0",
+      "entity_id": "暮诗",
+      "expression_family_id": "defect_ticket_repro_env_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_049",
+    "domain": "defect_ticket",
+    "target_attribute": "reporter",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_049_p2",
+      "entity_id": "4755",
+      "expression_family_id": "defect_ticket_reporter_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_049_p0",
+      "entity_id": "竹渊",
+      "expression_family_id": "defect_ticket_reporter_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_049_p1",
+      "entity_id": "TS-795",
+      "expression_family_id": "defect_ticket_reporter_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_050",
+    "domain": "defect_ticket",
+    "target_attribute": "module",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_050_p0",
+      "entity_id": "原诗",
+      "expression_family_id": "defect_ticket_module_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_050_p1",
+      "entity_id": "DK-427",
+      "expression_family_id": "defect_ticket_module_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_050_p2",
+      "entity_id": "4723",
+      "expression_family_id": "defect_ticket_module_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_051",
+    "domain": "defect_ticket",
+    "target_attribute": "severity",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_051_p1",
+      "entity_id": "VN-507",
+      "expression_family_id": "defect_ticket_severity_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_051_p0",
+      "entity_id": "暮桥",
+      "expression_family_id": "defect_ticket_severity_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_051_p2",
+      "entity_id": "5382",
+      "expression_family_id": "defect_ticket_severity_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_052",
+    "domain": "defect_ticket",
+    "target_attribute": "assignee",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_052_p0",
+      "entity_id": "暮翎",
+      "expression_family_id": "defect_ticket_assignee_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_052_p2",
+      "entity_id": "1900",
+      "expression_family_id": "defect_ticket_assignee_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_052_p1",
+      "entity_id": "LB-149",
+      "expression_family_id": "defect_ticket_assignee_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_053",
+    "domain": "defect_ticket",
+    "target_attribute": "repro_env",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_053_p2",
+      "entity_id": "5073",
+      "expression_family_id": "defect_ticket_repro_env_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_053_p1",
+      "entity_id": "BG-810",
+      "expression_family_id": "defect_ticket_repro_env_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_053_p0",
+      "entity_id": "星洲",
+      "expression_family_id": "defect_ticket_repro_env_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_054",
+    "domain": "defect_ticket",
+    "target_attribute": "assignee",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_054_p1",
+      "entity_id": "BG-154",
+      "expression_family_id": "defect_ticket_assignee_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_054_p0",
+      "entity_id": "谷安",
+      "expression_family_id": "defect_ticket_assignee_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_054_p2",
+      "entity_id": "3067",
+      "expression_family_id": "defect_ticket_assignee_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_055",
+    "domain": "defect_ticket",
+    "target_attribute": "fix_version",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_055_p0",
+      "entity_id": "洲汀",
+      "expression_family_id": "defect_ticket_fix_version_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_055_p1",
+      "entity_id": "PK-559",
+      "expression_family_id": "defect_ticket_fix_version_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_055_p2",
+      "entity_id": "1996",
+      "expression_family_id": "defect_ticket_fix_version_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_056",
+    "domain": "defect_ticket",
+    "target_attribute": "fix_version",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_056_p0",
+      "entity_id": "川画",
+      "expression_family_id": "defect_ticket_fix_version_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_056_p1",
+      "entity_id": "AR-359",
+      "expression_family_id": "defect_ticket_fix_version_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_056_p2",
+      "entity_id": "7164",
+      "expression_family_id": "defect_ticket_fix_version_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_057",
+    "domain": "defect_ticket",
+    "target_attribute": "module",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_057_p2",
+      "entity_id": "8848",
+      "expression_family_id": "defect_ticket_module_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_057_p0",
+      "entity_id": "云镜",
+      "expression_family_id": "defect_ticket_module_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_057_p1",
+      "entity_id": "AR-758",
+      "expression_family_id": "defect_ticket_module_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_058",
+    "domain": "defect_ticket",
+    "target_attribute": "fix_version",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_058_p2",
+      "entity_id": "7367",
+      "expression_family_id": "defect_ticket_fix_version_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_058_p1",
+      "entity_id": "BT-818",
+      "expression_family_id": "defect_ticket_fix_version_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_058_p0",
+      "entity_id": "川渚",
+      "expression_family_id": "defect_ticket_fix_version_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_059",
+    "domain": "defect_ticket",
+    "target_attribute": "reporter",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_059_p1",
+      "entity_id": "BG-900",
+      "expression_family_id": "defect_ticket_reporter_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_059_p0",
+      "entity_id": "烟翼",
+      "expression_family_id": "defect_ticket_reporter_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_059_p2",
+      "entity_id": "6546",
+      "expression_family_id": "defect_ticket_reporter_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_060",
+    "domain": "defect_ticket",
+    "target_attribute": "severity",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_060_p0",
+      "entity_id": "川舟",
+      "expression_family_id": "defect_ticket_severity_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_060_p1",
+      "entity_id": "VN-372",
+      "expression_family_id": "defect_ticket_severity_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_060_p2",
+      "entity_id": "9870",
+      "expression_family_id": "defect_ticket_severity_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_061",
+    "domain": "defect_ticket",
+    "target_attribute": "assignee",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_061_p2",
+      "entity_id": "3093",
+      "expression_family_id": "defect_ticket_assignee_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_061_p0",
+      "entity_id": "野潭",
+      "expression_family_id": "defect_ticket_assignee_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_061_p1",
+      "entity_id": "DK-800",
+      "expression_family_id": "defect_ticket_assignee_train_04"
+    }
+  },
+  {
+    "budget_unit_id": "unit_062",
+    "domain": "defect_ticket",
+    "target_attribute": "reporter",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_062_p1",
+      "entity_id": "BT-538",
+      "expression_family_id": "defect_ticket_reporter_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_062_p2",
+      "entity_id": "2822",
+      "expression_family_id": "defect_ticket_reporter_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_062_p0",
+      "entity_id": "烟诗",
+      "expression_family_id": "defect_ticket_reporter_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_063",
+    "domain": "defect_ticket",
+    "target_attribute": "repro_env",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_063_p2",
+      "entity_id": "9909",
+      "expression_family_id": "defect_ticket_repro_env_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_063_p0",
+      "entity_id": "星羽",
+      "expression_family_id": "defect_ticket_repro_env_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_063_p1",
+      "entity_id": "DK-437",
+      "expression_family_id": "defect_ticket_repro_env_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_064",
+    "domain": "defect_ticket",
+    "target_attribute": "assignee",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_064_p1",
+      "entity_id": "PK-647",
+      "expression_family_id": "defect_ticket_assignee_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_064_p0",
+      "entity_id": "湖鸣",
+      "expression_family_id": "defect_ticket_assignee_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_064_p2",
+      "entity_id": "7321",
+      "expression_family_id": "defect_ticket_assignee_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_065",
+    "domain": "defect_ticket",
+    "target_attribute": "reporter",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_065_p0",
+      "entity_id": "原廊",
+      "expression_family_id": "defect_ticket_reporter_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_065_p2",
+      "entity_id": "6914",
+      "expression_family_id": "defect_ticket_reporter_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_065_p1",
+      "entity_id": "DK-155",
+      "expression_family_id": "defect_ticket_reporter_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_066",
+    "domain": "defect_ticket",
+    "target_attribute": "fix_version",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_066_p2",
+      "entity_id": "2496",
+      "expression_family_id": "defect_ticket_fix_version_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_066_p1",
+      "entity_id": "BT-220",
+      "expression_family_id": "defect_ticket_fix_version_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_066_p0",
+      "entity_id": "江渊",
+      "expression_family_id": "defect_ticket_fix_version_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_067",
+    "domain": "defect_ticket",
+    "target_attribute": "repro_env",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_067_p0",
+      "entity_id": "清泽",
+      "expression_family_id": "defect_ticket_repro_env_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_067_p2",
+      "entity_id": "2566",
+      "expression_family_id": "defect_ticket_repro_env_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_067_p1",
+      "entity_id": "AR-605",
+      "expression_family_id": "defect_ticket_repro_env_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_068",
+    "domain": "defect_ticket",
+    "target_attribute": "assignee",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_068_p2",
+      "entity_id": "2083",
+      "expression_family_id": "defect_ticket_assignee_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_068_p0",
+      "entity_id": "云浦",
+      "expression_family_id": "defect_ticket_assignee_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_068_p1",
+      "entity_id": "RM-661",
+      "expression_family_id": "defect_ticket_assignee_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_069",
+    "domain": "defect_ticket",
+    "target_attribute": "severity",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_069_p0",
+      "entity_id": "晨渚",
+      "expression_family_id": "defect_ticket_severity_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_069_p2",
+      "entity_id": "2617",
+      "expression_family_id": "defect_ticket_severity_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_069_p1",
+      "entity_id": "PK-610",
+      "expression_family_id": "defect_ticket_severity_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_070",
+    "domain": "defect_ticket",
+    "target_attribute": "severity",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_070_p2",
+      "entity_id": "1799",
+      "expression_family_id": "defect_ticket_severity_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_070_p1",
+      "entity_id": "BK-173",
+      "expression_family_id": "defect_ticket_severity_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_070_p0",
+      "entity_id": "星桥",
+      "expression_family_id": "defect_ticket_severity_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_071",
+    "domain": "defect_ticket",
+    "target_attribute": "fix_version",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_071_p2",
+      "entity_id": "8488",
+      "expression_family_id": "defect_ticket_fix_version_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_071_p0",
+      "entity_id": "沧池",
+      "expression_family_id": "defect_ticket_fix_version_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_071_p1",
+      "entity_id": "VN-363",
+      "expression_family_id": "defect_ticket_fix_version_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_072",
+    "domain": "defect_ticket",
+    "target_attribute": "severity",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_072_p2",
+      "entity_id": "3966",
+      "expression_family_id": "defect_ticket_severity_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_072_p0",
+      "entity_id": "松池",
+      "expression_family_id": "defect_ticket_severity_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_072_p1",
+      "entity_id": "RM-573",
+      "expression_family_id": "defect_ticket_severity_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_073",
+    "domain": "defect_ticket",
+    "target_attribute": "severity",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_073_p1",
+      "entity_id": "TS-209",
+      "expression_family_id": "defect_ticket_severity_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_073_p2",
+      "entity_id": "2930",
+      "expression_family_id": "defect_ticket_severity_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_073_p0",
+      "entity_id": "烟墨",
+      "expression_family_id": "defect_ticket_severity_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_074",
+    "domain": "defect_ticket",
+    "target_attribute": "reporter",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_074_p2",
+      "entity_id": "4364",
+      "expression_family_id": "defect_ticket_reporter_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_074_p0",
+      "entity_id": "云韵",
+      "expression_family_id": "defect_ticket_reporter_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_074_p1",
+      "entity_id": "BT-127",
+      "expression_family_id": "defect_ticket_reporter_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_075",
+    "domain": "defect_ticket",
+    "target_attribute": "module",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_075_p2",
+      "entity_id": "7705",
+      "expression_family_id": "defect_ticket_module_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_075_p1",
+      "entity_id": "AR-135",
+      "expression_family_id": "defect_ticket_module_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_075_p0",
+      "entity_id": "江翎",
+      "expression_family_id": "defect_ticket_module_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_076",
+    "domain": "defect_ticket",
+    "target_attribute": "module",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_076_p0",
+      "entity_id": "泉翎",
+      "expression_family_id": "defect_ticket_module_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_076_p2",
+      "entity_id": "1587",
+      "expression_family_id": "defect_ticket_module_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_076_p1",
+      "entity_id": "AR-430",
+      "expression_family_id": "defect_ticket_module_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_077",
+    "domain": "defect_ticket",
+    "target_attribute": "module",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_077_p0",
+      "entity_id": "晨汀",
+      "expression_family_id": "defect_ticket_module_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_077_p2",
+      "entity_id": "4250",
+      "expression_family_id": "defect_ticket_module_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_077_p1",
+      "entity_id": "BG-824",
+      "expression_family_id": "defect_ticket_module_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_078",
+    "domain": "defect_ticket",
+    "target_attribute": "repro_env",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_078_p1",
+      "entity_id": "TS-194",
+      "expression_family_id": "defect_ticket_repro_env_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_078_p0",
+      "entity_id": "溪韵",
+      "expression_family_id": "defect_ticket_repro_env_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_078_p2",
+      "entity_id": "2256",
+      "expression_family_id": "defect_ticket_repro_env_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_079",
+    "domain": "defect_ticket",
+    "target_attribute": "fix_version",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_079_p2",
+      "entity_id": "5762",
+      "expression_family_id": "defect_ticket_fix_version_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_079_p0",
+      "entity_id": "辉斋",
+      "expression_family_id": "defect_ticket_fix_version_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_079_p1",
+      "entity_id": "PK-951",
+      "expression_family_id": "defect_ticket_fix_version_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_080",
+    "domain": "artifact_pkg",
+    "target_attribute": "target_arch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_080_p0",
+      "entity_id": "清轩",
+      "expression_family_id": "artifact_pkg_target_arch_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_080_p1",
+      "entity_id": "BT-980",
+      "expression_family_id": "artifact_pkg_target_arch_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_080_p2",
+      "entity_id": "2123",
+      "expression_family_id": "artifact_pkg_target_arch_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_081",
+    "domain": "artifact_pkg",
+    "target_attribute": "size_mb",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_081_p2",
+      "entity_id": "7378",
+      "expression_family_id": "artifact_pkg_size_mb_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_081_p1",
+      "entity_id": "TS-790",
+      "expression_family_id": "artifact_pkg_size_mb_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_081_p0",
+      "entity_id": "雪墨",
+      "expression_family_id": "artifact_pkg_size_mb_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_082",
+    "domain": "artifact_pkg",
+    "target_attribute": "checksum",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_082_p0",
+      "entity_id": "寒琴",
+      "expression_family_id": "artifact_pkg_checksum_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_082_p1",
+      "entity_id": "RM-404",
+      "expression_family_id": "artifact_pkg_checksum_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_082_p2",
+      "entity_id": "7253",
+      "expression_family_id": "artifact_pkg_checksum_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_083",
+    "domain": "artifact_pkg",
+    "target_attribute": "repo_path",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_083_p1",
+      "entity_id": "DK-637",
+      "expression_family_id": "artifact_pkg_repo_path_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_083_p0",
+      "entity_id": "辉翼",
+      "expression_family_id": "artifact_pkg_repo_path_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_083_p2",
+      "entity_id": "3082",
+      "expression_family_id": "artifact_pkg_repo_path_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_084",
+    "domain": "artifact_pkg",
+    "target_attribute": "signed_status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_084_p2",
+      "entity_id": "8541",
+      "expression_family_id": "artifact_pkg_signed_status_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_084_p0",
+      "entity_id": "霜诗",
+      "expression_family_id": "artifact_pkg_signed_status_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_084_p1",
+      "entity_id": "AR-877",
+      "expression_family_id": "artifact_pkg_signed_status_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_085",
+    "domain": "artifact_pkg",
+    "target_attribute": "checksum",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_085_p2",
+      "entity_id": "3599",
+      "expression_family_id": "artifact_pkg_checksum_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_085_p0",
+      "entity_id": "涧韵",
+      "expression_family_id": "artifact_pkg_checksum_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_085_p1",
+      "entity_id": "BG-686",
+      "expression_family_id": "artifact_pkg_checksum_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_086",
+    "domain": "artifact_pkg",
+    "target_attribute": "uploader",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_086_p2",
+      "entity_id": "8561",
+      "expression_family_id": "artifact_pkg_uploader_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_086_p1",
+      "entity_id": "TS-255",
+      "expression_family_id": "artifact_pkg_uploader_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_086_p0",
+      "entity_id": "野韵",
+      "expression_family_id": "artifact_pkg_uploader_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_087",
+    "domain": "artifact_pkg",
+    "target_attribute": "uploader",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_087_p2",
+      "entity_id": "6642",
+      "expression_family_id": "artifact_pkg_uploader_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_087_p0",
+      "entity_id": "朗舟",
+      "expression_family_id": "artifact_pkg_uploader_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_087_p1",
+      "entity_id": "RM-761",
+      "expression_family_id": "artifact_pkg_uploader_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_088",
+    "domain": "artifact_pkg",
+    "target_attribute": "size_mb",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_088_p2",
+      "entity_id": "7053",
+      "expression_family_id": "artifact_pkg_size_mb_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_088_p0",
+      "entity_id": "月鸣",
+      "expression_family_id": "artifact_pkg_size_mb_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_088_p1",
+      "entity_id": "LB-844",
+      "expression_family_id": "artifact_pkg_size_mb_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_089",
+    "domain": "artifact_pkg",
+    "target_attribute": "size_mb",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_089_p0",
+      "entity_id": "海廊",
+      "expression_family_id": "artifact_pkg_size_mb_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_089_p2",
+      "entity_id": "6831",
+      "expression_family_id": "artifact_pkg_size_mb_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_089_p1",
+      "entity_id": "RM-262",
+      "expression_family_id": "artifact_pkg_size_mb_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_090",
+    "domain": "artifact_pkg",
+    "target_attribute": "target_arch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_090_p2",
+      "entity_id": "9711",
+      "expression_family_id": "artifact_pkg_target_arch_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_090_p1",
+      "entity_id": "AR-154",
+      "expression_family_id": "artifact_pkg_target_arch_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_090_p0",
+      "entity_id": "云琴",
+      "expression_family_id": "artifact_pkg_target_arch_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_091",
+    "domain": "artifact_pkg",
+    "target_attribute": "repo_path",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_091_p1",
+      "entity_id": "BT-341",
+      "expression_family_id": "artifact_pkg_repo_path_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_091_p2",
+      "entity_id": "5289",
+      "expression_family_id": "artifact_pkg_repo_path_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_091_p0",
+      "entity_id": "朗潭",
+      "expression_family_id": "artifact_pkg_repo_path_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_092",
+    "domain": "artifact_pkg",
+    "target_attribute": "signed_status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_092_p2",
+      "entity_id": "9936",
+      "expression_family_id": "artifact_pkg_signed_status_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_092_p1",
+      "entity_id": "LB-696",
+      "expression_family_id": "artifact_pkg_signed_status_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_092_p0",
+      "entity_id": "辰韵",
+      "expression_family_id": "artifact_pkg_signed_status_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_093",
+    "domain": "artifact_pkg",
+    "target_attribute": "target_arch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_093_p2",
+      "entity_id": "4466",
+      "expression_family_id": "artifact_pkg_target_arch_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_093_p0",
+      "entity_id": "辰跃",
+      "expression_family_id": "artifact_pkg_target_arch_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_093_p1",
+      "entity_id": "AR-237",
+      "expression_family_id": "artifact_pkg_target_arch_train_04"
+    }
+  },
+  {
+    "budget_unit_id": "unit_094",
+    "domain": "artifact_pkg",
+    "target_attribute": "uploader",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_094_p1",
+      "entity_id": "BT-368",
+      "expression_family_id": "artifact_pkg_uploader_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_094_p2",
+      "entity_id": "4947",
+      "expression_family_id": "artifact_pkg_uploader_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_094_p0",
+      "entity_id": "晨镜",
+      "expression_family_id": "artifact_pkg_uploader_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_095",
+    "domain": "artifact_pkg",
+    "target_attribute": "target_arch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_095_p0",
+      "entity_id": "烟画",
+      "expression_family_id": "artifact_pkg_target_arch_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_095_p1",
+      "entity_id": "PK-238",
+      "expression_family_id": "artifact_pkg_target_arch_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_095_p2",
+      "entity_id": "7419",
+      "expression_family_id": "artifact_pkg_target_arch_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_096",
+    "domain": "artifact_pkg",
+    "target_attribute": "repo_path",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_096_p2",
+      "entity_id": "5082",
+      "expression_family_id": "artifact_pkg_repo_path_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_096_p0",
+      "entity_id": "川潭",
+      "expression_family_id": "artifact_pkg_repo_path_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_096_p1",
+      "entity_id": "BG-669",
+      "expression_family_id": "artifact_pkg_repo_path_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_097",
+    "domain": "artifact_pkg",
+    "target_attribute": "signed_status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_097_p1",
+      "entity_id": "AR-568",
+      "expression_family_id": "artifact_pkg_signed_status_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_097_p2",
+      "entity_id": "8588",
+      "expression_family_id": "artifact_pkg_signed_status_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_097_p0",
+      "entity_id": "晨渊",
+      "expression_family_id": "artifact_pkg_signed_status_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_098",
+    "domain": "artifact_pkg",
+    "target_attribute": "repo_path",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_098_p1",
+      "entity_id": "VN-862",
+      "expression_family_id": "artifact_pkg_repo_path_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_098_p0",
+      "entity_id": "洲镜",
+      "expression_family_id": "artifact_pkg_repo_path_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_098_p2",
+      "entity_id": "1947",
+      "expression_family_id": "artifact_pkg_repo_path_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_099",
+    "domain": "artifact_pkg",
+    "target_attribute": "uploader",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_099_p1",
+      "entity_id": "DK-922",
+      "expression_family_id": "artifact_pkg_uploader_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_099_p2",
+      "entity_id": "2949",
+      "expression_family_id": "artifact_pkg_uploader_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_099_p0",
+      "entity_id": "星帆",
+      "expression_family_id": "artifact_pkg_uploader_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_100",
+    "domain": "artifact_pkg",
+    "target_attribute": "repo_path",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_100_p2",
+      "entity_id": "2185",
+      "expression_family_id": "artifact_pkg_repo_path_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_100_p0",
+      "entity_id": "沧鸣",
+      "expression_family_id": "artifact_pkg_repo_path_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_100_p1",
+      "entity_id": "DK-819",
+      "expression_family_id": "artifact_pkg_repo_path_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_101",
+    "domain": "artifact_pkg",
+    "target_attribute": "checksum",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_101_p0",
+      "entity_id": "清墨",
+      "expression_family_id": "artifact_pkg_checksum_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_101_p2",
+      "entity_id": "8025",
+      "expression_family_id": "artifact_pkg_checksum_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_101_p1",
+      "entity_id": "LB-939",
+      "expression_family_id": "artifact_pkg_checksum_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_102",
+    "domain": "artifact_pkg",
+    "target_attribute": "target_arch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_102_p2",
+      "entity_id": "8106",
+      "expression_family_id": "artifact_pkg_target_arch_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_102_p1",
+      "entity_id": "RM-321",
+      "expression_family_id": "artifact_pkg_target_arch_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_102_p0",
+      "entity_id": "月羽",
+      "expression_family_id": "artifact_pkg_target_arch_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_103",
+    "domain": "artifact_pkg",
+    "target_attribute": "uploader",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_103_p2",
+      "entity_id": "3254",
+      "expression_family_id": "artifact_pkg_uploader_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_103_p1",
+      "entity_id": "VN-500",
+      "expression_family_id": "artifact_pkg_uploader_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_103_p0",
+      "entity_id": "竹韵",
+      "expression_family_id": "artifact_pkg_uploader_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_104",
+    "domain": "artifact_pkg",
+    "target_attribute": "signed_status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_104_p1",
+      "entity_id": "LB-688",
+      "expression_family_id": "artifact_pkg_signed_status_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_104_p2",
+      "entity_id": "7034",
+      "expression_family_id": "artifact_pkg_signed_status_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_104_p0",
+      "entity_id": "泉桥",
+      "expression_family_id": "artifact_pkg_signed_status_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_105",
+    "domain": "artifact_pkg",
+    "target_attribute": "size_mb",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_105_p0",
+      "entity_id": "柏廊",
+      "expression_family_id": "artifact_pkg_size_mb_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_105_p2",
+      "entity_id": "6339",
+      "expression_family_id": "artifact_pkg_size_mb_train_04"
+    },
+    "Z": {
+      "parent_id": "unit_105_p1",
+      "entity_id": "TS-252",
+      "expression_family_id": "artifact_pkg_size_mb_train_06"
+    }
+  },
+  {
+    "budget_unit_id": "unit_106",
+    "domain": "artifact_pkg",
+    "target_attribute": "signed_status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_106_p1",
+      "entity_id": "DK-759",
+      "expression_family_id": "artifact_pkg_signed_status_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_106_p2",
+      "entity_id": "2689",
+      "expression_family_id": "artifact_pkg_signed_status_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_106_p0",
+      "entity_id": "峰浦",
+      "expression_family_id": "artifact_pkg_signed_status_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_107",
+    "domain": "artifact_pkg",
+    "target_attribute": "signed_status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_107_p2",
+      "entity_id": "6084",
+      "expression_family_id": "artifact_pkg_signed_status_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_107_p1",
+      "entity_id": "VN-432",
+      "expression_family_id": "artifact_pkg_signed_status_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_107_p0",
+      "entity_id": "辉鸣",
+      "expression_family_id": "artifact_pkg_signed_status_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_108",
+    "domain": "artifact_pkg",
+    "target_attribute": "signed_status",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_108_p2",
+      "entity_id": "9392",
+      "expression_family_id": "artifact_pkg_signed_status_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_108_p0",
+      "entity_id": "晓渚",
+      "expression_family_id": "artifact_pkg_signed_status_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_108_p1",
+      "entity_id": "BK-219",
+      "expression_family_id": "artifact_pkg_signed_status_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_109",
+    "domain": "artifact_pkg",
+    "target_attribute": "checksum",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_109_p1",
+      "entity_id": "LB-818",
+      "expression_family_id": "artifact_pkg_checksum_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_109_p2",
+      "entity_id": "6504",
+      "expression_family_id": "artifact_pkg_checksum_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_109_p0",
+      "entity_id": "晨安",
+      "expression_family_id": "artifact_pkg_checksum_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_110",
+    "domain": "artifact_pkg",
+    "target_attribute": "checksum",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_110_p0",
+      "entity_id": "清渚",
+      "expression_family_id": "artifact_pkg_checksum_train_03"
+    },
+    "Y": {
+      "parent_id": "unit_110_p2",
+      "entity_id": "8085",
+      "expression_family_id": "artifact_pkg_checksum_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_110_p1",
+      "entity_id": "DK-337",
+      "expression_family_id": "artifact_pkg_checksum_train_04"
+    }
+  },
+  {
+    "budget_unit_id": "unit_111",
+    "domain": "artifact_pkg",
+    "target_attribute": "size_mb",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_111_p1",
+      "entity_id": "AR-824",
+      "expression_family_id": "artifact_pkg_size_mb_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_111_p2",
+      "entity_id": "1121",
+      "expression_family_id": "artifact_pkg_size_mb_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_111_p0",
+      "entity_id": "峰斋",
+      "expression_family_id": "artifact_pkg_size_mb_train_05"
+    }
+  },
+  {
+    "budget_unit_id": "unit_112",
+    "domain": "artifact_pkg",
+    "target_attribute": "uploader",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_112_p2",
+      "entity_id": "9252",
+      "expression_family_id": "artifact_pkg_uploader_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_112_p0",
+      "entity_id": "明琴",
+      "expression_family_id": "artifact_pkg_uploader_train_05"
+    },
+    "Z": {
+      "parent_id": "unit_112_p1",
+      "entity_id": "BG-861",
+      "expression_family_id": "artifact_pkg_uploader_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_113",
+    "domain": "artifact_pkg",
+    "target_attribute": "target_arch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_113_p0",
+      "entity_id": "寒池",
+      "expression_family_id": "artifact_pkg_target_arch_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_113_p1",
+      "entity_id": "BG-624",
+      "expression_family_id": "artifact_pkg_target_arch_train_03"
+    },
+    "Z": {
+      "parent_id": "unit_113_p2",
+      "entity_id": "2199",
+      "expression_family_id": "artifact_pkg_target_arch_train_01"
+    }
+  },
+  {
+    "budget_unit_id": "unit_114",
+    "domain": "artifact_pkg",
+    "target_attribute": "size_mb",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_114_p1",
+      "entity_id": "RM-619",
+      "expression_family_id": "artifact_pkg_size_mb_train_01"
+    },
+    "Y": {
+      "parent_id": "unit_114_p2",
+      "entity_id": "6085",
+      "expression_family_id": "artifact_pkg_size_mb_train_02"
+    },
+    "Z": {
+      "parent_id": "unit_114_p0",
+      "entity_id": "岚灯",
+      "expression_family_id": "artifact_pkg_size_mb_train_04"
+    }
+  },
+  {
+    "budget_unit_id": "unit_115",
+    "domain": "artifact_pkg",
+    "target_attribute": "target_arch",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_115_p1",
+      "entity_id": "BK-167",
+      "expression_family_id": "artifact_pkg_target_arch_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_115_p0",
+      "entity_id": "云亭",
+      "expression_family_id": "artifact_pkg_target_arch_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_115_p2",
+      "entity_id": "6147",
+      "expression_family_id": "artifact_pkg_target_arch_train_02"
+    }
+  },
+  {
+    "budget_unit_id": "unit_116",
+    "domain": "artifact_pkg",
+    "target_attribute": "checksum",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_116_p0",
+      "entity_id": "辰诗",
+      "expression_family_id": "artifact_pkg_checksum_train_04"
+    },
+    "Y": {
+      "parent_id": "unit_116_p2",
+      "entity_id": "6430",
+      "expression_family_id": "artifact_pkg_checksum_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_116_p1",
+      "entity_id": "BT-309",
+      "expression_family_id": "artifact_pkg_checksum_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_117",
+    "domain": "artifact_pkg",
+    "target_attribute": "size_mb",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_117_p2",
+      "entity_id": "4579",
+      "expression_family_id": "artifact_pkg_size_mb_train_05"
+    },
+    "Y": {
+      "parent_id": "unit_117_p1",
+      "entity_id": "TS-217",
+      "expression_family_id": "artifact_pkg_size_mb_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_117_p0",
+      "entity_id": "峰舟",
+      "expression_family_id": "artifact_pkg_size_mb_train_03"
+    }
+  },
+  {
+    "budget_unit_id": "unit_118",
+    "domain": "artifact_pkg",
+    "target_attribute": "repo_path",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_118_p1",
+      "entity_id": "LB-867",
+      "expression_family_id": "artifact_pkg_repo_path_train_06"
+    },
+    "Y": {
+      "parent_id": "unit_118_p0",
+      "entity_id": "溪安",
+      "expression_family_id": "artifact_pkg_repo_path_train_01"
+    },
+    "Z": {
+      "parent_id": "unit_118_p2",
+      "entity_id": "6340",
+      "expression_family_id": "artifact_pkg_repo_path_train_04"
+    }
+  },
+  {
+    "budget_unit_id": "unit_119",
+    "domain": "artifact_pkg",
+    "target_attribute": "checksum",
+    "rotation": 0,
+    "X": {
+      "parent_id": "unit_119_p0",
+      "entity_id": "风轩",
+      "expression_family_id": "artifact_pkg_checksum_train_02"
+    },
+    "Y": {
+      "parent_id": "unit_119_p2",
+      "entity_id": "2022",
+      "expression_family_id": "artifact_pkg_checksum_train_06"
+    },
+    "Z": {
+      "parent_id": "unit_119_p1",
+      "entity_id": "RM-652",
+      "expression_family_id": "artifact_pkg_checksum_train_03"
+    }
+  }
+]
