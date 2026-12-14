@@ -1,0 +1,7 @@
+model_id: "Qwen/Qwen2.5-1.5B-Instruct"
+revision: "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+dtype: "bfloat16"
+max_seq_len: 768
+max_new_tokens: 128
+eos_token: "<|im_end|>"
+chat_template_use_tools_param: false
