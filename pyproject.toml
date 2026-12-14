@@ -1,0 +1,40 @@
+[project]
+name = "toolfit"
+version = "0.1.0"
+description = "Controlled data-recipe study for Chinese single-turn tool-use decisions."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "torch>=2.5",
+    "transformers>=4.46,<5.0",
+    "peft>=0.13",
+    "accelerate>=1.0",
+    "safetensors>=0.4",
+    "huggingface-hub>=0.26",
+    "pyyaml>=6.0",
+    "numpy>=1.26",
+    "scikit-learn>=1.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/toolfit"]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu126" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
