@@ -8,7 +8,10 @@ from toolfit.schema import (
     Sample,
     ToolSpec,
     ToolTable,
+    compute_file_sha256,
+    load_samples_jsonl,
     parse_action_json,
+    save_samples_jsonl,
 )
 
 __version__ = "0.1.0"
@@ -23,4 +26,7 @@ __all__ = [
     "Sample",
     "ParsedAction",
     "parse_action_json",
+    "save_samples_jsonl",
+    "load_samples_jsonl",
+    "compute_file_sha256",
 ]
