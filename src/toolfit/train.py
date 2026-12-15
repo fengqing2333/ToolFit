@@ -23,6 +23,13 @@ from toolfit.schema import Sample, compute_file_sha256
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TRAIN_CFG_PATH = REPO_ROOT / "configs" / "train_v1.yaml"
 
+ACTION_WEIGHT_MODES: tuple[str, ...] = (
+    "uniform",
+    "full_action",
+    "first_divergent",
+    "length_norm_action",
+)
+
 
 @dataclass(frozen=True)
 class TrainConfig:
@@ -46,6 +53,7 @@ class TrainConfig:
     gradient_checkpointing: bool
     action_loss_weight: float
     seeds: tuple[int, ...]
+    action_weight_mode: str = "uniform"
 
     def __post_init__(self) -> None:
         if self.effective_batch_size <= 0 or self.micro_batch_size <= 0:
@@ -55,6 +63,13 @@ class TrainConfig:
                 f"effective_batch_size ({self.effective_batch_size}) must be divisible "
                 f"by micro_batch_size ({self.micro_batch_size})"
             )
+        if self.action_weight_mode not in ACTION_WEIGHT_MODES:
+            raise ValueError(
+                f"Unsupported action_weight_mode {self.action_weight_mode!r}; "
+                f"expected one of {ACTION_WEIGHT_MODES}"
+            )
+        if self.action_loss_weight <= 0.0:
+            raise ValueError(f"action_loss_weight must be positive, got {self.action_loss_weight}")
 
     @property
     def grad_accum_steps(self) -> int:
@@ -86,6 +101,7 @@ class TrainConfig:
             gradient_checkpointing=bool(opt["gradient_checkpointing"]),
             action_loss_weight=float(opt.get("action_loss_weight", 1.0)),
             seeds=tuple(int(s) for s in raw["seeds"]),
+            action_weight_mode=str(opt.get("action_weight_mode", "uniform")),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -111,6 +127,7 @@ class TrainConfig:
                 "grad_accum_steps": self.grad_accum_steps,
                 "gradient_checkpointing": self.gradient_checkpointing,
                 "action_loss_weight": self.action_loss_weight,
+                "action_weight_mode": self.action_weight_mode,
             },
             "seeds": list(self.seeds),
         }
@@ -133,11 +150,67 @@ def build_epoch_order(n_samples: int, seed: int, epoch: int) -> list[int]:
     return indices
 
 
+def build_example_token_weights(
+    ex: EncodedSFTExample,
+    mode: str = "uniform",
+    weight: float = 1.0,
+) -> list[float]:
+    """Construct per-position loss weights aligned with ex.labels (0.0 on prompt/pos=0)."""
+    if mode not in ACTION_WEIGHT_MODES:
+        raise ValueError(f"Unsupported action_weight_mode: {mode!r}")
+    if weight <= 0.0:
+        raise ValueError(f"action_loss_weight must be positive, got {weight}")
+
+    seq_len = len(ex.input_ids)
+    weights = [
+        1.0 if (pos >= 1 and ex.labels[pos] != -100) else 0.0
+        for pos in range(seq_len)
+    ]
+    if mode == "uniform":
+        return weights
+
+    act_pos = sorted(pos for pos in ex.action_token_indices if pos >= 1 and ex.labels[pos] != -100)
+    if not act_pos:
+        return weights
+
+    if mode == "full_action":
+        for pos in act_pos:
+            weights[pos] = float(weight)
+    elif mode == "first_divergent":
+        weights[act_pos[0]] = float(weight)
+    elif mode == "length_norm_action":
+        per_tok_w = float(weight) / float(len(act_pos))
+        for pos in act_pos:
+            weights[pos] = per_tok_w
+    return weights
+
+
+def compute_step_weight_denom(
+    step_examples: Sequence[EncodedSFTExample],
+    action_weight_mode: str = "uniform",
+    action_loss_weight: float = 1.0,
+) -> tuple[int, float, float]:
+    """Compute exact step-level (valid_tokens, total_weight_denom, action_weight_sum) across effective batch."""
+    valid_tokens = 0
+    total_weight = 0.0
+    action_weight_sum = 0.0
+    for ex in step_examples:
+        w = build_example_token_weights(ex, mode=action_weight_mode, weight=action_loss_weight)
+        valid_tokens += sum(1 for pos in range(1, len(ex.labels)) if ex.labels[pos] != -100)
+        total_weight += sum(w[1:])
+        act_set = {pos for pos in ex.action_token_indices if pos >= 1 and ex.labels[pos] != -100}
+        action_weight_sum += sum(w[pos] for pos in act_set)
+    return valid_tokens, float(total_weight), float(action_weight_sum)
+
+
 def collate_encoded_batch(
     examples: Sequence[EncodedSFTExample],
     pad_token_id: int,
+    *,
+    action_weight_mode: str = "uniform",
+    action_loss_weight: float = 1.0,
 ) -> dict[str, Any]:
-    """Right-pad encoded SFT examples and construct boolean action-token mask."""
+    """Right-pad encoded SFT examples and construct action masks & per-token loss weights."""
     if not examples:
         raise ValueError("Cannot collate empty batch")
     max_len = max(len(ex.input_ids) for ex in examples)
@@ -147,6 +220,8 @@ def collate_encoded_batch(
     attention_mask = torch.zeros((batch_size, max_len), dtype=torch.long)
     labels = torch.full((batch_size, max_len), -100, dtype=torch.long)
     action_mask = torch.zeros((batch_size, max_len), dtype=torch.bool)
+    first_action_mask = torch.zeros((batch_size, max_len), dtype=torch.bool)
+    token_weights = torch.zeros((batch_size, max_len), dtype=torch.float32)
 
     real_tokens = 0
     for row_i, ex in enumerate(examples):
@@ -155,8 +230,15 @@ def collate_encoded_batch(
         input_ids[row_i, :seq_len] = torch.tensor(ex.input_ids, dtype=torch.long)
         attention_mask[row_i, :seq_len] = torch.tensor(ex.attention_mask, dtype=torch.long)
         labels[row_i, :seq_len] = torch.tensor(ex.labels, dtype=torch.long)
-        for act_pos in ex.action_token_indices:
+        w_vec = build_example_token_weights(
+            ex, mode=action_weight_mode, weight=action_loss_weight
+        )
+        token_weights[row_i, :seq_len] = torch.tensor(w_vec, dtype=torch.float32)
+        act_positions = sorted(ex.action_token_indices)
+        for act_pos in act_positions:
             action_mask[row_i, act_pos] = True
+        if act_positions:
+            first_action_mask[row_i, act_positions[0]] = True
 
     padded_tokens = batch_size * max_len
     return {
@@ -164,6 +246,8 @@ def collate_encoded_batch(
         "attention_mask": attention_mask,
         "labels": labels,
         "action_mask": action_mask,
+        "first_action_mask": first_action_mask,
+        "token_weights": token_weights,
         "padded_tokens": padded_tokens,
         "real_tokens": real_tokens,
         "fill_ratio": round(real_tokens / max(padded_tokens, 1), 4),
@@ -219,6 +303,75 @@ def compute_microbatch_loss(
         scaled_loss = (per_tok_loss * weights).sum() / float(step_denom)
 
     return scaled_loss, raw_loss_sum, valid_tok_count, action_loss_sum, action_tok_count
+
+
+def compute_weighted_microbatch_loss(
+    logits: torch.Tensor,
+    labels: torch.Tensor,
+    token_weights: torch.Tensor,
+    action_mask: torch.Tensor,
+    first_action_mask: torch.Tensor,
+    step_denom: float,
+) -> dict[str, Any]:
+    """Compute FP32 per-token weighted cross-entropy normalized by exact step_denom with separate telemetry."""
+    if step_denom <= 0.0:
+        raise ValueError(f"step_denom must be positive, got {step_denom}")
+
+    shift_logits = logits[:, :-1, :]
+    shift_labels = labels[:, 1:]
+    shift_weights = token_weights[:, 1:]
+    shift_action = action_mask[:, 1:]
+    shift_first_action = first_action_mask[:, 1:]
+
+    active = shift_labels != -100
+    valid_tok_count = int(active.sum().item())
+    if valid_tok_count == 0:
+        return {
+            "scaled_loss": logits.sum() * 0.0,
+            "raw_loss_sum": 0.0,
+            "valid_tok_count": 0,
+            "weighted_loss_sum": 0.0,
+            "weight_sum": 0.0,
+            "action_loss_sum": 0.0,
+            "action_tok_count": 0,
+            "first_action_loss_sum": 0.0,
+            "first_action_tok_count": 0,
+            "non_action_loss_sum": 0.0,
+            "non_action_tok_count": 0,
+            "action_weight_sum": 0.0,
+        }
+
+    per_tok_loss = F.cross_entropy(
+        shift_logits[active].float(),
+        shift_labels[active],
+        reduction="none",
+    )
+    active_weights = shift_weights[active].float()
+    active_action = shift_action[active]
+    active_first = shift_first_action[active]
+    active_non_action = ~active_action
+
+    weighted_per_tok = per_tok_loss * active_weights
+    scaled_loss = weighted_per_tok.sum() / float(step_denom)
+
+    act_cnt = int(active_action.sum().item())
+    first_cnt = int(active_first.sum().item())
+    non_act_cnt = int(active_non_action.sum().item())
+
+    return {
+        "scaled_loss": scaled_loss,
+        "raw_loss_sum": float(per_tok_loss.sum().item()),
+        "valid_tok_count": valid_tok_count,
+        "weighted_loss_sum": float(weighted_per_tok.sum().item()),
+        "weight_sum": float(active_weights.sum().item()),
+        "action_loss_sum": float(per_tok_loss[active_action].sum().item()) if act_cnt > 0 else 0.0,
+        "action_tok_count": act_cnt,
+        "first_action_loss_sum": float(per_tok_loss[active_first].sum().item()) if first_cnt > 0 else 0.0,
+        "first_action_tok_count": first_cnt,
+        "non_action_loss_sum": float(per_tok_loss[active_non_action].sum().item()) if non_act_cnt > 0 else 0.0,
+        "non_action_tok_count": non_act_cnt,
+        "action_weight_sum": float(active_weights[active_action].sum().item()) if act_cnt > 0 else 0.0,
+    }
 
 
 def _compute_step_denom(
@@ -390,6 +543,7 @@ def train_lora_run(
     step_logs: list[dict[str, Any]] = []
     global_step = 0
     total_supervised_tokens = 0
+    total_effective_weight_sum = 0.0
 
     for epoch_idx in range(epochs):
         if global_step >= total_steps:
@@ -402,21 +556,35 @@ def train_lora_run(
             t_step = time.perf_counter()
             step_indices = order[step_start : step_start + eff_bs]
             step_examples = [encoded_examples[i] for i in step_indices]
-            step_valid_tokens, step_denom = _compute_step_denom(
-                step_examples, train_cfg.action_loss_weight
+            step_valid_tokens, step_denom, step_act_weight_expected = compute_step_weight_denom(
+                step_examples,
+                action_weight_mode=train_cfg.action_weight_mode,
+                action_loss_weight=train_cfg.action_loss_weight,
             )
             total_supervised_tokens += step_valid_tokens
+            total_effective_weight_sum += step_denom
 
             optimizer.zero_grad(set_to_none=True)
             step_loss_sum = 0.0
+            step_weighted_loss_sum = 0.0
             step_action_loss_sum = 0.0
             step_action_tokens = 0
+            step_first_action_loss_sum = 0.0
+            step_first_action_tokens = 0
+            step_non_action_loss_sum = 0.0
+            step_non_action_tokens = 0
+            step_action_weight_sum = 0.0
             step_padded_tokens = 0
             step_real_tokens = 0
 
             for mb_start in range(0, eff_bs, micro_bs):
                 mb_examples = step_examples[mb_start : mb_start + micro_bs]
-                batch = collate_encoded_batch(mb_examples, pad_token_id=tokenizer.pad_token_id)
+                batch = collate_encoded_batch(
+                    mb_examples,
+                    pad_token_id=tokenizer.pad_token_id,
+                    action_weight_mode=train_cfg.action_weight_mode,
+                    action_loss_weight=train_cfg.action_loss_weight,
+                )
                 step_padded_tokens += int(batch["padded_tokens"])
                 step_real_tokens += int(batch["real_tokens"])
 
@@ -424,19 +592,34 @@ def train_lora_run(
                 attention_mask = batch["attention_mask"].to("cuda")
                 labels = batch["labels"].to("cuda")
                 action_mask = batch["action_mask"].to("cuda")
+                first_action_mask = batch["first_action_mask"].to("cuda")
+                token_weights = batch["token_weights"].to("cuda")
 
                 outputs = model(input_ids=input_ids, attention_mask=attention_mask)
-                mb_loss, raw_sum, _, act_sum, act_cnt = compute_microbatch_loss(
+                mb_stats = compute_weighted_microbatch_loss(
                     logits=outputs.logits,
                     labels=labels,
+                    token_weights=token_weights,
                     action_mask=action_mask,
+                    first_action_mask=first_action_mask,
                     step_denom=step_denom,
-                    action_loss_weight=train_cfg.action_loss_weight,
                 )
-                mb_loss.backward()
-                step_loss_sum += raw_sum
-                step_action_loss_sum += act_sum
-                step_action_tokens += act_cnt
+                mb_stats["scaled_loss"].backward()
+                step_loss_sum += mb_stats["raw_loss_sum"]
+                step_weighted_loss_sum += mb_stats["weighted_loss_sum"]
+                step_action_loss_sum += mb_stats["action_loss_sum"]
+                step_action_tokens += mb_stats["action_tok_count"]
+                step_first_action_loss_sum += mb_stats["first_action_loss_sum"]
+                step_first_action_tokens += mb_stats["first_action_tok_count"]
+                step_non_action_loss_sum += mb_stats["non_action_loss_sum"]
+                step_non_action_tokens += mb_stats["non_action_tok_count"]
+                step_action_weight_sum += mb_stats["action_weight_sum"]
+
+            if abs(step_action_weight_sum - step_act_weight_expected) > 1e-3:
+                raise AssertionError(
+                    f"Action weight sum mismatch at step {global_step + 1}: "
+                    f"{step_action_weight_sum} vs {step_act_weight_expected}"
+                )
 
             grad_norm = float(
                 torch.nn.utils.clip_grad_norm_(
@@ -462,9 +645,20 @@ def train_lora_run(
                     "epoch": epoch_idx + 1,
                     "lr": round(current_lr, 8),
                     "loss": round(step_loss_sum / max(step_valid_tokens, 1), 6),
+                    "weighted_loss": round(step_weighted_loss_sum / max(step_denom, 1e-9), 6),
                     "action_token_loss": round(
                         step_action_loss_sum / max(step_action_tokens, 1), 6
                     ),
+                    "first_action_token_loss": round(
+                        step_first_action_loss_sum / max(step_first_action_tokens, 1), 6
+                    ),
+                    "non_action_token_loss": round(
+                        step_non_action_loss_sum / max(step_non_action_tokens, 1), 6
+                    ),
+                    "action_weight_share": round(
+                        step_action_weight_sum / max(step_denom, 1e-9), 6
+                    ),
+                    "step_weight_denom": round(step_denom, 4),
                     "grad_norm": round(grad_norm, 6),
                     "valid_tokens": step_valid_tokens,
                     "action_tokens": step_action_tokens,
@@ -483,6 +677,12 @@ def train_lora_run(
         for entry in step_logs:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
+    lora_b_sq_sum = 0.0
+    for name, param in model.named_parameters():
+        if param.requires_grad and "lora_B" in name:
+            lora_b_sq_sum += float(param.detach().float().pow(2).sum().item())
+    lora_b_l2_norm = round(lora_b_sq_sum ** 0.5, 6)
+
     adapter_sha256: str | None = None
     adapter_dir = output_dir / "adapter"
     if save_adapter:
@@ -499,6 +699,9 @@ def train_lora_run(
         else 0.0
     )
 
+    grad_norms = [entry["grad_norm"] for entry in step_logs]
+    act_shares = [entry["action_weight_share"] for entry in step_logs]
+
     summary = {
         "git_sha": _get_git_sha(),
         "model_id": model_cfg["model_id"],
@@ -507,17 +710,30 @@ def train_lora_run(
         "prompt_sha256": compute_prompt_sha256(prompt_cfg_path),
         "data_sha256": data_sha256,
         "seed": seed,
+        "action_weight_mode": train_cfg.action_weight_mode,
+        "action_loss_weight": train_cfg.action_loss_weight,
         "train_samples": len(train_samples),
         "steps_completed": global_step,
         "total_supervised_tokens": total_supervised_tokens,
+        "total_effective_weight_sum": round(total_effective_weight_sum, 4),
         "trainable_params": trainable_param_count,
         "total_params": total_param_count,
+        "lora_b_l2_norm": lora_b_l2_norm,
         "peak_vram_mib": peak_vram_final,
         "total_time_sec": total_time_sec,
         "initial_loss": step_logs[0]["loss"] if step_logs else None,
         "final_loss": step_logs[-1]["loss"] if step_logs else None,
+        "initial_weighted_loss": step_logs[0]["weighted_loss"] if step_logs else None,
+        "final_weighted_loss": step_logs[-1]["weighted_loss"] if step_logs else None,
         "initial_action_loss": step_logs[0]["action_token_loss"] if step_logs else None,
         "final_action_loss": step_logs[-1]["action_token_loss"] if step_logs else None,
+        "initial_first_action_loss": step_logs[0]["first_action_token_loss"] if step_logs else None,
+        "final_first_action_loss": step_logs[-1]["first_action_token_loss"] if step_logs else None,
+        "initial_non_action_loss": step_logs[0]["non_action_token_loss"] if step_logs else None,
+        "final_non_action_loss": step_logs[-1]["non_action_token_loss"] if step_logs else None,
+        "mean_action_weight_share": round(sum(act_shares) / len(act_shares), 6) if act_shares else None,
+        "mean_grad_norm": round(sum(grad_norms) / len(grad_norms), 6) if grad_norms else None,
+        "max_grad_norm_observed": round(max(grad_norms), 6) if grad_norms else None,
         "adapter_dir": str(adapter_dir) if save_adapter else None,
         "adapter_sha256": adapter_sha256,
         "train_config": train_cfg.to_dict(),
