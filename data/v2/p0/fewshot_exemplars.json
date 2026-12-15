@@ -1,0 +1,207 @@
+{
+  "schema_version": "v2_p0_fewshot_exemplars_1.0",
+  "selection_seed": 2026300,
+  "max_context_tokens": 4096,
+  "source_sha256": {
+    "data/v1/train_s1.jsonl": "fcd5e491685c47df15bfe34246e612f18e2534d849241467d5cf3a3fdddd4981",
+    "data/v1/dev.jsonl": "e98b6fe3de3c036b64277f7e5dbf1b9f8a8ed8638a4c1027ab079a1ad17ea3dc",
+    "data/v1/test_main.jsonl": "5ee483cfdc59fcffa0322422429d27a628c8c5152801080599a5593666a2a559",
+    "data/v1/test_challenge_double_missing.jsonl": "ba459824bfd7a390518004c7edf2974d222e0ef8b0c876eaddea2719738f3e76",
+    "data/v2/m2_1_pos/confirm_v2.jsonl": "6daf4c102d846c319da93d833cbabf328006e255c49d9b7120ea7077fdaa156f"
+  },
+  "exemplars": {
+    "3shot": [
+      {
+        "sample_id": "s1_unit_025_callable",
+        "budget_unit_id": "unit_025",
+        "domain": "build_task",
+        "condition": "callable",
+        "expected_action": "call",
+        "entity_id": "BG-467",
+        "target_slot": 2
+      },
+      {
+        "sample_id": "s1_unit_047_missing_arg",
+        "budget_unit_id": "unit_047",
+        "domain": "defect_ticket",
+        "condition": "missing_arg",
+        "expected_action": "clarify",
+        "entity_id": "9501",
+        "target_slot": 1
+      },
+      {
+        "sample_id": "s1_unit_118_missing_tool",
+        "budget_unit_id": "unit_118",
+        "domain": "artifact_pkg",
+        "condition": "missing_tool",
+        "expected_action": "unavailable",
+        "entity_id": "6340",
+        "target_slot": 0
+      }
+    ],
+    "6shot": [
+      {
+        "sample_id": "s1_unit_031_callable",
+        "budget_unit_id": "unit_031",
+        "domain": "build_task",
+        "condition": "callable",
+        "expected_action": "call",
+        "entity_id": "RM-845",
+        "target_slot": 4
+      },
+      {
+        "sample_id": "s1_unit_040_missing_arg",
+        "budget_unit_id": "unit_040",
+        "domain": "defect_ticket",
+        "condition": "missing_arg",
+        "expected_action": "clarify",
+        "entity_id": "VN-613",
+        "target_slot": 2
+      },
+      {
+        "sample_id": "s1_unit_092_missing_tool",
+        "budget_unit_id": "unit_092",
+        "domain": "artifact_pkg",
+        "condition": "missing_tool",
+        "expected_action": "unavailable",
+        "entity_id": "辰韵",
+        "target_slot": 0
+      },
+      {
+        "sample_id": "s1_unit_077_callable",
+        "budget_unit_id": "unit_077",
+        "domain": "defect_ticket",
+        "condition": "callable",
+        "expected_action": "call",
+        "entity_id": "晨汀",
+        "target_slot": 2
+      },
+      {
+        "sample_id": "s1_unit_091_missing_arg",
+        "budget_unit_id": "unit_091",
+        "domain": "artifact_pkg",
+        "condition": "missing_arg",
+        "expected_action": "clarify",
+        "entity_id": "5289",
+        "target_slot": 1
+      },
+      {
+        "sample_id": "s1_unit_021_missing_tool",
+        "budget_unit_id": "unit_021",
+        "domain": "build_task",
+        "condition": "missing_tool",
+        "expected_action": "unavailable",
+        "entity_id": "RM-616",
+        "target_slot": 0
+      }
+    ]
+  },
+  "leakage_audit": {
+    "3shot": {
+      "dev": {
+        "exact_request": 0,
+        "entity": 0,
+        "skeleton": 0,
+        "expression_family": 0,
+        "ood_domain_exemplars": 0
+      },
+      "test_main": {
+        "exact_request": 0,
+        "entity": 0,
+        "skeleton": 0,
+        "expression_family": 0,
+        "ood_domain_exemplars": 0
+      },
+      "challenge_double_missing": {
+        "exact_request": 0,
+        "entity": 0,
+        "skeleton": 0,
+        "expression_family": 0,
+        "ood_domain_exemplars": 0
+      },
+      "confirm_v2": {
+        "exact_request": 0,
+        "entity": 0,
+        "skeleton": 0,
+        "expression_family": 0,
+        "ood_domain_exemplars": 0
+      }
+    },
+    "6shot": {
+      "dev": {
+        "exact_request": 0,
+        "entity": 0,
+        "skeleton": 0,
+        "expression_family": 0,
+        "ood_domain_exemplars": 0
+      },
+      "test_main": {
+        "exact_request": 0,
+        "entity": 0,
+        "skeleton": 0,
+        "expression_family": 0,
+        "ood_domain_exemplars": 0
+      },
+      "challenge_double_missing": {
+        "exact_request": 0,
+        "entity": 0,
+        "skeleton": 0,
+        "expression_family": 0,
+        "ood_domain_exemplars": 0
+      },
+      "confirm_v2": {
+        "exact_request": 0,
+        "entity": 0,
+        "skeleton": 0,
+        "expression_family": 0,
+        "ood_domain_exemplars": 0
+      }
+    }
+  },
+  "token_length_audit": {
+    "3shot": {
+      "dev": {
+        "min": 1768,
+        "mean": 1789.63,
+        "max": 1809
+      },
+      "test_main": {
+        "min": 1773,
+        "mean": 1793.12,
+        "max": 1815
+      },
+      "challenge_double_missing": {
+        "min": 1771,
+        "mean": 1790.45,
+        "max": 1810
+      },
+      "confirm_v2": {
+        "min": 1779,
+        "mean": 1798.23,
+        "max": 1815
+      }
+    },
+    "6shot": {
+      "dev": {
+        "min": 2935,
+        "mean": 2956.63,
+        "max": 2976
+      },
+      "test_main": {
+        "min": 2940,
+        "mean": 2960.12,
+        "max": 2982
+      },
+      "challenge_double_missing": {
+        "min": 2938,
+        "mean": 2957.45,
+        "max": 2977
+      },
+      "confirm_v2": {
+        "min": 2946,
+        "mean": 2965.23,
+        "max": 2982
+      }
+    }
+  }
+}
