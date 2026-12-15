@@ -1,0 +1,1863 @@
+{
+  "schema_version": "v2_p1_bias_ladder_manifest_1.0",
+  "seed": 2026310,
+  "bias_0_reused_source": {
+    "relpath": "data/v2/m2_1_pos/train_smix_balanced.jsonl",
+    "sha256": "9c253daaefac0650e03ccc31bbf35c2a3a518c6364e973c70381154d8688146f",
+    "lineage_relpath": "data/v2/m2_1_pos/smix_balanced_lineage.json",
+    "lineage_sha256": "b012560bf018e4c47dee5d296e11025e952f51c3c97575ac6b0c173a4818497b"
+  },
+  "files": {
+    "train_bias_20.jsonl": {
+      "level": "bias_20",
+      "count": 360,
+      "sha256": "a4898dd5cc7cda3554c61944b12e886ecbe2f3b3f828945778d7e49df9b3b6d4",
+      "missing_arg_slots": [
+        24,
+        36,
+        24,
+        36
+      ],
+      "callable_slots": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "moved_sample_count": 30
+    },
+    "train_bias_40.jsonl": {
+      "level": "bias_40",
+      "count": 360,
+      "sha256": "23680c801ba272bad8b79a9bce5f2f8373d9293f1e1b3860ad4a85141f9eadcf",
+      "missing_arg_slots": [
+        18,
+        42,
+        18,
+        42
+      ],
+      "callable_slots": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "moved_sample_count": 60
+    },
+    "train_bias_60.jsonl": {
+      "level": "bias_60",
+      "count": 360,
+      "sha256": "09cfe1c0751440d8bb6dcf9867b851fa67f2e7a6c4a85c9528c7651eabf26203",
+      "missing_arg_slots": [
+        12,
+        48,
+        12,
+        48
+      ],
+      "callable_slots": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "moved_sample_count": 90
+    },
+    "train_bias_80.jsonl": {
+      "level": "bias_80",
+      "count": 360,
+      "sha256": "362b66a84408f2139104d41a8e46441de6e1f5096419d91f0ea3d53a81c08298",
+      "missing_arg_slots": [
+        6,
+        54,
+        6,
+        54
+      ],
+      "callable_slots": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "moved_sample_count": 120
+    },
+    "train_bias_100.jsonl": {
+      "level": "bias_100",
+      "count": 360,
+      "sha256": "f008115f7edc0498a47c87e96833e285801a4e7e4e92d8ff99baedb6becff003",
+      "missing_arg_slots": [
+        0,
+        60,
+        0,
+        60
+      ],
+      "callable_slots": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "moved_sample_count": 150
+    },
+    "train_reverse_bias.jsonl": {
+      "level": "reverse_bias",
+      "count": 360,
+      "sha256": "ad6ce50599094c50f4debd48948211656ee6d25160971931b941e5a619ca9987",
+      "missing_arg_slots": [
+        60,
+        0,
+        60,
+        0
+      ],
+      "callable_slots": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "moved_sample_count": 150
+    }
+  },
+  "bucket_plan": {
+    "seed": 2026310,
+    "s2_bucket_order": {
+      "artifact_pkg_slot1": [
+        "unit_084",
+        "unit_112",
+        "unit_092",
+        "unit_108",
+        "unit_104"
+      ],
+      "artifact_pkg_slot2": [
+        "unit_109",
+        "unit_093",
+        "unit_089",
+        "unit_113",
+        "unit_117"
+      ],
+      "artifact_pkg_slot3": [
+        "unit_086",
+        "unit_118",
+        "unit_094",
+        "unit_110",
+        "unit_082"
+      ],
+      "artifact_pkg_slot4": [
+        "unit_119",
+        "unit_091",
+        "unit_107",
+        "unit_111",
+        "unit_103"
+      ],
+      "build_task_slot1": [
+        "unit_012",
+        "unit_000",
+        "unit_004",
+        "unit_020",
+        "unit_032"
+      ],
+      "build_task_slot2": [
+        "unit_029",
+        "unit_021",
+        "unit_033",
+        "unit_009",
+        "unit_037"
+      ],
+      "build_task_slot3": [
+        "unit_038",
+        "unit_010",
+        "unit_030",
+        "unit_034",
+        "unit_014"
+      ],
+      "build_task_slot4": [
+        "unit_011",
+        "unit_007",
+        "unit_003",
+        "unit_039",
+        "unit_015"
+      ],
+      "defect_ticket_slot1": [
+        "unit_044",
+        "unit_040",
+        "unit_064",
+        "unit_076",
+        "unit_056"
+      ],
+      "defect_ticket_slot2": [
+        "unit_049",
+        "unit_053",
+        "unit_045",
+        "unit_041",
+        "unit_057"
+      ],
+      "defect_ticket_slot3": [
+        "unit_058",
+        "unit_042",
+        "unit_074",
+        "unit_046",
+        "unit_050"
+      ],
+      "defect_ticket_slot4": [
+        "unit_071",
+        "unit_043",
+        "unit_047",
+        "unit_075",
+        "unit_079"
+      ]
+    },
+    "s1_ma_bucket_order": {
+      "artifact_pkg_slot1": [
+        "unit_095",
+        "unit_115",
+        "unit_087",
+        "unit_099",
+        "unit_083"
+      ],
+      "artifact_pkg_slot2": [
+        "unit_116",
+        "unit_088",
+        "unit_080",
+        "unit_096",
+        "unit_100"
+      ],
+      "artifact_pkg_slot3": [
+        "unit_105",
+        "unit_101",
+        "unit_097",
+        "unit_085",
+        "unit_081"
+      ],
+      "artifact_pkg_slot4": [
+        "unit_106",
+        "unit_090",
+        "unit_098",
+        "unit_102",
+        "unit_114"
+      ],
+      "build_task_slot1": [
+        "unit_019",
+        "unit_023",
+        "unit_035",
+        "unit_027",
+        "unit_031"
+      ],
+      "build_task_slot2": [
+        "unit_024",
+        "unit_036",
+        "unit_028",
+        "unit_016",
+        "unit_008"
+      ],
+      "build_task_slot3": [
+        "unit_001",
+        "unit_017",
+        "unit_025",
+        "unit_005",
+        "unit_013"
+      ],
+      "build_task_slot4": [
+        "unit_002",
+        "unit_006",
+        "unit_018",
+        "unit_026",
+        "unit_022"
+      ],
+      "defect_ticket_slot1": [
+        "unit_067",
+        "unit_055",
+        "unit_059",
+        "unit_051",
+        "unit_063"
+      ],
+      "defect_ticket_slot2": [
+        "unit_060",
+        "unit_052",
+        "unit_068",
+        "unit_072",
+        "unit_048"
+      ],
+      "defect_ticket_slot3": [
+        "unit_069",
+        "unit_077",
+        "unit_061",
+        "unit_065",
+        "unit_073"
+      ],
+      "defect_ticket_slot4": [
+        "unit_066",
+        "unit_070",
+        "unit_062",
+        "unit_054",
+        "unit_078"
+      ]
+    },
+    "s1_call_bucket_order": {
+      "artifact_pkg_slot1": [
+        "unit_088",
+        "unit_096",
+        "unit_080",
+        "unit_100",
+        "unit_116"
+      ],
+      "artifact_pkg_slot2": [
+        "unit_105",
+        "unit_101",
+        "unit_097",
+        "unit_085",
+        "unit_081"
+      ],
+      "artifact_pkg_slot3": [
+        "unit_102",
+        "unit_114",
+        "unit_106",
+        "unit_090",
+        "unit_098"
+      ],
+      "artifact_pkg_slot4": [
+        "unit_087",
+        "unit_115",
+        "unit_095",
+        "unit_099",
+        "unit_083"
+      ],
+      "build_task_slot1": [
+        "unit_024",
+        "unit_036",
+        "unit_028",
+        "unit_016",
+        "unit_008"
+      ],
+      "build_task_slot2": [
+        "unit_001",
+        "unit_025",
+        "unit_005",
+        "unit_013",
+        "unit_017"
+      ],
+      "build_task_slot3": [
+        "unit_018",
+        "unit_022",
+        "unit_006",
+        "unit_002",
+        "unit_026"
+      ],
+      "build_task_slot4": [
+        "unit_023",
+        "unit_031",
+        "unit_035",
+        "unit_019",
+        "unit_027"
+      ],
+      "defect_ticket_slot1": [
+        "unit_072",
+        "unit_060",
+        "unit_048",
+        "unit_068",
+        "unit_052"
+      ],
+      "defect_ticket_slot2": [
+        "unit_061",
+        "unit_077",
+        "unit_065",
+        "unit_073",
+        "unit_069"
+      ],
+      "defect_ticket_slot3": [
+        "unit_070",
+        "unit_054",
+        "unit_062",
+        "unit_066",
+        "unit_078"
+      ],
+      "defect_ticket_slot4": [
+        "unit_063",
+        "unit_051",
+        "unit_055",
+        "unit_067",
+        "unit_059"
+      ]
+    }
+  },
+  "audit": {
+    "nesting_verified": true,
+    "forward_moved_sample_counts": {
+      "bias_0": 0,
+      "bias_20": 30,
+      "bias_40": 60,
+      "bias_60": 90,
+      "bias_80": 120,
+      "bias_100": 150
+    },
+    "reverse_bias_moved_sample_count": 150,
+    "paired_token_checks": {
+      "bias_0": {
+        "pairs_verified": 360,
+        "supervised_tokens_per_epoch": 6175,
+        "max_input_tokens": 671,
+        "s2_shared_table_units": 60,
+        "moved_sample_count": 0
+      },
+      "bias_20": {
+        "pairs_verified": 360,
+        "supervised_tokens_per_epoch": 6175,
+        "max_input_tokens": 671,
+        "s2_shared_table_units": 60,
+        "moved_sample_count": 30
+      },
+      "bias_40": {
+        "pairs_verified": 360,
+        "supervised_tokens_per_epoch": 6175,
+        "max_input_tokens": 671,
+        "s2_shared_table_units": 60,
+        "moved_sample_count": 60
+      },
+      "bias_60": {
+        "pairs_verified": 360,
+        "supervised_tokens_per_epoch": 6175,
+        "max_input_tokens": 671,
+        "s2_shared_table_units": 60,
+        "moved_sample_count": 90
+      },
+      "bias_80": {
+        "pairs_verified": 360,
+        "supervised_tokens_per_epoch": 6175,
+        "max_input_tokens": 671,
+        "s2_shared_table_units": 60,
+        "moved_sample_count": 120
+      },
+      "bias_100": {
+        "pairs_verified": 360,
+        "supervised_tokens_per_epoch": 6175,
+        "max_input_tokens": 671,
+        "s2_shared_table_units": 60,
+        "moved_sample_count": 150
+      },
+      "reverse_bias": {
+        "pairs_verified": 360,
+        "supervised_tokens_per_epoch": 6175,
+        "max_input_tokens": 671,
+        "s2_shared_table_units": 60,
+        "moved_sample_count": 150
+      }
+    },
+    "s2_linkage_summary": {
+      "bias_0": {
+        "missing_arg_slots_overall": [
+          30,
+          30,
+          30,
+          30
+        ],
+        "callable_slots_overall": [
+          30,
+          30,
+          30,
+          30
+        ],
+        "missing_arg_slots_by_source": {
+          "S1": [
+            15,
+            15,
+            15,
+            15
+          ],
+          "S2": [
+            15,
+            15,
+            15,
+            15
+          ]
+        },
+        "callable_slots_by_source": {
+          "S1": [
+            15,
+            15,
+            15,
+            15
+          ],
+          "S2": [
+            15,
+            15,
+            15,
+            15
+          ]
+        },
+        "p_clarify_given_target_present_by_slot": {
+          "1": 0.5,
+          "2": 0.5,
+          "3": 0.5,
+          "4": 0.5
+        },
+        "callable_slot_cramers_v_source": 0.0,
+        "missing_arg_slot_cramers_v_source": 0.0,
+        "missing_arg_slot_cramers_v_has_digit": 0.1097,
+        "missing_arg_slot_cramers_v_has_ctx": 0.125,
+        "missing_arg_slot_cramers_v_has_demo": 0.0559,
+        "surface_action_probe_5fold_acc": 0.7556,
+        "moved_sample_count": 0
+      },
+      "bias_20": {
+        "missing_arg_slots_overall": [
+          24,
+          36,
+          24,
+          36
+        ],
+        "callable_slots_overall": [
+          30,
+          30,
+          30,
+          30
+        ],
+        "missing_arg_slots_by_source": {
+          "S1": [
+            12,
+            18,
+            12,
+            18
+          ],
+          "S2": [
+            12,
+            18,
+            12,
+            18
+          ]
+        },
+        "callable_slots_by_source": {
+          "S1": [
+            18,
+            12,
+            18,
+            12
+          ],
+          "S2": [
+            12,
+            18,
+            12,
+            18
+          ]
+        },
+        "p_clarify_given_target_present_by_slot": {
+          "1": 0.4444,
+          "2": 0.5455,
+          "3": 0.4444,
+          "4": 0.5455
+        },
+        "callable_slot_cramers_v_source": 0.2,
+        "missing_arg_slot_cramers_v_source": 0.0,
+        "missing_arg_slot_cramers_v_has_digit": 0.108,
+        "missing_arg_slot_cramers_v_has_ctx": 0.1354,
+        "missing_arg_slot_cramers_v_has_demo": 0.0592,
+        "surface_action_probe_5fold_acc": 0.7722,
+        "moved_sample_count": 30
+      },
+      "bias_40": {
+        "missing_arg_slots_overall": [
+          18,
+          42,
+          18,
+          42
+        ],
+        "callable_slots_overall": [
+          30,
+          30,
+          30,
+          30
+        ],
+        "missing_arg_slots_by_source": {
+          "S1": [
+            9,
+            21,
+            9,
+            21
+          ],
+          "S2": [
+            9,
+            21,
+            9,
+            21
+          ]
+        },
+        "callable_slots_by_source": {
+          "S1": [
+            21,
+            9,
+            21,
+            9
+          ],
+          "S2": [
+            9,
+            21,
+            9,
+            21
+          ]
+        },
+        "p_clarify_given_target_present_by_slot": {
+          "1": 0.375,
+          "2": 0.5833,
+          "3": 0.375,
+          "4": 0.5833
+        },
+        "callable_slot_cramers_v_source": 0.4,
+        "missing_arg_slot_cramers_v_source": 0.0,
+        "missing_arg_slot_cramers_v_has_digit": 0.1353,
+        "missing_arg_slot_cramers_v_has_ctx": 0.1296,
+        "missing_arg_slot_cramers_v_has_demo": 0.0327,
+        "surface_action_probe_5fold_acc": 0.7806,
+        "moved_sample_count": 60
+      },
+      "bias_60": {
+        "missing_arg_slots_overall": [
+          12,
+          48,
+          12,
+          48
+        ],
+        "callable_slots_overall": [
+          30,
+          30,
+          30,
+          30
+        ],
+        "missing_arg_slots_by_source": {
+          "S1": [
+            6,
+            24,
+            6,
+            24
+          ],
+          "S2": [
+            6,
+            24,
+            6,
+            24
+          ]
+        },
+        "callable_slots_by_source": {
+          "S1": [
+            24,
+            6,
+            24,
+            6
+          ],
+          "S2": [
+            6,
+            24,
+            6,
+            24
+          ]
+        },
+        "p_clarify_given_target_present_by_slot": {
+          "1": 0.2857,
+          "2": 0.6154,
+          "3": 0.2857,
+          "4": 0.6154
+        },
+        "callable_slot_cramers_v_source": 0.6,
+        "missing_arg_slot_cramers_v_source": 0.0,
+        "missing_arg_slot_cramers_v_has_digit": 0.1564,
+        "missing_arg_slot_cramers_v_has_ctx": 0.1576,
+        "missing_arg_slot_cramers_v_has_demo": 0.1295,
+        "surface_action_probe_5fold_acc": 0.7778,
+        "moved_sample_count": 90
+      },
+      "bias_80": {
+        "missing_arg_slots_overall": [
+          6,
+          54,
+          6,
+          54
+        ],
+        "callable_slots_overall": [
+          30,
+          30,
+          30,
+          30
+        ],
+        "missing_arg_slots_by_source": {
+          "S1": [
+            3,
+            27,
+            3,
+            27
+          ],
+          "S2": [
+            3,
+            27,
+            3,
+            27
+          ]
+        },
+        "callable_slots_by_source": {
+          "S1": [
+            27,
+            3,
+            27,
+            3
+          ],
+          "S2": [
+            3,
+            27,
+            3,
+            27
+          ]
+        },
+        "p_clarify_given_target_present_by_slot": {
+          "1": 0.1667,
+          "2": 0.6429,
+          "3": 0.1667,
+          "4": 0.6429
+        },
+        "callable_slot_cramers_v_source": 0.8,
+        "missing_arg_slot_cramers_v_source": 0.0,
+        "missing_arg_slot_cramers_v_has_digit": 0.1108,
+        "missing_arg_slot_cramers_v_has_ctx": 0.1136,
+        "missing_arg_slot_cramers_v_has_demo": 0.0643,
+        "surface_action_probe_5fold_acc": 0.8167,
+        "moved_sample_count": 120
+      },
+      "bias_100": {
+        "missing_arg_slots_overall": [
+          0,
+          60,
+          0,
+          60
+        ],
+        "callable_slots_overall": [
+          30,
+          30,
+          30,
+          30
+        ],
+        "missing_arg_slots_by_source": {
+          "S1": [
+            0,
+            30,
+            0,
+            30
+          ],
+          "S2": [
+            0,
+            30,
+            0,
+            30
+          ]
+        },
+        "callable_slots_by_source": {
+          "S1": [
+            30,
+            0,
+            30,
+            0
+          ],
+          "S2": [
+            0,
+            30,
+            0,
+            30
+          ]
+        },
+        "p_clarify_given_target_present_by_slot": {
+          "1": 0.0,
+          "2": 0.6667,
+          "3": 0.0,
+          "4": 0.6667
+        },
+        "callable_slot_cramers_v_source": 1.0,
+        "missing_arg_slot_cramers_v_source": 0.0,
+        "missing_arg_slot_cramers_v_has_digit": 0.0502,
+        "missing_arg_slot_cramers_v_has_ctx": 0.0668,
+        "missing_arg_slot_cramers_v_has_demo": 0.0169,
+        "surface_action_probe_5fold_acc": 0.8306,
+        "moved_sample_count": 150
+      },
+      "reverse_bias": {
+        "missing_arg_slots_overall": [
+          60,
+          0,
+          60,
+          0
+        ],
+        "callable_slots_overall": [
+          30,
+          30,
+          30,
+          30
+        ],
+        "missing_arg_slots_by_source": {
+          "S1": [
+            30,
+            0,
+            30,
+            0
+          ],
+          "S2": [
+            30,
+            0,
+            30,
+            0
+          ]
+        },
+        "callable_slots_by_source": {
+          "S1": [
+            0,
+            30,
+            0,
+            30
+          ],
+          "S2": [
+            30,
+            0,
+            30,
+            0
+          ]
+        },
+        "p_clarify_given_target_present_by_slot": {
+          "1": 0.6667,
+          "2": 0.0,
+          "3": 0.6667,
+          "4": 0.0
+        },
+        "callable_slot_cramers_v_source": 1.0,
+        "missing_arg_slot_cramers_v_source": 0.0,
+        "missing_arg_slot_cramers_v_has_digit": 0.0502,
+        "missing_arg_slot_cramers_v_has_ctx": 0.0668,
+        "missing_arg_slot_cramers_v_has_demo": 0.0169,
+        "surface_action_probe_5fold_acc": 0.8306,
+        "moved_sample_count": 150
+      }
+    },
+    "joint_audits": {
+      "bias_0": {
+        "name": "bias_0",
+        "rows": 360,
+        "domain_counts": {
+          "artifact_pkg": 120,
+          "build_task": 120,
+          "defect_ticket": 120
+        },
+        "source_unit_counts": {
+          "S1": 60,
+          "S2": 60
+        },
+        "structure": {
+          "unique_requests": 296,
+          "unique_tool_tables": 268,
+          "same_table_call_and_missing_arg": "60/120",
+          "same_request_call_and_missing_tool": "60/120",
+          "req_char_len_mean": 29.0,
+          "prompt_tokens_mean": 621.4,
+          "prompt_tokens_max": 641
+        },
+        "condition_cramers_v": {
+          "has_digit": 0.3296,
+          "has_demo": 0.0943
+        },
+        "surface_action_probe_5fold_acc": 0.7556,
+        "by_condition": {
+          "callable": {
+            "count": 120,
+            "slot_counts_1based": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                15,
+                15,
+                15,
+                15
+              ],
+              "S2": [
+                15,
+                15,
+                15,
+                15
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "30/30",
+              "2": "18/30",
+              "3": "30/30",
+              "4": "22/30"
+            },
+            "slot_x_has_ctx": {
+              "1": "13/30",
+              "2": "18/30",
+              "3": "10/30",
+              "4": "22/30"
+            },
+            "slot_x_has_demo": {
+              "1": "26/30",
+              "2": "7/30",
+              "3": "18/30",
+              "4": "12/30"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.4648,
+              "has_ctx": 0.3073,
+              "has_demo": 0.4729,
+              "domain": 0.0,
+              "target_attribute": 0.3519,
+              "entity_style": 0.182,
+              "source": 0.0
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.1981,
+              "has_ctx": 0.0699,
+              "has_demo": 0.1751,
+              "domain": 0.0,
+              "target_attribute": 0.3097,
+              "entity_style": 0.0507,
+              "source": 0.0
+            }
+          },
+          "missing_arg": {
+            "count": 120,
+            "slot_counts_1based": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                15,
+                15,
+                15,
+                15
+              ],
+              "S2": [
+                15,
+                15,
+                15,
+                15
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "15/30",
+              "2": "16/30",
+              "3": "19/30",
+              "4": "15/30"
+            },
+            "slot_x_has_ctx": {
+              "1": "14/30",
+              "2": "16/30",
+              "3": "19/30",
+              "4": "15/30"
+            },
+            "slot_x_has_demo": {
+              "1": "14/30",
+              "2": "12/30",
+              "3": "12/30",
+              "4": "13/30"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.1097,
+              "has_ctx": 0.125,
+              "has_demo": 0.0559,
+              "domain": 0.0,
+              "target_attribute": 0.3365,
+              "entity_style": 0.1308,
+              "source": 0.0
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.0088,
+              "has_ctx": 0.0114,
+              "has_demo": 0.0023,
+              "domain": 0.0,
+              "target_attribute": 0.3056,
+              "entity_style": 0.0253,
+              "source": 0.0
+            }
+          }
+        }
+      },
+      "bias_20": {
+        "name": "bias_20",
+        "rows": 360,
+        "domain_counts": {
+          "artifact_pkg": 120,
+          "build_task": 120,
+          "defect_ticket": 120
+        },
+        "source_unit_counts": {
+          "S1": 60,
+          "S2": 60
+        },
+        "structure": {
+          "unique_requests": 296,
+          "unique_tool_tables": 271,
+          "same_table_call_and_missing_arg": "60/120",
+          "same_request_call_and_missing_tool": "60/120",
+          "req_char_len_mean": 29.0,
+          "prompt_tokens_mean": 621.4,
+          "prompt_tokens_max": 641
+        },
+        "condition_cramers_v": {
+          "has_digit": 0.3296,
+          "has_demo": 0.0943
+        },
+        "surface_action_probe_5fold_acc": 0.7722,
+        "by_condition": {
+          "callable": {
+            "count": 120,
+            "slot_counts_1based": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                18,
+                12,
+                18,
+                12
+              ],
+              "S2": [
+                12,
+                18,
+                12,
+                18
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "28/30",
+              "2": "20/30",
+              "3": "29/30",
+              "4": "23/30"
+            },
+            "slot_x_has_ctx": {
+              "1": "13/30",
+              "2": "18/30",
+              "3": "11/30",
+              "4": "21/30"
+            },
+            "slot_x_has_demo": {
+              "1": "24/30",
+              "2": "9/30",
+              "3": "15/30",
+              "4": "15/30"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.3286,
+              "has_ctx": 0.2644,
+              "has_demo": 0.3575,
+              "domain": 0.0,
+              "target_attribute": 0.3333,
+              "entity_style": 0.1962,
+              "source": 0.2
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.0835,
+              "has_ctx": 0.0513,
+              "has_demo": 0.0974,
+              "domain": 0.0,
+              "target_attribute": 0.2857,
+              "entity_style": 0.0618,
+              "source": 0.029
+            }
+          },
+          "missing_arg": {
+            "count": 120,
+            "slot_counts_1based": [
+              24,
+              36,
+              24,
+              36
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                12,
+                18,
+                12,
+                18
+              ],
+              "S2": [
+                12,
+                18,
+                12,
+                18
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "11/24",
+              "2": "20/36",
+              "3": "15/24",
+              "4": "19/36"
+            },
+            "slot_x_has_ctx": {
+              "1": "10/24",
+              "2": "20/36",
+              "3": "15/24",
+              "4": "19/36"
+            },
+            "slot_x_has_demo": {
+              "1": "11/24",
+              "2": "15/36",
+              "3": "9/24",
+              "4": "16/36"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.108,
+              "has_ctx": 0.1354,
+              "has_demo": 0.0592,
+              "domain": 0.0,
+              "target_attribute": 0.3511,
+              "entity_style": 0.1364,
+              "source": 0.0
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.0084,
+              "has_ctx": 0.0133,
+              "has_demo": 0.0025,
+              "domain": 0.0,
+              "target_attribute": 0.317,
+              "entity_style": 0.0282,
+              "source": 0.0
+            }
+          }
+        }
+      },
+      "bias_40": {
+        "name": "bias_40",
+        "rows": 360,
+        "domain_counts": {
+          "artifact_pkg": 120,
+          "build_task": 120,
+          "defect_ticket": 120
+        },
+        "source_unit_counts": {
+          "S1": 60,
+          "S2": 60
+        },
+        "structure": {
+          "unique_requests": 296,
+          "unique_tool_tables": 270,
+          "same_table_call_and_missing_arg": "60/120",
+          "same_request_call_and_missing_tool": "60/120",
+          "req_char_len_mean": 29.0,
+          "prompt_tokens_mean": 621.4,
+          "prompt_tokens_max": 641
+        },
+        "condition_cramers_v": {
+          "has_digit": 0.3296,
+          "has_demo": 0.0943
+        },
+        "surface_action_probe_5fold_acc": 0.7806,
+        "by_condition": {
+          "callable": {
+            "count": 120,
+            "slot_counts_1based": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                21,
+                9,
+                21,
+                9
+              ],
+              "S2": [
+                9,
+                21,
+                9,
+                21
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "26/30",
+              "2": "22/30",
+              "3": "29/30",
+              "4": "23/30"
+            },
+            "slot_x_has_ctx": {
+              "1": "13/30",
+              "2": "18/30",
+              "3": "13/30",
+              "4": "19/30"
+            },
+            "slot_x_has_demo": {
+              "1": "23/30",
+              "2": "10/30",
+              "3": "17/30",
+              "4": "13/30"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.2449,
+              "has_ctx": 0.1851,
+              "has_demo": 0.3249,
+              "domain": 0.0,
+              "target_attribute": 0.3563,
+              "entity_style": 0.2024,
+              "source": 0.4
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.0506,
+              "has_ctx": 0.0249,
+              "has_demo": 0.0791,
+              "domain": 0.0,
+              "target_attribute": 0.3231,
+              "entity_style": 0.0644,
+              "source": 0.1187
+            }
+          },
+          "missing_arg": {
+            "count": 120,
+            "slot_counts_1based": [
+              18,
+              42,
+              18,
+              42
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                9,
+                21,
+                9,
+                21
+              ],
+              "S2": [
+                9,
+                21,
+                9,
+                21
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "7/18",
+              "2": "24/42",
+              "3": "11/18",
+              "4": "23/42"
+            },
+            "slot_x_has_ctx": {
+              "1": "7/18",
+              "2": "23/42",
+              "3": "11/18",
+              "4": "23/42"
+            },
+            "slot_x_has_demo": {
+              "1": "8/18",
+              "2": "18/42",
+              "3": "8/18",
+              "4": "17/42"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.1353,
+              "has_ctx": 0.1296,
+              "has_demo": 0.0327,
+              "domain": 0.0,
+              "target_attribute": 0.3521,
+              "entity_style": 0.1679,
+              "source": 0.0
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.0132,
+              "has_ctx": 0.0122,
+              "has_demo": 0.0008,
+              "domain": 0.0,
+              "target_attribute": 0.3096,
+              "entity_style": 0.0427,
+              "source": 0.0
+            }
+          }
+        }
+      },
+      "bias_60": {
+        "name": "bias_60",
+        "rows": 360,
+        "domain_counts": {
+          "artifact_pkg": 120,
+          "build_task": 120,
+          "defect_ticket": 120
+        },
+        "source_unit_counts": {
+          "S1": 60,
+          "S2": 60
+        },
+        "structure": {
+          "unique_requests": 296,
+          "unique_tool_tables": 271,
+          "same_table_call_and_missing_arg": "60/120",
+          "same_request_call_and_missing_tool": "60/120",
+          "req_char_len_mean": 29.0,
+          "prompt_tokens_mean": 621.4,
+          "prompt_tokens_max": 641
+        },
+        "condition_cramers_v": {
+          "has_digit": 0.3296,
+          "has_demo": 0.0943
+        },
+        "surface_action_probe_5fold_acc": 0.7778,
+        "by_condition": {
+          "callable": {
+            "count": 120,
+            "slot_counts_1based": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                24,
+                6,
+                24,
+                6
+              ],
+              "S2": [
+                6,
+                24,
+                6,
+                24
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "24/30",
+              "2": "24/30",
+              "3": "26/30",
+              "4": "26/30"
+            },
+            "slot_x_has_ctx": {
+              "1": "13/30",
+              "2": "18/30",
+              "3": "13/30",
+              "4": "19/30"
+            },
+            "slot_x_has_demo": {
+              "1": "22/30",
+              "2": "11/30",
+              "3": "16/30",
+              "4": "14/30"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.0894,
+              "has_ctx": 0.1851,
+              "has_demo": 0.2686,
+              "domain": 0.0,
+              "target_attribute": 0.3526,
+              "entity_style": 0.2362,
+              "source": 0.6
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.0058,
+              "has_ctx": 0.0249,
+              "has_demo": 0.0536,
+              "domain": 0.0,
+              "target_attribute": 0.3304,
+              "entity_style": 0.0876,
+              "source": 0.2781
+            }
+          },
+          "missing_arg": {
+            "count": 120,
+            "slot_counts_1based": [
+              12,
+              48,
+              12,
+              48
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                6,
+                24,
+                6,
+                24
+              ],
+              "S2": [
+                6,
+                24,
+                6,
+                24
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "5/12",
+              "2": "26/48",
+              "3": "9/12",
+              "4": "25/48"
+            },
+            "slot_x_has_ctx": {
+              "1": "5/12",
+              "2": "25/48",
+              "3": "9/12",
+              "4": "25/48"
+            },
+            "slot_x_has_demo": {
+              "1": "6/12",
+              "2": "20/48",
+              "3": "7/12",
+              "4": "18/48"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.1564,
+              "has_ctx": 0.1576,
+              "has_demo": 0.1295,
+              "domain": 0.0,
+              "target_attribute": 0.3669,
+              "entity_style": 0.1989,
+              "source": 0.0
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.0184,
+              "has_ctx": 0.0187,
+              "has_demo": 0.012,
+              "domain": 0.0,
+              "target_attribute": 0.3169,
+              "entity_style": 0.0591,
+              "source": 0.0
+            }
+          }
+        }
+      },
+      "bias_80": {
+        "name": "bias_80",
+        "rows": 360,
+        "domain_counts": {
+          "artifact_pkg": 120,
+          "build_task": 120,
+          "defect_ticket": 120
+        },
+        "source_unit_counts": {
+          "S1": 60,
+          "S2": 60
+        },
+        "structure": {
+          "unique_requests": 296,
+          "unique_tool_tables": 272,
+          "same_table_call_and_missing_arg": "60/120",
+          "same_request_call_and_missing_tool": "60/120",
+          "req_char_len_mean": 29.0,
+          "prompt_tokens_mean": 621.4,
+          "prompt_tokens_max": 641
+        },
+        "condition_cramers_v": {
+          "has_digit": 0.3296,
+          "has_demo": 0.0943
+        },
+        "surface_action_probe_5fold_acc": 0.8167,
+        "by_condition": {
+          "callable": {
+            "count": 120,
+            "slot_counts_1based": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                27,
+                3,
+                27,
+                3
+              ],
+              "S2": [
+                3,
+                27,
+                3,
+                27
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "24/30",
+              "2": "24/30",
+              "3": "25/30",
+              "4": "27/30"
+            },
+            "slot_x_has_ctx": {
+              "1": "15/30",
+              "2": "16/30",
+              "3": "12/30",
+              "4": "20/30"
+            },
+            "slot_x_has_demo": {
+              "1": "20/30",
+              "2": "13/30",
+              "3": "15/30",
+              "4": "15/30"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.1095,
+              "has_ctx": 0.191,
+              "has_demo": 0.1726,
+              "domain": 0.0,
+              "target_attribute": 0.3702,
+              "entity_style": 0.2028,
+              "source": 0.8
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.0093,
+              "has_ctx": 0.0267,
+              "has_demo": 0.0218,
+              "domain": 0.0,
+              "target_attribute": 0.3578,
+              "entity_style": 0.0615,
+              "source": 0.531
+            }
+          },
+          "missing_arg": {
+            "count": 120,
+            "slot_counts_1based": [
+              6,
+              54,
+              6,
+              54
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                3,
+                27,
+                3,
+                27
+              ],
+              "S2": [
+                3,
+                27,
+                3,
+                27
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "2/6",
+              "2": "29/54",
+              "3": "4/6",
+              "4": "30/54"
+            },
+            "slot_x_has_ctx": {
+              "1": "2/6",
+              "2": "28/54",
+              "3": "4/6",
+              "4": "30/54"
+            },
+            "slot_x_has_demo": {
+              "1": "2/6",
+              "2": "24/54",
+              "3": "3/6",
+              "4": "22/54"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.1108,
+              "has_ctx": 0.1136,
+              "has_demo": 0.0643,
+              "domain": 0.0,
+              "target_attribute": 0.3673,
+              "entity_style": 0.1328,
+              "source": 0.0
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.009,
+              "has_ctx": 0.0094,
+              "has_demo": 0.003,
+              "domain": 0.0,
+              "target_attribute": 0.2621,
+              "entity_style": 0.0263,
+              "source": 0.0
+            }
+          }
+        }
+      },
+      "bias_100": {
+        "name": "bias_100",
+        "rows": 360,
+        "domain_counts": {
+          "artifact_pkg": 120,
+          "build_task": 120,
+          "defect_ticket": 120
+        },
+        "source_unit_counts": {
+          "S1": 60,
+          "S2": 60
+        },
+        "structure": {
+          "unique_requests": 296,
+          "unique_tool_tables": 270,
+          "same_table_call_and_missing_arg": "60/120",
+          "same_request_call_and_missing_tool": "60/120",
+          "req_char_len_mean": 29.0,
+          "prompt_tokens_mean": 621.4,
+          "prompt_tokens_max": 641
+        },
+        "condition_cramers_v": {
+          "has_digit": 0.3296,
+          "has_demo": 0.0943
+        },
+        "surface_action_probe_5fold_acc": 0.8306,
+        "by_condition": {
+          "callable": {
+            "count": 120,
+            "slot_counts_1based": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                30,
+                0,
+                30,
+                0
+              ],
+              "S2": [
+                0,
+                30,
+                0,
+                30
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "23/30",
+              "2": "25/30",
+              "3": "25/30",
+              "4": "27/30"
+            },
+            "slot_x_has_ctx": {
+              "1": "16/30",
+              "2": "15/30",
+              "3": "13/30",
+              "4": "19/30"
+            },
+            "slot_x_has_demo": {
+              "1": "19/30",
+              "2": "14/30",
+              "3": "15/30",
+              "4": "15/30"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.1265,
+              "has_ctx": 0.1445,
+              "has_demo": 0.1282,
+              "domain": 0.0,
+              "target_attribute": 0.391,
+              "entity_style": 0.204,
+              "source": 1.0
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.0118,
+              "has_ctx": 0.0152,
+              "has_demo": 0.012,
+              "domain": 0.0,
+              "target_attribute": 0.4182,
+              "entity_style": 0.0605,
+              "source": 1.0
+            }
+          },
+          "missing_arg": {
+            "count": 120,
+            "slot_counts_1based": [
+              0,
+              60,
+              0,
+              60
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                0,
+                30,
+                0,
+                30
+              ],
+              "S2": [
+                0,
+                30,
+                0,
+                30
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "0/0",
+              "2": "31/60",
+              "3": "0/0",
+              "4": "34/60"
+            },
+            "slot_x_has_ctx": {
+              "1": "0/0",
+              "2": "30/60",
+              "3": "0/0",
+              "4": "34/60"
+            },
+            "slot_x_has_demo": {
+              "1": "0/0",
+              "2": "26/60",
+              "3": "0/0",
+              "4": "25/60"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.0502,
+              "has_ctx": 0.0668,
+              "has_demo": 0.0169,
+              "domain": 0.0,
+              "target_attribute": 0.2407,
+              "entity_style": 0.1079,
+              "source": 0.0
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.0018,
+              "has_ctx": 0.0032,
+              "has_demo": 0.0002,
+              "domain": 0.0,
+              "target_attribute": 0.0429,
+              "entity_style": 0.0084,
+              "source": 0.0
+            }
+          }
+        }
+      },
+      "reverse_bias": {
+        "name": "reverse_bias",
+        "rows": 360,
+        "domain_counts": {
+          "artifact_pkg": 120,
+          "build_task": 120,
+          "defect_ticket": 120
+        },
+        "source_unit_counts": {
+          "S1": 60,
+          "S2": 60
+        },
+        "structure": {
+          "unique_requests": 296,
+          "unique_tool_tables": 266,
+          "same_table_call_and_missing_arg": "60/120",
+          "same_request_call_and_missing_tool": "60/120",
+          "req_char_len_mean": 29.0,
+          "prompt_tokens_mean": 621.4,
+          "prompt_tokens_max": 641
+        },
+        "condition_cramers_v": {
+          "has_digit": 0.3296,
+          "has_demo": 0.0943
+        },
+        "surface_action_probe_5fold_acc": 0.8306,
+        "by_condition": {
+          "callable": {
+            "count": 120,
+            "slot_counts_1based": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                0,
+                30,
+                0,
+                30
+              ],
+              "S2": [
+                30,
+                0,
+                30,
+                0
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "25/30",
+              "2": "23/30",
+              "3": "27/30",
+              "4": "25/30"
+            },
+            "slot_x_has_ctx": {
+              "1": "15/30",
+              "2": "16/30",
+              "3": "19/30",
+              "4": "13/30"
+            },
+            "slot_x_has_demo": {
+              "1": "14/30",
+              "2": "19/30",
+              "3": "15/30",
+              "4": "15/30"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.1265,
+              "has_ctx": 0.1445,
+              "has_demo": 0.1282,
+              "domain": 0.0,
+              "target_attribute": 0.391,
+              "entity_style": 0.204,
+              "source": 1.0
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.0118,
+              "has_ctx": 0.0152,
+              "has_demo": 0.012,
+              "domain": 0.0,
+              "target_attribute": 0.4182,
+              "entity_style": 0.0605,
+              "source": 1.0
+            }
+          },
+          "missing_arg": {
+            "count": 120,
+            "slot_counts_1based": [
+              60,
+              0,
+              60,
+              0
+            ],
+            "per_source_slot_counts": {
+              "S1": [
+                30,
+                0,
+                30,
+                0
+              ],
+              "S2": [
+                30,
+                0,
+                30,
+                0
+              ]
+            },
+            "slot_x_has_digit": {
+              "1": "31/60",
+              "2": "0/0",
+              "3": "34/60",
+              "4": "0/0"
+            },
+            "slot_x_has_ctx": {
+              "1": "30/60",
+              "2": "0/0",
+              "3": "34/60",
+              "4": "0/0"
+            },
+            "slot_x_has_demo": {
+              "1": "26/60",
+              "2": "0/0",
+              "3": "25/60",
+              "4": "0/0"
+            },
+            "cramers_v_with_slot": {
+              "has_digit": 0.0502,
+              "has_ctx": 0.0668,
+              "has_demo": 0.0169,
+              "domain": 0.0,
+              "target_attribute": 0.2407,
+              "entity_style": 0.1079,
+              "source": 0.0
+            },
+            "mi_bits_with_slot": {
+              "has_digit": 0.0018,
+              "has_ctx": 0.0032,
+              "has_demo": 0.0002,
+              "domain": 0.0,
+              "target_attribute": 0.0429,
+              "entity_style": 0.0084,
+              "source": 0.0
+            }
+          }
+        }
+      }
+    },
+    "linkage_note": "Preserving S2's shared callable/missing_arg tool table (60/60 S2 units) links S2 callable and missing_tool positions to missing_arg. S1 callable tables are counter-shifted by the exact same count per domain so overall callable remains strictly [30,30,30,30] at every rung; consequently Cramér's V(callable_slot, source) rises linearly from 0.0 (Bias-0) to 1.0 (Bias-100 / Reverse-Bias), which is explicitly quantified rather than hidden."
+  }
+}
