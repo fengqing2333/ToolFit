@@ -1,0 +1,1505 @@
+{
+  "meta": {
+    "benchmark_name": "test_natgen_v2",
+    "seed": 20260601,
+    "review_status": "automated_audit_only_pending_human_review",
+    "review_note": "Constructed from fresh hand-authored Chinese blueprints and verified by automated leakage, mock-execution, and token-length audits; human review by the researcher is tracked separately in natgen_v2_review_packet.md.",
+    "num_swap_blocks": 36,
+    "num_groups": 72,
+    "num_samples": 216,
+    "domain_group_counts": {
+      "cloud_cluster": 18,
+      "parcel_dispatch": 18,
+      "build_task": 12,
+      "defect_ticket": 12,
+      "artifact_pkg": 12
+    },
+    "table_size_group_counts": {
+      "3": 24,
+      "4": 24,
+      "5": 24
+    },
+    "tag_group_counts": {
+      "adjacent_ascii_id": 38,
+      "colloquial": 24,
+      "table_size_3": 24,
+      "unseen_domain": 36,
+      "multi_distractor_nums": 24,
+      "ellipsis_inversion": 24,
+      "mixed_cn_en_id": 34,
+      "paraphrased_tool_desc": 52,
+      "table_size_4": 24,
+      "table_size_5": 24
+    },
+    "groups": [
+      {
+        "group_id": "ngv2_blk_000_a",
+        "swap_block_id": "ngv2_blk_000",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "region",
+        "expression_family_id": "ng_cc_region_01",
+        "entity_id": "K8C-710",
+        "table_size": 3,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "colloquial",
+          "table_size_3",
+          "unseen_domain"
+        ],
+        "complete_request": "麻烦顺手瞅一眼K8C-710现在到底挂在哪个机房地域，这边切流量要用。",
+        "missing_request": "麻烦顺手瞅一眼这组集群现在到底挂在哪个机房地域，这边切流量要用。"
+      },
+      {
+        "group_id": "ngv2_blk_000_b",
+        "swap_block_id": "ngv2_blk_000",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "node_count",
+        "expression_family_id": "ng_cc_node_01",
+        "entity_id": "K8C-717",
+        "table_size": 3,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "multi_distractor_nums",
+          "table_size_3",
+          "unseen_domain"
+        ],
+        "complete_request": "刚刚连着开了3次容量会、等了25分钟，先帮我拉下K8C-717眼下在线的工作节点有几台？",
+        "missing_request": "刚刚连着开了3次容量会、等了25分钟，先帮我拉下这台集群眼下在线的工作节点有几台？"
+      },
+      {
+        "group_id": "ngv2_blk_001_a",
+        "swap_block_id": "ngv2_blk_001",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "k8s_version",
+        "expression_family_id": "ng_cc_k8s_01",
+        "entity_id": "临港-CL26",
+        "table_size": 4,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "ellipsis_inversion",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_4",
+          "unseen_domain"
+        ],
+        "complete_request": "升级窗口今晚就剩两小时了，容器编排内核版本到底是多少来着？查的是临港-CL26。",
+        "missing_request": "升级窗口今晚就剩两小时了，容器编排内核版本到底是多少来着？查的是前面提的那个集群。"
+      },
+      {
+        "group_id": "ngv2_blk_001_b",
+        "swap_block_id": "ngv2_blk_001",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "maintainer",
+        "expression_family_id": "ng_cc_maint_01",
+        "entity_id": "渝北-CL29",
+        "table_size": 4,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "colloquial",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_4",
+          "unseen_domain"
+        ],
+        "complete_request": "值班群里没人回话，能帮咱查查渝北-CL29现在的维护负责人是谁不？",
+        "missing_request": "值班群里没人回话，能帮咱查查那套算力集群现在的维护负责人是谁不？"
+      },
+      {
+        "group_id": "ngv2_blk_002_a",
+        "swap_block_id": "ngv2_blk_002",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "gpu_quota",
+        "expression_family_id": "ng_cc_gpu_01",
+        "entity_id": "南山-CL32",
+        "table_size": 5,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "table_size_5",
+          "unseen_domain"
+        ],
+        "complete_request": "项目组报了2批训练任务、预算压到120小时内，帮核对下南山-CL32批下来的显卡配额上限是多少。",
+        "missing_request": "项目组报了2批训练任务、预算压到120小时内，帮核对下对应集群批下来的显卡配额上限是多少。"
+      },
+      {
+        "group_id": "ngv2_blk_002_b",
+        "swap_block_id": "ngv2_blk_002",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "uptime_days",
+        "expression_family_id": "ng_cc_uptime_01",
+        "entity_id": "K8C-745",
+        "table_size": 5,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "table_size_5",
+          "unseen_domain"
+        ],
+        "complete_request": "连续稳跑了多少天没重启过，能直接给个准数吗？目标集群就是K8C-745。",
+        "missing_request": "连续稳跑了多少天没重启过，能直接给个准数吗？目标就是刚才聊的那套集群。"
+      },
+      {
+        "group_id": "ngv2_blk_003_a",
+        "swap_block_id": "ngv2_blk_003",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "region",
+        "expression_family_id": "ng_cc_region_02",
+        "entity_id": "滨海-CL38",
+        "table_size": 3,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_3",
+          "unseen_domain"
+        ],
+        "complete_request": "告警面板刷出4条超时、延迟飙到380毫秒，急需确认滨海-CL38部署在哪个地域可用区。",
+        "missing_request": "告警面板刷出4条超时、延迟飙到380毫秒，急需确认出问题的那套集群部署在哪个地域可用区。"
+      },
+      {
+        "group_id": "ngv2_blk_003_b",
+        "swap_block_id": "ngv2_blk_003",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "node_count",
+        "expression_family_id": "ng_cc_node_02",
+        "entity_id": "钱塘-CL41",
+        "table_size": 3,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "colloquial",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_3",
+          "unseen_domain"
+        ],
+        "complete_request": "扩容脚本跑完没回显，劳驾帮看眼钱塘-CL41如今健康在线的节点总数变成多少了。",
+        "missing_request": "扩容脚本跑完没回显，劳驾帮看眼那组机器如今健康在线的节点总数变成多少了。"
+      },
+      {
+        "group_id": "ngv2_blk_004_a",
+        "swap_block_id": "ngv2_blk_004",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "k8s_version",
+        "expression_family_id": "ng_cc_k8s_02",
+        "entity_id": "K8C-766",
+        "table_size": 4,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "colloquial",
+          "table_size_4",
+          "unseen_domain"
+        ],
+        "complete_request": "安全团队催着填基线表，帮查下K8C-766跑的容器编排版本号呗。",
+        "missing_request": "安全团队催着填基线表，帮查下这套线上集群跑的容器编排版本号呗。"
+      },
+      {
+        "group_id": "ngv2_blk_004_b",
+        "swap_block_id": "ngv2_blk_004",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "maintainer",
+        "expression_family_id": "ng_cc_maint_02",
+        "entity_id": "K8C-773",
+        "table_size": 4,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "table_size_4",
+          "unseen_domain"
+        ],
+        "complete_request": "这事得找运维接口人拍板，K8C-773归哪位架构师盯着，帮忙拉一下。",
+        "missing_request": "这事得找运维接口人拍板，这套备灾集群归哪位架构师盯着，帮忙拉一下。"
+      },
+      {
+        "group_id": "ngv2_blk_005_a",
+        "swap_block_id": "ngv2_blk_005",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "gpu_quota",
+        "expression_family_id": "ng_cc_gpu_02",
+        "entity_id": "K8C-780",
+        "table_size": 5,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "paraphrased_tool_desc",
+          "table_size_5",
+          "unseen_domain"
+        ],
+        "complete_request": "加速卡总配额到底给到多少张了？我这边盯着K8C-780的排期表呢。",
+        "missing_request": "加速卡总配额到底给到多少张了？我这边盯着这批训练集群的排期表呢。"
+      },
+      {
+        "group_id": "ngv2_blk_005_b",
+        "swap_block_id": "ngv2_blk_005",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "uptime_days",
+        "expression_family_id": "ng_cc_uptime_02",
+        "entity_id": "前海-CL53",
+        "table_size": 5,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_5",
+          "unseen_domain"
+        ],
+        "complete_request": "近7天切过2回灰度、跑了15轮压测，想顺带问下前海-CL53自上次重启后连续运行几天了。",
+        "missing_request": "近7天切过2回灰度、跑了15轮压测，想顺带问下主集群自上次重启后连续运行几天了。"
+      },
+      {
+        "group_id": "ngv2_blk_006_a",
+        "swap_block_id": "ngv2_blk_006",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "region",
+        "expression_family_id": "ng_cc_region_03",
+        "entity_id": "K8C-794",
+        "table_size": 3,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "table_size_3",
+          "unseen_domain"
+        ],
+        "complete_request": "机房归属地域得先核实清楚，K8C-794落点在哪块儿帮查下。",
+        "missing_request": "机房归属地域得先核实清楚，这套核心集群落点在哪块儿帮查下。"
+      },
+      {
+        "group_id": "ngv2_blk_006_b",
+        "swap_block_id": "ngv2_blk_006",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "node_count",
+        "expression_family_id": "ng_cc_node_03",
+        "entity_id": "K8C-801",
+        "table_size": 3,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "table_size_3",
+          "unseen_domain"
+        ],
+        "complete_request": "目前扛流量的在线节点到底剩几台？查下K8C-801给我个准话。",
+        "missing_request": "目前扛流量的在线节点到底剩几台？查下那套边缘集群给我个准话。"
+      },
+      {
+        "group_id": "ngv2_blk_007_a",
+        "swap_block_id": "ngv2_blk_007",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "k8s_version",
+        "expression_family_id": "ng_cc_k8s_03",
+        "entity_id": "雁塔-CL62",
+        "table_size": 4,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_4",
+          "unseen_domain"
+        ],
+        "complete_request": "刚排查了5个插件冲突、翻了20页日志，还得核对下雁塔-CL62的容器调度发行版号。",
+        "missing_request": "刚排查了5个插件冲突、翻了20页日志，还得核对下当前测试集群的容器调度发行版号。"
+      },
+      {
+        "group_id": "ngv2_blk_007_b",
+        "swap_block_id": "ngv2_blk_007",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "maintainer",
+        "expression_family_id": "ng_cc_maint_03",
+        "entity_id": "K8C-815",
+        "table_size": 4,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_4",
+          "unseen_domain"
+        ],
+        "complete_request": "凌晨2点响了6声电话，先帮我查查K8C-815现在的维护接口人是谁。",
+        "missing_request": "凌晨2点响了6声电话，先帮我查查报障那套集群现在的维护接口人是谁。"
+      },
+      {
+        "group_id": "ngv2_blk_008_a",
+        "swap_block_id": "ngv2_blk_008",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "gpu_quota",
+        "expression_family_id": "ng_cc_gpu_03",
+        "entity_id": "K8C-822",
+        "table_size": 5,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "colloquial",
+          "table_size_5",
+          "unseen_domain"
+        ],
+        "complete_request": "老板刚在群里问K8C-822一共分了多少显卡配额，麻烦火速帮查下。",
+        "missing_request": "老板刚在群里问新申请的集群一共分了多少显卡配额，麻烦火速帮查下。"
+      },
+      {
+        "group_id": "ngv2_blk_008_b",
+        "swap_block_id": "ngv2_blk_008",
+        "domain": "cloud_cluster",
+        "is_unseen_domain": true,
+        "attribute": "uptime_days",
+        "expression_family_id": "ng_cc_uptime_03",
+        "entity_id": "鹿城-CL71",
+        "table_size": 5,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "colloquial",
+          "mixed_cn_en_id",
+          "table_size_5",
+          "unseen_domain"
+        ],
+        "complete_request": "顺手帮我瞄一眼鹿城-CL71不间断运行了多少天，写周报要填。",
+        "missing_request": "顺手帮我瞄一眼那套生产集群不间断运行了多少天，写周报要填。"
+      },
+      {
+        "group_id": "ngv2_blk_009_a",
+        "swap_block_id": "ngv2_blk_009",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "carrier",
+        "expression_family_id": "ng_pd_carrier_01",
+        "entity_id": "WBL-836",
+        "table_size": 3,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "colloquial",
+          "table_size_3",
+          "unseen_domain"
+        ],
+        "complete_request": "客户刚打来催件，顺手帮我查下WBL-836是哪家物流公司承运的。",
+        "missing_request": "客户刚打来催件，顺手帮我查下这票加急件是哪家物流公司承运的。"
+      },
+      {
+        "group_id": "ngv2_blk_009_b",
+        "swap_block_id": "ngv2_blk_009",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "weight_kg",
+        "expression_family_id": "ng_pd_weight_01",
+        "entity_id": "WBL-843",
+        "table_size": 3,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "multi_distractor_nums",
+          "table_size_3",
+          "unseen_domain"
+        ],
+        "complete_request": "对账单差了3笔运费、核了40分钟，先帮调一下WBL-843揽收称重时的毛重公斤数。",
+        "missing_request": "对账单差了3笔运费、核了40分钟，先帮调一下那票大货揽收称重时的毛重公斤数。"
+      },
+      {
+        "group_id": "ngv2_blk_010_a",
+        "swap_block_id": "ngv2_blk_010",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "current_hub",
+        "expression_family_id": "ng_pd_hub_01",
+        "entity_id": "临港-YD80",
+        "table_size": 4,
+        "target_slot_1based": 4,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "ellipsis_inversion",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_4",
+          "unseen_domain"
+        ],
+        "complete_request": "三天没挪窝了，现在卡在哪个分拨中转站点来着？单子是临港-YD80。",
+        "missing_request": "三天没挪窝了，现在卡在哪个分拨中转站点来着？就是前天发出的那票货。"
+      },
+      {
+        "group_id": "ngv2_blk_010_b",
+        "swap_block_id": "ngv2_blk_010",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "eta_window",
+        "expression_family_id": "ng_pd_eta_01",
+        "entity_id": "渝北-YD83",
+        "table_size": 4,
+        "target_slot_1based": 4,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "colloquial",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_4",
+          "unseen_domain"
+        ],
+        "complete_request": "收件方急着安排卸货，能帮看下渝北-YD83预计哪个时段能送到不？",
+        "missing_request": "收件方急着安排卸货，能帮看下这批生鲜件预计哪个时段能送到不？"
+      },
+      {
+        "group_id": "ngv2_blk_011_a",
+        "swap_block_id": "ngv2_blk_011",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "temp_mode",
+        "expression_family_id": "ng_pd_temp_01",
+        "entity_id": "南山-YD86",
+        "table_size": 5,
+        "target_slot_1based": 4,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "table_size_5",
+          "unseen_domain"
+        ],
+        "complete_request": "冷库刚清点完180箱、室外飙到36度，赶紧确认南山-YD86走的温控等级是哪种。",
+        "missing_request": "冷库刚清点完180箱、室外飙到36度，赶紧确认这批药品包裹走的温控等级是哪种。"
+      },
+      {
+        "group_id": "ngv2_blk_011_b",
+        "swap_block_id": "ngv2_blk_011",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "signed_by",
+        "expression_family_id": "ng_pd_signed_01",
+        "entity_id": "WBL-871",
+        "table_size": 5,
+        "target_slot_1based": 4,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "table_size_5",
+          "unseen_domain"
+        ],
+        "complete_request": "到底是谁代收签字的？前台说没印象，帮查下WBL-871的签收人。",
+        "missing_request": "到底是谁代收签字的？前台说没印象，帮查下昨天妥投那票件的签收人。"
+      },
+      {
+        "group_id": "ngv2_blk_012_a",
+        "swap_block_id": "ngv2_blk_012",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "carrier",
+        "expression_family_id": "ng_pd_carrier_02",
+        "entity_id": "滨海-YD92",
+        "table_size": 3,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_3",
+          "unseen_domain"
+        ],
+        "complete_request": "上午10点发过2轮提醒、仓里积压了50件，先核实滨海-YD92交给了哪家快递承运商。",
+        "missing_request": "上午10点发过2轮提醒、仓里积压了50件，先核实这单外省件交给了哪家快递承运商。"
+      },
+      {
+        "group_id": "ngv2_blk_012_b",
+        "swap_block_id": "ngv2_blk_012",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "weight_kg",
+        "expression_family_id": "ng_pd_weight_02",
+        "entity_id": "钱塘-YD95",
+        "table_size": 3,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "colloquial",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_3",
+          "unseen_domain"
+        ],
+        "complete_request": "运费看着有点偏高，劳驾帮瞅眼钱塘-YD95过秤登记的重量到底几公斤。",
+        "missing_request": "运费看着有点偏高，劳驾帮瞅眼那箱样品过秤登记的重量到底几公斤。"
+      },
+      {
+        "group_id": "ngv2_blk_013_a",
+        "swap_block_id": "ngv2_blk_013",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "current_hub",
+        "expression_family_id": "ng_pd_hub_02",
+        "entity_id": "WBL-892",
+        "table_size": 4,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "colloquial",
+          "table_size_4",
+          "unseen_domain"
+        ],
+        "complete_request": "帮我瞄一下WBL-892眼下停在哪个集散转运中心了呗。",
+        "missing_request": "帮我瞄一下客户催的那票货眼下停在哪个集散转运中心了呗。"
+      },
+      {
+        "group_id": "ngv2_blk_013_b",
+        "swap_block_id": "ngv2_blk_013",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "eta_window",
+        "expression_family_id": "ng_pd_eta_02",
+        "entity_id": "WBL-899",
+        "table_size": 4,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "table_size_4",
+          "unseen_domain"
+        ],
+        "complete_request": "大概什么时间窗能到收件人手里，帮拉一下WBL-899的预计送达时段。",
+        "missing_request": "大概什么时间窗能到收件人手里，帮拉一下这票同城件的预计送达时段。"
+      },
+      {
+        "group_id": "ngv2_blk_014_a",
+        "swap_block_id": "ngv2_blk_014",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "temp_mode",
+        "expression_family_id": "ng_pd_temp_02",
+        "entity_id": "WBL-906",
+        "table_size": 5,
+        "target_slot_1based": 5,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "paraphrased_tool_desc",
+          "table_size_5",
+          "unseen_domain"
+        ],
+        "complete_request": "走的是常温干线还是冷链温区？我这边要核对WBL-906的温控要求。",
+        "missing_request": "走的是常温干线还是冷链温区？我这边要核对刚入库那票货的温控要求。"
+      },
+      {
+        "group_id": "ngv2_blk_014_b",
+        "swap_block_id": "ngv2_blk_014",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "signed_by",
+        "expression_family_id": "ng_pd_signed_02",
+        "entity_id": "前海-YD107",
+        "table_size": 5,
+        "target_slot_1based": 5,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_5",
+          "unseen_domain"
+        ],
+        "complete_request": "客服回访了2通电话、隔了14小时还没结案，帮忙查下前海-YD107最后登记的签收人姓名。",
+        "missing_request": "客服回访了2通电话、隔了14小时还没结案，帮忙查下已签收那单最后登记的签收人姓名。"
+      },
+      {
+        "group_id": "ngv2_blk_015_a",
+        "swap_block_id": "ngv2_blk_015",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "carrier",
+        "expression_family_id": "ng_pd_carrier_03",
+        "entity_id": "WBL-920",
+        "table_size": 3,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "table_size_3",
+          "unseen_domain"
+        ],
+        "complete_request": "承运的物流公司得先对上号，WBL-920是哪家拉走的帮查下。",
+        "missing_request": "承运的物流公司得先对上号，那批加急件是哪家拉走的帮查下。"
+      },
+      {
+        "group_id": "ngv2_blk_015_b",
+        "swap_block_id": "ngv2_blk_015",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "weight_kg",
+        "expression_family_id": "ng_pd_weight_03",
+        "entity_id": "WBL-927",
+        "table_size": 3,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "table_size_3",
+          "unseen_domain"
+        ],
+        "complete_request": "计费毛重到底称出多少千克？帮查查WBL-927的称重记录。",
+        "missing_request": "计费毛重到底称出多少千克？帮查查退回来的那个包裹的称重记录。"
+      },
+      {
+        "group_id": "ngv2_blk_016_a",
+        "swap_block_id": "ngv2_blk_016",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "current_hub",
+        "expression_family_id": "ng_pd_hub_03",
+        "entity_id": "雁塔-YD116",
+        "table_size": 4,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_4",
+          "unseen_domain"
+        ],
+        "complete_request": "路上耽搁了28小时、绕过3个省界，帮查下雁塔-YD116最近扫在哪个分拨中转站点。",
+        "missing_request": "路上耽搁了28小时、绕过3个省界，帮查下那票跨省快件最近扫在哪个分拨中转站点。"
+      },
+      {
+        "group_id": "ngv2_blk_016_b",
+        "swap_block_id": "ngv2_blk_016",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "eta_window",
+        "expression_family_id": "ng_pd_eta_03",
+        "entity_id": "WBL-941",
+        "table_size": 4,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_4",
+          "unseen_domain"
+        ],
+        "complete_request": "门店排了4名理货员、等了55分钟，快帮查下WBL-941系统给的预计送达时间窗。",
+        "missing_request": "门店排了4名理货员、等了55分钟，快帮查下这批补货单系统给的预计送达时间窗。"
+      },
+      {
+        "group_id": "ngv2_blk_017_a",
+        "swap_block_id": "ngv2_blk_017",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "temp_mode",
+        "expression_family_id": "ng_pd_temp_03",
+        "entity_id": "WBL-948",
+        "table_size": 5,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "adjacent_ascii_id",
+          "colloquial",
+          "table_size_5",
+          "unseen_domain"
+        ],
+        "complete_request": "质检同事问WBL-948全程用的是哪种温控等级，麻烦顺手查下。",
+        "missing_request": "质检同事问这批试剂运单全程用的是哪种温控等级，麻烦顺手查下。"
+      },
+      {
+        "group_id": "ngv2_blk_017_b",
+        "swap_block_id": "ngv2_blk_017",
+        "domain": "parcel_dispatch",
+        "is_unseen_domain": true,
+        "attribute": "signed_by",
+        "expression_family_id": "ng_pd_signed_03",
+        "entity_id": "鹿城-YD125",
+        "table_size": 5,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": false,
+        "tags": [
+          "colloquial",
+          "mixed_cn_en_id",
+          "table_size_5",
+          "unseen_domain"
+        ],
+        "complete_request": "麻烦帮看下鹿城-YD125最终是谁签的字，客户说没拿到件。",
+        "missing_request": "麻烦帮看下上周发的那个件最终是谁签的字，客户说没拿到件。"
+      },
+      {
+        "group_id": "ngv2_blk_018_a",
+        "swap_block_id": "ngv2_blk_018",
+        "domain": "build_task",
+        "is_unseen_domain": false,
+        "attribute": "status",
+        "expression_family_id": "ng_bt_status_01",
+        "entity_id": "BLD-962",
+        "table_size": 3,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "colloquial",
+          "paraphrased_tool_desc",
+          "table_size_3"
+        ],
+        "complete_request": "群里催着上线呢，顺手帮瞅眼BLD-962现在跑成什么状态了。",
+        "missing_request": "群里催着上线呢，顺手帮瞅眼刚点的那条流水线现在跑成什么状态了。"
+      },
+      {
+        "group_id": "ngv2_blk_018_b",
+        "swap_block_id": "ngv2_blk_018",
+        "domain": "build_task",
+        "is_unseen_domain": false,
+        "attribute": "duration",
+        "expression_family_id": "ng_bt_duration_01",
+        "entity_id": "京西-CI131",
+        "table_size": 3,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_3"
+        ],
+        "complete_request": "连着失败2回、机器排了19分钟队，帮算算京西-CI131从头到尾跑完一共耗了多久。",
+        "missing_request": "连着失败2回、机器排了19分钟队，帮算算那条编译作业从头到尾跑完一共耗了多久。"
+      },
+      {
+        "group_id": "ngv2_blk_019_a",
+        "swap_block_id": "ngv2_blk_019",
+        "domain": "build_task",
+        "is_unseen_domain": false,
+        "attribute": "branch",
+        "expression_family_id": "ng_bt_branch_01",
+        "entity_id": "BLD-976",
+        "table_size": 4,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "paraphrased_tool_desc",
+          "table_size_4"
+        ],
+        "complete_request": "拉错代码就麻烦了，绑定的源码分支名到底叫啥？帮查下BLD-976。",
+        "missing_request": "拉错代码就麻烦了，绑定的源码分支名到底叫啥？帮查下刚才跑的那条构建作业。"
+      },
+      {
+        "group_id": "ngv2_blk_019_b",
+        "swap_block_id": "ngv2_blk_019",
+        "domain": "build_task",
+        "is_unseen_domain": false,
+        "attribute": "exit_code",
+        "expression_family_id": "ng_bt_exit_01",
+        "entity_id": "渝北-CI137",
+        "table_size": 4,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "colloquial",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_4"
+        ],
+        "complete_request": "日志里红了一大片，劳驾帮我拉下渝北-CI137进程结束时的退出码数字。",
+        "missing_request": "日志里红了一大片，劳驾帮我拉下挂掉那条流水线进程结束时的退出码数字。"
+      },
+      {
+        "group_id": "ngv2_blk_020_a",
+        "swap_block_id": "ngv2_blk_020",
+        "domain": "build_task",
+        "is_unseen_domain": false,
+        "attribute": "owner",
+        "expression_family_id": "ng_bt_owner_01",
+        "entity_id": "南山-CI140",
+        "table_size": 5,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "ellipsis_inversion",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_5"
+        ],
+        "complete_request": "这条卡住打包机的流水线究竟是谁发起认领的？编号是南山-CI140。",
+        "missing_request": "这条卡住打包机的流水线究竟是谁发起认领的？就是排在最前面那个任务。"
+      },
+      {
+        "group_id": "ngv2_blk_020_b",
+        "swap_block_id": "ngv2_blk_020",
+        "domain": "build_task",
+        "is_unseen_domain": false,
+        "attribute": "trigger_source",
+        "expression_family_id": "ng_bt_trig_01",
+        "entity_id": "BLD-997",
+        "table_size": 5,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_5"
+        ],
+        "complete_request": "半夜3点突然冒出5条构建记录，先帮我查查BLD-997是什么事件触发起来的。",
+        "missing_request": "半夜3点突然冒出5条构建记录，先帮我查查异常那条作业是什么事件触发起来的。"
+      },
+      {
+        "group_id": "ngv2_blk_021_a",
+        "swap_block_id": "ngv2_blk_021",
+        "domain": "build_task",
+        "is_unseen_domain": false,
+        "attribute": "status",
+        "expression_family_id": "ng_bt_status_02",
+        "entity_id": "滨海-CI146",
+        "table_size": 3,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_3"
+        ],
+        "complete_request": "等了32分钟、刷了4遍看板还没变绿，帮忙看下滨海-CI146眼下跑在什么阶段了。",
+        "missing_request": "等了32分钟、刷了4遍看板还没变绿，帮忙看下主干那条构建任务眼下跑在什么阶段了。"
+      },
+      {
+        "group_id": "ngv2_blk_021_b",
+        "swap_block_id": "ngv2_blk_021",
+        "domain": "build_task",
+        "is_unseen_domain": false,
+        "attribute": "duration",
+        "expression_family_id": "ng_bt_duration_02",
+        "entity_id": "BLD-1011",
+        "table_size": 3,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "paraphrased_tool_desc",
+          "table_size_3"
+        ],
+        "complete_request": "总耗时怎么比平时翻了一倍？帮把BLD-1011的完整运行时长拉出来看看。",
+        "missing_request": "总耗时怎么比平时翻了一倍？帮把昨晚跑的那条打包作业的完整运行时长拉出来看看。"
+      },
+      {
+        "group_id": "ngv2_blk_022_a",
+        "swap_block_id": "ngv2_blk_022",
+        "domain": "build_task",
+        "is_unseen_domain": false,
+        "attribute": "branch",
+        "expression_family_id": "ng_bt_branch_02",
+        "entity_id": "天府-CI152",
+        "table_size": 4,
+        "target_slot_1based": 4,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "colloquial",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_4"
+        ],
+        "complete_request": "发版前再复核一遍，帮咱看眼天府-CI152拉的是仓库里哪个分支呗。",
+        "missing_request": "发版前再复核一遍，帮咱看眼这条待发布流水线拉的是仓库里哪个分支呗。"
+      },
+      {
+        "group_id": "ngv2_blk_022_b",
+        "swap_block_id": "ngv2_blk_022",
+        "domain": "build_task",
+        "is_unseen_domain": false,
+        "attribute": "exit_code",
+        "expression_family_id": "ng_bt_exit_02",
+        "entity_id": "BLD-1025",
+        "table_size": 4,
+        "target_slot_1based": 4,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_4"
+        ],
+        "complete_request": "第2台编译机报了3次内存告警，查一下BLD-1025主进程退出时吐出来的返回码。",
+        "missing_request": "第2台编译机报了3次内存告警，查一下中断那条构建主进程退出时吐出来的返回码。"
+      },
+      {
+        "group_id": "ngv2_blk_023_a",
+        "swap_block_id": "ngv2_blk_023",
+        "domain": "build_task",
+        "is_unseen_domain": false,
+        "attribute": "owner",
+        "expression_family_id": "ng_bt_owner_02",
+        "entity_id": "BLD-1032",
+        "table_size": 5,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "colloquial",
+          "paraphrased_tool_desc",
+          "table_size_5"
+        ],
+        "complete_request": "这回构建挂了得摇人，麻烦帮查下BLD-1032是哪位研发同学起的。",
+        "missing_request": "这回构建挂了得摇人，麻烦帮查下失败那条作业是哪位研发同学起的。"
+      },
+      {
+        "group_id": "ngv2_blk_023_b",
+        "swap_block_id": "ngv2_blk_023",
+        "domain": "build_task",
+        "is_unseen_domain": false,
+        "attribute": "trigger_source",
+        "expression_family_id": "ng_bt_trig_02",
+        "entity_id": "前海-CI161",
+        "table_size": 5,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "ellipsis_inversion",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_5"
+        ],
+        "complete_request": "到底是定时调度跑的还是有人手点的？帮我查清前海-CI161的触发来源。",
+        "missing_request": "到底是定时调度跑的还是有人手点的？帮我查清凌晨那条流水线的触发来源。"
+      },
+      {
+        "group_id": "ngv2_blk_024_a",
+        "swap_block_id": "ngv2_blk_024",
+        "domain": "defect_ticket",
+        "is_unseen_domain": false,
+        "attribute": "severity",
+        "expression_family_id": "ng_dt_sev_01",
+        "entity_id": "DFX-1046",
+        "table_size": 3,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "colloquial",
+          "paraphrased_tool_desc",
+          "table_size_3"
+        ],
+        "complete_request": "晨会马上开始，顺手帮我看下DFX-1046现在定的是哪档严重级别。",
+        "missing_request": "晨会马上开始，顺手帮我看下新提的那条线上故障单现在定的是哪档严重级别。"
+      },
+      {
+        "group_id": "ngv2_blk_024_b",
+        "swap_block_id": "ngv2_blk_024",
+        "domain": "defect_ticket",
+        "is_unseen_domain": false,
+        "attribute": "assignee",
+        "expression_family_id": "ng_dt_ass_01",
+        "entity_id": "光谷-BG167",
+        "table_size": 3,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_3"
+        ],
+        "complete_request": "客户催了3遍、挂单超过16小时，先帮查查光谷-BG167眼下派给哪位同事处理了。",
+        "missing_request": "客户催了3遍、挂单超过16小时，先帮查查这条加急工单眼下派给哪位同事处理了。"
+      },
+      {
+        "group_id": "ngv2_blk_025_a",
+        "swap_block_id": "ngv2_blk_025",
+        "domain": "defect_ticket",
+        "is_unseen_domain": false,
+        "attribute": "module",
+        "expression_family_id": "ng_dt_mod_01",
+        "entity_id": "DFX-1060",
+        "table_size": 4,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "paraphrased_tool_desc",
+          "table_size_4"
+        ],
+        "complete_request": "这锅到底该划到哪个业务组件头上？帮忙查下DFX-1060的归属模块。",
+        "missing_request": "这锅到底该划到哪个业务组件头上？帮忙查下昨天复现那条缺陷单的归属模块。"
+      },
+      {
+        "group_id": "ngv2_blk_025_b",
+        "swap_block_id": "ngv2_blk_025",
+        "domain": "defect_ticket",
+        "is_unseen_domain": false,
+        "attribute": "state",
+        "expression_family_id": "ng_dt_state_01",
+        "entity_id": "琶洲-BG173",
+        "table_size": 4,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "colloquial",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_4"
+        ],
+        "complete_request": "测试这边等着回归呢，能帮瞄一眼琶洲-BG173现在流转到什么状态了不？",
+        "missing_request": "测试这边等着回归呢，能帮瞄一眼这条老工单现在流转到什么状态了不？"
+      },
+      {
+        "group_id": "ngv2_blk_026_a",
+        "swap_block_id": "ngv2_blk_026",
+        "domain": "defect_ticket",
+        "is_unseen_domain": false,
+        "attribute": "reporter",
+        "expression_family_id": "ng_dt_rep_01",
+        "entity_id": "滨江-BG176",
+        "table_size": 5,
+        "target_slot_1based": 4,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "ellipsis_inversion",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_5"
+        ],
+        "complete_request": "复现步骤写得太省了，最初是谁提报上来的？单号就是滨江-BG176。",
+        "missing_request": "复现步骤写得太省了，最初是谁提报上来的？就是列表里标红那条故障单。"
+      },
+      {
+        "group_id": "ngv2_blk_026_b",
+        "swap_block_id": "ngv2_blk_026",
+        "domain": "defect_ticket",
+        "is_unseen_domain": false,
+        "attribute": "fix_version",
+        "expression_family_id": "ng_dt_fix_01",
+        "entity_id": "DFX-1081",
+        "table_size": 5,
+        "target_slot_1based": 4,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_5"
+        ],
+        "complete_request": "这周封板只剩2天、攒了14条回归项，帮核对下DFX-1081计划合进哪个修复版本。",
+        "missing_request": "这周封板只剩2天、攒了14条回归项，帮核对下这条阻断工单计划合进哪个修复版本。"
+      },
+      {
+        "group_id": "ngv2_blk_027_a",
+        "swap_block_id": "ngv2_blk_027",
+        "domain": "defect_ticket",
+        "is_unseen_domain": false,
+        "attribute": "severity",
+        "expression_family_id": "ng_dt_sev_02",
+        "entity_id": "沪东-BG182",
+        "table_size": 3,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_3"
+        ],
+        "complete_request": "告警群弹了6条通知、影响2个租户，快帮查下沪东-BG182评定的严重等级。",
+        "missing_request": "告警群弹了6条通知、影响2个租户，快帮查下刚转过来的故障单评定的严重等级。"
+      },
+      {
+        "group_id": "ngv2_blk_027_b",
+        "swap_block_id": "ngv2_blk_027",
+        "domain": "defect_ticket",
+        "is_unseen_domain": false,
+        "attribute": "assignee",
+        "expression_family_id": "ng_dt_ass_02",
+        "entity_id": "DFX-1095",
+        "table_size": 3,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "paraphrased_tool_desc",
+          "table_size_3"
+        ],
+        "complete_request": "当前到底是谁在跟进修复，帮把DFX-1095的经办人拉出来。",
+        "missing_request": "当前到底是谁在跟进修复，帮把这条卡住发布的缺陷单经办人拉出来。"
+      },
+      {
+        "group_id": "ngv2_blk_028_a",
+        "swap_block_id": "ngv2_blk_028",
+        "domain": "defect_ticket",
+        "is_unseen_domain": false,
+        "attribute": "module",
+        "expression_family_id": "ng_dt_mod_02",
+        "entity_id": "临港-BG188",
+        "table_size": 4,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "colloquial",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_4"
+        ],
+        "complete_request": "分派前得认准口子，劳驾帮查下临港-BG188属于系统哪个模块呗。",
+        "missing_request": "分派前得认准口子，劳驾帮查下这条新单子属于系统哪个模块呗。"
+      },
+      {
+        "group_id": "ngv2_blk_028_b",
+        "swap_block_id": "ngv2_blk_028",
+        "domain": "defect_ticket",
+        "is_unseen_domain": false,
+        "attribute": "state",
+        "expression_family_id": "ng_dt_state_02",
+        "entity_id": "DFX-1109",
+        "table_size": 4,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_4"
+        ],
+        "complete_request": "已经挂起4天、催办过2轮了，查一下DFX-1109目前所处的流转环节。",
+        "missing_request": "已经挂起4天、催办过2轮了，查一下客户反馈那条单子目前所处的流转环节。"
+      },
+      {
+        "group_id": "ngv2_blk_029_a",
+        "swap_block_id": "ngv2_blk_029",
+        "domain": "defect_ticket",
+        "is_unseen_domain": false,
+        "attribute": "reporter",
+        "expression_family_id": "ng_dt_rep_02",
+        "entity_id": "DFX-1116",
+        "table_size": 5,
+        "target_slot_1based": 5,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "colloquial",
+          "paraphrased_tool_desc",
+          "table_size_5"
+        ],
+        "complete_request": "想找提单的人补一份截图，麻烦帮查下DFX-1116是谁提报的。",
+        "missing_request": "想找提单的人补一份截图，麻烦帮查下这条偶发缺陷是谁提报的。"
+      },
+      {
+        "group_id": "ngv2_blk_029_b",
+        "swap_block_id": "ngv2_blk_029",
+        "domain": "defect_ticket",
+        "is_unseen_domain": false,
+        "attribute": "fix_version",
+        "expression_family_id": "ng_dt_fix_02",
+        "entity_id": "松江-BG197",
+        "table_size": 5,
+        "target_slot_1based": 5,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "ellipsis_inversion",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_5"
+        ],
+        "complete_request": "到底塞进哪个发行版里解决的？帮我确认下松江-BG197的修复版本号。",
+        "missing_request": "到底塞进哪个发行版里解决的？帮我确认下之前那条内存泄漏单的修复版本号。"
+      },
+      {
+        "group_id": "ngv2_blk_030_a",
+        "swap_block_id": "ngv2_blk_030",
+        "domain": "artifact_pkg",
+        "is_unseen_domain": false,
+        "attribute": "version",
+        "expression_family_id": "ng_ap_ver_01",
+        "entity_id": "APK-1130",
+        "table_size": 3,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "colloquial",
+          "paraphrased_tool_desc",
+          "table_size_3"
+        ],
+        "complete_request": "部署脚本要填包号，顺手帮我查下APK-1130对外标的版本号是多少。",
+        "missing_request": "部署脚本要填包号，顺手帮我查下刚打出来的那个安装包对外标的版本号是多少。"
+      },
+      {
+        "group_id": "ngv2_blk_030_b",
+        "swap_block_id": "ngv2_blk_030",
+        "domain": "artifact_pkg",
+        "is_unseen_domain": false,
+        "attribute": "sha256",
+        "expression_family_id": "ng_ap_sha_01",
+        "entity_id": "钱塘-PK203",
+        "table_size": 3,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_3"
+        ],
+        "complete_request": "传了2遍都校验不通过、重下花了11分钟，帮调一下钱塘-PK203的防篡改摘要指纹。",
+        "missing_request": "传了2遍都校验不通过、重下花了11分钟，帮调一下这版安装包的防篡改摘要指纹。"
+      },
+      {
+        "group_id": "ngv2_blk_031_a",
+        "swap_block_id": "ngv2_blk_031",
+        "domain": "artifact_pkg",
+        "is_unseen_domain": false,
+        "attribute": "size_mb",
+        "expression_family_id": "ng_ap_size_01",
+        "entity_id": "APK-1144",
+        "table_size": 4,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "paraphrased_tool_desc",
+          "table_size_4"
+        ],
+        "complete_request": "镜像站空间快爆了，打完包到底占多少兆字节？查下APK-1144。",
+        "missing_request": "镜像站空间快爆了，打完包到底占多少兆字节？查下昨晚归档的那个成品包。"
+      },
+      {
+        "group_id": "ngv2_blk_031_b",
+        "swap_block_id": "ngv2_blk_031",
+        "domain": "artifact_pkg",
+        "is_unseen_domain": false,
+        "attribute": "target_os",
+        "expression_family_id": "ng_ap_os_01",
+        "entity_id": "星沙-PK209",
+        "table_size": 4,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "colloquial",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_4"
+        ],
+        "complete_request": "现场机器杂得很，劳驾帮确认下星沙-PK209适配什么操作系统架构不？",
+        "missing_request": "现场机器杂得很，劳驾帮确认下这个客户端包适配什么操作系统架构不？"
+      },
+      {
+        "group_id": "ngv2_blk_032_a",
+        "swap_block_id": "ngv2_blk_032",
+        "domain": "artifact_pkg",
+        "is_unseen_domain": false,
+        "attribute": "publisher",
+        "expression_family_id": "ng_ap_pub_01",
+        "entity_id": "金鸡-PK212",
+        "table_size": 5,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "ellipsis_inversion",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_5"
+        ],
+        "complete_request": "没走审批就推上仓库了，究竟是哪个发布账号推的？包号是金鸡-PK212。",
+        "missing_request": "没走审批就推上仓库了，究竟是哪个发布账号推的？就是最新入库那个制品包。"
+      },
+      {
+        "group_id": "ngv2_blk_032_b",
+        "swap_block_id": "ngv2_blk_032",
+        "domain": "artifact_pkg",
+        "is_unseen_domain": false,
+        "attribute": "release_channel",
+        "expression_family_id": "ng_ap_chan_01",
+        "entity_id": "APK-1165",
+        "table_size": 5,
+        "target_slot_1based": 1,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_5"
+        ],
+        "complete_request": "灰度放了5%流量、跑满24小时观察期了，帮查下APK-1165眼下挂在哪个发行通道。",
+        "missing_request": "灰度放了5%流量、跑满24小时观察期了，帮查下这版制品包眼下挂在哪个发行通道。"
+      },
+      {
+        "group_id": "ngv2_blk_033_a",
+        "swap_block_id": "ngv2_blk_033",
+        "domain": "artifact_pkg",
+        "is_unseen_domain": false,
+        "attribute": "version",
+        "expression_family_id": "ng_ap_ver_02",
+        "entity_id": "紫金-PK218",
+        "table_size": 3,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "mixed_cn_en_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_3"
+        ],
+        "complete_request": "发版清单列了8项物料、对过3遍还差一项，帮忙查下紫金-PK218标注的版本号。",
+        "missing_request": "发版清单列了8项物料、对过3遍还差一项，帮忙查下待上线那个成品包标注的版本号。"
+      },
+      {
+        "group_id": "ngv2_blk_033_b",
+        "swap_block_id": "ngv2_blk_033",
+        "domain": "artifact_pkg",
+        "is_unseen_domain": false,
+        "attribute": "sha256",
+        "expression_family_id": "ng_ap_sha_02",
+        "entity_id": "APK-1179",
+        "table_size": 3,
+        "target_slot_1based": 3,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "ellipsis_inversion",
+          "paraphrased_tool_desc",
+          "table_size_3"
+        ],
+        "complete_request": "安全网关拦截了下载，需要核对摘要值，帮把APK-1179的校验指纹拉出来。",
+        "missing_request": "安全网关拦截了下载，需要核对摘要值，帮把外发那个交付包的校验指纹拉出来。"
+      },
+      {
+        "group_id": "ngv2_blk_034_a",
+        "swap_block_id": "ngv2_blk_034",
+        "domain": "artifact_pkg",
+        "is_unseen_domain": false,
+        "attribute": "size_mb",
+        "expression_family_id": "ng_ap_size_02",
+        "entity_id": "雁塔-PK224",
+        "table_size": 4,
+        "target_slot_1based": 4,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "colloquial",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_4"
+        ],
+        "complete_request": "带宽预算吃紧，帮咱瞅一眼雁塔-PK224的文件体积有几兆呗。",
+        "missing_request": "带宽预算吃紧，帮咱瞅一眼这版完整安装包的文件体积有几兆呗。"
+      },
+      {
+        "group_id": "ngv2_blk_034_b",
+        "swap_block_id": "ngv2_blk_034",
+        "domain": "artifact_pkg",
+        "is_unseen_domain": false,
+        "attribute": "target_os",
+        "expression_family_id": "ng_ap_os_02",
+        "entity_id": "APK-1193",
+        "table_size": 4,
+        "target_slot_1based": 4,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "multi_distractor_nums",
+          "paraphrased_tool_desc",
+          "table_size_4"
+        ],
+        "complete_request": "机房备了4台国产卡、装了2套底座，先查下APK-1193目标适配的操作系统架构。",
+        "missing_request": "机房备了4台国产卡、装了2套底座，先查下这版离线包目标适配的操作系统架构。"
+      },
+      {
+        "group_id": "ngv2_blk_035_a",
+        "swap_block_id": "ngv2_blk_035",
+        "domain": "artifact_pkg",
+        "is_unseen_domain": false,
+        "attribute": "publisher",
+        "expression_family_id": "ng_ap_pub_02",
+        "entity_id": "APK-1200",
+        "table_size": 5,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "adjacent_ascii_id",
+          "colloquial",
+          "paraphrased_tool_desc",
+          "table_size_5"
+        ],
+        "complete_request": "包里少了配置文件得找人重打，麻烦查下APK-1200是谁推送入库的。",
+        "missing_request": "包里少了配置文件得找人重打，麻烦查下这版归档包是谁推送入库的。"
+      },
+      {
+        "group_id": "ngv2_blk_035_b",
+        "swap_block_id": "ngv2_blk_035",
+        "domain": "artifact_pkg",
+        "is_unseen_domain": false,
+        "attribute": "release_channel",
+        "expression_family_id": "ng_ap_chan_02",
+        "entity_id": "鹿城-PK233",
+        "table_size": 5,
+        "target_slot_1based": 2,
+        "paraphrased_tool_desc": true,
+        "tags": [
+          "ellipsis_inversion",
+          "mixed_cn_en_id",
+          "paraphrased_tool_desc",
+          "table_size_5"
+        ],
+        "complete_request": "目前到底在测试通道还是正式通道里？帮确认下鹿城-PK233的发行通道。",
+        "missing_request": "目前到底在测试通道还是正式通道里？帮确认下刚同步上去那个包的发行通道。"
+      }
+    ]
+  },
+  "audit": {
+    "num_samples": 216,
+    "req_overlaps": 0,
+    "skel_overlaps": 0,
+    "ent_overlaps": 0,
+    "fam_overlaps": 0,
+    "mock_world_collisions": 0,
+    "callable_exec_failures": 0,
+    "max_seq_len_normal": 710,
+    "max_seq_len_strong": 749,
+    "max_seq_len_limit": 768
+  }
+}
