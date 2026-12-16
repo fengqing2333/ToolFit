@@ -3,7 +3,7 @@
   <style>
     text { font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif; fill: #1e293b; }
     .title { font-size: 16px; font-weight: 700; }
-    .subtitle { font-size: 12px; fill: #475569; }
+    .subtitle { font-size: 11.5px; fill: #475569; }
     .panel-title { font-size: 13px; font-weight: 700; }
     .axis-label { font-size: 11px; font-weight: 600; fill: #334155; }
     .tick { font-size: 10px; fill: #475569; }
@@ -11,8 +11,8 @@
     .val { font-size: 9.5px; font-weight: 600; }
   </style>
   <rect x="0" y="0" width="900" height="420" fill="#ffffff" />
-  <text x="450" y="26" text-anchor="middle" class="title">Figure 2: Data Repair vs. Action-Weighted SFT Loss Interaction (P2, 1.5B 2-Seed Mean)</text>
-  <text x="450" y="44" text-anchor="middle" class="subtitle">Loss weighting partially helps biased data (+13pp) but lags plain data repair by 17-20pp and is neutral/slightly negative on clean data</text>
+  <text x="450" y="26" text-anchor="middle" class="title">Figure 2: Data Repair vs. Action-Weighted SFT Loss Interaction (P2, 1.5B 2-Seed [17,42])</text>
+  <text x="450" y="44" text-anchor="middle" class="subtitle">Loss weighting partially helps biased data (+13.0pp 2-seed; +8.0pp 3-seed) but trails plain data repair by 17-20pp</text>
   <rect x="70.0" y="74.0" width="790.0" height="265.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
   <line x1="70.0" y1="339.0" x2="860.0" y2="339.0" stroke="#94a3b8" stroke-width="1" />
   <text x="63.0" y="342.5" text-anchor="end" class="tick">0%</text>
