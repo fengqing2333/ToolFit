@@ -1,2 +1,4 @@
 data/**/*.jsonl text eol=lf
 data/**/*.json text eol=lf
+data/**/*.md text eol=lf
+reports/figures/*.svg text eol=lf
