@@ -415,6 +415,12 @@ def parse_action_json(raw_text: str, strip_markdown_fence: bool = False) -> Pars
                 had_markdown_fence=had_markdown_fence,
             )
         if not isinstance(arguments, dict) or len(arguments) != 1:
+            # CALIBER NOTE: extra or missing argument keys are a strict-spec violation
+            # and land in the "format" error layer downstream (scorer maps every parse
+            # failure there), NOT in "arg_field". When reporting error-layer statistics,
+            # "format" therefore mixes true JSON crashes with parameter hallucination
+            # (extra/missing keys); "arg_field" only catches wrong key names on an
+            # otherwise well-formed 1-key call.
             return ParsedAction(
                 ok=False,
                 error_code="invalid_arguments",

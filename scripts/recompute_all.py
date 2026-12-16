@@ -73,7 +73,15 @@ def verify_all_frozen_manifests(root: Path) -> dict[str, Any]:
 
 
 def collect_compute_telemetry(root: Path) -> dict[str, Any]:
-    """Aggregate real GPU training telemetry from all runs/**/train_summary.json."""
+    """Aggregate real GPU training telemetry from all runs/**/train_summary.json.
+
+    CALIBER NOTE: the totals count every train_summary.json under runs/, which includes
+    the 4 non-research verification runs under v1_m3_verify (30-step overfit check,
+    2x 11-step benchmarks, 90-step pilot). The README "111 runs / 14.88 h" figure uses
+    this inclusive caliber; the per-stage `by_stage` breakdown exposes v1_m3_verify
+    separately if a research-only count is needed. Model scale classification treats
+    only model ids containing "3B" as 3B and everything else as 1.5B.
+    """
     runs_dir = root / "runs"
     by_stage: dict[str, dict[str, Any]] = {}
     stage_buckets: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -186,15 +194,26 @@ def main() -> None:
     audit_path = REPO_ROOT / "runs" / "v2_p7_master_audit.json"
     audit = build_master_audit(REPO_ROOT)
 
+    # Load the previously saved audit BEFORE writing, so --verify compares against a
+    # genuinely independent artifact. (The old order wrote the fresh audit first when
+    # none existed, then "compared" it against itself — a guaranteed pass on first run.)
+    saved_audit: dict[str, Any] | None = None
+    if audit_path.exists():
+        saved_audit = json.loads(audit_path.read_text(encoding="utf-8"))
+
     if args.write_audit or not audit_path.exists():
         audit_path.parent.mkdir(parents=True, exist_ok=True)
         audit_path.write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         print(f"[OK] Wrote {audit_path}")
 
-    if args.verify and audit_path.exists():
-        saved = json.loads(audit_path.read_text(encoding="utf-8"))
-        if saved != audit:
+    if args.verify:
+        if saved_audit is None:
+            print("[WARN] --verify: no previously saved master audit existed before this run; "
+                  "nothing to compare against (first-run comparison would be vacuous).")
+        elif saved_audit != audit:
             raise AssertionError("Master audit mismatch between saved runs/v2_p7_master_audit.json and fresh recompute")
+        else:
+            print("[OK] Master audit matches saved runs/v2_p7_master_audit.json")
 
     ct = audit["compute_telemetry"]
     print(

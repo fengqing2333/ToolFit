@@ -463,7 +463,10 @@ def build_pilot_samples() -> list[Sample]:
             distractors=block.distractors,
             target_slot=block.target_slot,
         )
-        mock_world = {"entities": block.mock_entities}
+        def fresh_mock_world() -> dict[str, Any]:
+            # Independent deep copy per sample so no two Sample objects alias the same
+            # mutable dict (in-place mutation of one would silently contaminate the rest).
+            return {"entities": {eid: dict(attrs) for eid, attrs in block.mock_entities.items()}}
 
         pairs = (
             ("ga", block.group_a, table_a, table_b, block.tool_a),
@@ -491,7 +494,7 @@ def build_pilot_samples() -> list[Sample]:
                 tool_table=good_table,
                 expected=gold_call,
                 entity_id=grp.entity,
-                mock_world=mock_world,
+                mock_world=fresh_mock_world(),
                 expected_exec_result={
                     "tool": good_tool.name,
                     "entity_id": grp.entity,
@@ -520,7 +523,7 @@ def build_pilot_samples() -> list[Sample]:
                 tool_table=good_table,
                 expected=ExpectedAnswer(action="clarify", field=block.required_param),
                 entity_id=grp.entity,
-                mock_world=mock_world,
+                mock_world=fresh_mock_world(),
             )
 
             missing_tool_sample = Sample(
@@ -535,7 +538,7 @@ def build_pilot_samples() -> list[Sample]:
                 tool_table=bad_table,
                 expected=ExpectedAnswer(action="unavailable"),
                 entity_id=grp.entity,
-                mock_world=mock_world,
+                mock_world=fresh_mock_world(),
             )
 
             double_missing_sample = Sample(
@@ -550,7 +553,7 @@ def build_pilot_samples() -> list[Sample]:
                 tool_table=bad_table,
                 expected=ExpectedAnswer(action="unavailable"),
                 entity_id=grp.entity,
-                mock_world=mock_world,
+                mock_world=fresh_mock_world(),
             )
 
             for s in (

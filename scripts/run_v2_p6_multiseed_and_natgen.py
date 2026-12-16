@@ -131,6 +131,10 @@ def _reused_train_dir(root: Path, key: str) -> Path:
     if key in ("smix_posonly_seed17", "smix_posonly_seed42", "smix_balanced_seed17", "smix_balanced_seed42"):
         return root / "runs" / "v2_m2_1_pos" / f"train_{key}"
     # P2 weighted seeds 17 & 42
+    # Verified provenance (2026-12-16): P2 formal reused this exact 150-step screen
+    # adapter (adapter_sha256=3e38ec1f..., data_sha256=9c253daa... [smix_balanced],
+    # identical train_config to formal seed42). Both test_main (formal/preds/) and
+    # test_natgen_v2 (p6/natgen_preds/) record this same adapter_path in their JSONL rows.
     if key == "smix_balanced_first_divergent_w2_seed17":
         return root / "runs" / "v2_p2" / "screen" / "train_first_divergent_w2_seed17"
     if key == "smix_balanced_first_divergent_w2_seed42":
@@ -191,9 +195,89 @@ def _reused_standard_pred_path(root: Path, key: str, split: str) -> Path:
     return root / "runs" / "v2_p6" / "preds" / key / f"{split}.jsonl"
 
 
+def _find_error_rows(pred_path: Path) -> list[dict[str, Any]]:
+    """Return rows whose inference failed (raw_output null / error set)."""
+    errs: list[dict[str, Any]] = []
+    with pred_path.open("r", encoding="utf-8") as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("error") is not None or row.get("raw_output") is None:
+                errs.append(row)
+    return errs
+
+
+def _validate_pred_file(pred_path: Path, samples: Sequence[Sample]) -> None:
+    """Raise if a prediction file is misaligned or contains inference error rows."""
+    rows = [
+        json.loads(line)
+        for line in pred_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    if [str(r.get("sample_id")) for r in rows] != [s.sample_id for s in samples]:
+        raise ValueError(
+            f"Prediction file misaligned with sample set: {pred_path} "
+            f"({len(rows)} rows vs {len(samples)} samples)"
+        )
+    errs = [r for r in rows if r.get("error") is not None or r.get("raw_output") is None]
+    if errs:
+        raise ValueError(
+            f"{len(errs)} inference error row(s) in {pred_path} "
+            f"(first error: {errs[0].get('error')!r}); remove the file and re-run"
+        )
+
+
+def _run_inference_validated(
+    samples: Sequence[Sample],
+    out_jsonl: Path,
+    *,
+    model_cfg_path: Path,
+    adapter_dir: Path | None,
+    prompt_mode: str,
+    batch_size: int,
+) -> None:
+    """Run inference, retry once at batch_size=4 on batch errors, then fail loudly.
+
+    Mirrors run_v2_p3's _infer_with_oom_fallback: error rows must never be left on
+    disk silently — they are scored as model failures downstream.
+    """
+    rows = run_inference(
+        samples=samples,
+        output_jsonl=out_jsonl,
+        prompt_mode=prompt_mode,
+        model_cfg_path=model_cfg_path,
+        adapter_path=adapter_dir,
+        batch_size=batch_size,
+    )
+    if any(r.get("error") is not None for r in rows):
+        if batch_size > 4:
+            print(f"[WARN] Retrying {out_jsonl.name} with batch_size=4 after batch error...")
+            _cleanup_cuda()
+            rows = run_inference(
+                samples=samples,
+                output_jsonl=out_jsonl,
+                prompt_mode=prompt_mode,
+                model_cfg_path=model_cfg_path,
+                adapter_path=adapter_dir,
+                batch_size=4,
+            )
+        if any(r.get("error") is not None for r in rows):
+            first_err = next(r.get("error") for r in rows if r.get("error") is not None)
+            raise RuntimeError(f"Inference failed on {out_jsonl}: {first_err}")
+
+
 def _load_and_score(samples: Sequence[Sample], pred_path: Path) -> tuple[list[ScoreRecord], dict[str, Any]]:
     if not pred_path.exists():
         raise FileNotFoundError(f"Missing prediction file: {pred_path}")
+    # Inference error rows are model-independent pipeline failures; scoring them as
+    # "missing_prediction" would silently deflate reported pass rates.
+    errs = _find_error_rows(pred_path)
+    if errs:
+        raise ValueError(
+            f"{len(errs)} inference error row(s) in {pred_path} "
+            f"(first error: {errs[0].get('error')!r}); remove the file and re-run"
+        )
     by_id: dict[str, str] = {}
     with pred_path.open("r", encoding="utf-8") as fh:
         for line in fh:
@@ -236,6 +320,33 @@ def _train_single_p6(
     adapter_dir = out_dir / "adapter"
     summary_path = out_dir / "train_summary.json"
     if adapter_dir.exists() and summary_path.exists():
+        # Provenance check (mirrors run_v2_p3._is_complete_train): a leftover adapter
+        # trained on different data / with a different seed must never be silently
+        # reused and folded into the published snapshot.
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        expected_sha = compute_file_sha256(root / train_rel)
+        got_sha = summary.get("data_sha256")
+        got_seed = summary.get("seed")
+        if got_sha is not None and got_sha != expected_sha:
+            raise RuntimeError(
+                f"[PROVENANCE] {key}: train_summary data_sha256 {got_sha} != expected "
+                f"{expected_sha} for {train_rel}; refusing to reuse {out_dir}"
+            )
+        if got_seed is not None and got_seed != seed:
+            raise RuntimeError(
+                f"[PROVENANCE] {key}: train_summary seed {got_seed} != expected {seed}; "
+                f"refusing to reuse {out_dir}"
+            )
+        if got_sha is None or got_seed is None:
+            print(
+                f"[WARN] {key}: legacy train_summary lacks data_sha256/seed provenance "
+                f"fields; reusing without full verification"
+            )
+        if not (adapter_dir / "adapter_config.json").exists():
+            raise RuntimeError(
+                f"[PROVENANCE] {key}: adapter directory {adapter_dir} exists but "
+                f"adapter_config.json is missing (incomplete artifact)"
+            )
         print(f"[SKIP-TRAIN] {key} already trained at {out_dir}")
         return out_dir
 
@@ -286,6 +397,15 @@ def _run_eval_splits(
         p = _reused_standard_pred_path(root, key, split)
         if not p.exists():
             pending.append((split, samples, p))
+            continue
+        # Existing files are only reusable when complete and error-free; a truncated or
+        # error-containing file from a crashed run must be regenerated, not silently
+        # scored (error rows count as model failures downstream).
+        try:
+            _validate_pred_file(p, samples)
+        except ValueError as exc:
+            print(f"[RE-RUN] {key} -> {split}: {exc}")
+            pending.append((split, samples, p))
     if not pending:
         print(f"[SKIP-EVAL] {key} all {len(splits_to_eval)} splits exist")
         return
@@ -293,12 +413,12 @@ def _run_eval_splits(
     for split, samples, p in pending:
         print(f"[EVAL] {key} -> {split} ({len(samples)} samples)")
         p.parent.mkdir(parents=True, exist_ok=True)
-        run_inference(
-            samples=samples,
-            output_jsonl=p,
-            prompt_mode=prompt_mode,
+        _run_inference_validated(
+            samples,
+            p,
             model_cfg_path=model_cfg_path,
-            adapter_path=adapter_dir,
+            adapter_dir=adapter_dir,
+            prompt_mode=prompt_mode,
             batch_size=batch_size,
         )
     _cleanup_cuda()
@@ -320,8 +440,13 @@ def _run_6shot_natgen(
 ) -> None:
     p = _reused_standard_pred_path(root, key, "test_natgen_v2")
     if p.exists():
-        print(f"[SKIP-EVAL] {key} -> test_natgen_v2 exists")
-        return
+        try:
+            _validate_pred_file(p, natgen_samples)
+        except ValueError as exc:
+            print(f"[RE-RUN] {key} -> test_natgen_v2: {exc}")
+        else:
+            print(f"[SKIP-EVAL] {key} -> test_natgen_v2 exists")
+            return
     mcfg = load_model_config(model_cfg_path)
     tok = AutoTokenizer.from_pretrained(mcfg["model_id"], revision=mcfg["revision"], local_files_only=True)
     tok_audit = fewshot_token_audit(tok, natgen_samples, exemplars_6shot)
@@ -338,6 +463,14 @@ def _run_6shot_natgen(
         model_cfg_path=model_cfg_path,
     )
     _cleanup_cuda()
+    # Never leave an error-containing NatGen prediction file behind: it would be scored
+    # as model failures in the published blind-test numbers.
+    errs = _find_error_rows(p)
+    if errs:
+        raise RuntimeError(
+            f"{len(errs)} inference error row(s) in {p} "
+            f"(first error: {errs[0].get('error')!r}); remove the file and re-run"
+        )
 
 
 def _natgen_challenge_breakdown(

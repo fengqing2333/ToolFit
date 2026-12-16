@@ -142,7 +142,12 @@ def validate_mock_world_no_collisions(sample: Sample) -> list[str]:
 
     # 3. Callable gold call must execute cleanly and match expected_exec_result.
     if sample.condition == "callable":
-        assert sample.expected.tool is not None and sample.expected.arguments is not None
+        # Explicit raise (not assert): must not be skipped under `python -O`.
+        if sample.expected.tool is None or sample.expected.arguments is None:
+            violations.append(
+                f"{sample.sample_id}: callable sample missing expected tool/arguments"
+            )
+            return violations
         exec_res = execute_mock_call(sample, sample.expected.tool, sample.expected.arguments)
         if not exec_res.ok:
             violations.append(

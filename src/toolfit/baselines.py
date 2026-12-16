@@ -36,7 +36,11 @@ def _extract_entity_candidate(user_request: str) -> str | None:
 def predict_request_only_rule(sample: Sample) -> str:
     """Shortcut probe inspecting ONLY sample.user_request (ignores tool_table)."""
     entity = _extract_entity_candidate(sample.user_request)
-    if entity is None or _DEMO_RE.search(sample.user_request) and entity is None:
+    # NOTE: the original guard was `entity is None or _DEMO_RE.search(...) and entity is None`,
+    # which by operator precedence collapses to `entity is None` — the demo-word branch could
+    # never fire. Simplified here with identical behavior; the request-only rule probes the
+    # entity slot only (demonstrative words carry no entity id to extract).
+    if entity is None:
         return json.dumps({"action": "clarify", "field": "id"}, ensure_ascii=False)
     return json.dumps(
         {

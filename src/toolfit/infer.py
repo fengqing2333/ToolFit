@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import sys
 import time
 from typing import Any, Sequence
 
@@ -91,6 +92,7 @@ def run_inference(
 
     rows: list[dict[str, Any]] = []
     output_jsonl.parent.mkdir(parents=True, exist_ok=True)
+    failed_batches = 0
 
     for start in range(0, len(samples), batch_size):
         batch = samples[start : start + batch_size]
@@ -157,6 +159,7 @@ def run_inference(
                     }
                 )
         except Exception as exc:  # noqa: BLE001
+            failed_batches += 1
             batch_elapsed = time.perf_counter() - t0
             for idx, sample in enumerate(batch):
                 input_tokens = int(encoded["attention_mask"][idx].sum().item())
@@ -183,6 +186,19 @@ def run_inference(
     with output_jsonl.open("w", encoding="utf-8", newline="\n") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    # Make batch-level inference failures loud: error rows are scored as model failures
+    # downstream, so a silently all-error prediction file would corrupt reported metrics.
+    # Consumers must additionally check "error" rows and re-run on failure.
+    if failed_batches:
+        n_err = sum(1 for r in rows if r.get("error") is not None)
+        print(
+            f"WARNING: {failed_batches} inference batch(es) failed; "
+            f"{n_err}/{len(rows)} rows are failure records (raw_output=null, error set). "
+            f"They are scored downstream as model failures — fix the cause and re-run; "
+            f"do not reuse this prediction file as-is.",
+            file=sys.stderr,
+        )
 
     del model
     torch.cuda.empty_cache()

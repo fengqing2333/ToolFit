@@ -149,7 +149,14 @@ def encode_sft_example(
         )
 
     eos_token_id = tokenizer.convert_tokens_to_ids("<|im_end|>")
-    if not isinstance(eos_token_id, int) or eos_token_id < 0:
+    # Guard both negative sentinel ids and unk_token_id (some tokenizers return unk
+    # instead of None/-1 for unknown tokens; Qwen2.5 itself has unk_token=None).
+    unk_token_id = tokenizer.convert_tokens_to_ids(tokenizer.unk_token) if tokenizer.unk_token else None
+    if (
+        not isinstance(eos_token_id, int)
+        or eos_token_id < 0
+        or (unk_token_id is not None and eos_token_id == unk_token_id)
+    ):
         raise ValueError(f"Invalid <|im_end|> token id: {eos_token_id!r}")
 
     try:

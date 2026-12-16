@@ -133,13 +133,22 @@ class TrainConfig:
         }
 
 
-def set_all_seeds(seed: int) -> None:
-    """Set Python, NumPy, and PyTorch CPU/CUDA RNG seeds deterministically."""
+def set_all_seeds(seed: int, *, strict_determinism: bool = False) -> None:
+    """Set Python, NumPy, and PyTorch CPU/CUDA RNG seeds deterministically.
+
+    Note: BF16 cuBLAS reductions are not bit-deterministic across runs even with fixed
+    seeds. ``strict_determinism=True`` additionally enables cuDNN deterministic
+    algorithms (slower) to narrow — but not fully eliminate — run-to-run drift. The
+    default (False) preserves the exact numerics of all historical v1/v2 runs.
+    """
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+    if strict_determinism:
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
 
 
 def build_epoch_order(n_samples: int, seed: int, epoch: int) -> list[int]:
@@ -545,137 +554,162 @@ def train_lora_run(
     total_supervised_tokens = 0
     total_effective_weight_sum = 0.0
 
-    for epoch_idx in range(epochs):
-        if global_step >= total_steps:
-            break
-        order = build_epoch_order(len(encoded_examples), seed=seed, epoch=epoch_idx)
-        usable = steps_per_epoch * eff_bs
-        for step_start in range(0, usable, eff_bs):
+    # Crash resilience: stream each step log to disk immediately (grad_norm / loss
+    # diagnostics survive an OOM or power loss mid-run) instead of buffering everything
+    # until the end. Context-managed so the handle closes cleanly on mid-run exceptions.
+    output_dir.mkdir(parents=True, exist_ok=True)
+    steps_path = output_dir / "train_steps.jsonl"
+
+    adapter_dir = output_dir / "adapter"
+    if save_adapter:
+        adapter_dir.mkdir(parents=True, exist_ok=True)
+
+    with steps_path.open("w", encoding="utf-8", newline="\n") as steps_fh:
+        for epoch_idx in range(epochs):
             if global_step >= total_steps:
                 break
-            t_step = time.perf_counter()
-            step_indices = order[step_start : step_start + eff_bs]
-            step_examples = [encoded_examples[i] for i in step_indices]
-            step_valid_tokens, step_denom, step_act_weight_expected = compute_step_weight_denom(
-                step_examples,
-                action_weight_mode=train_cfg.action_weight_mode,
-                action_loss_weight=train_cfg.action_loss_weight,
-            )
-            total_supervised_tokens += step_valid_tokens
-            total_effective_weight_sum += step_denom
-
-            optimizer.zero_grad(set_to_none=True)
-            step_loss_sum = 0.0
-            step_weighted_loss_sum = 0.0
-            step_action_loss_sum = 0.0
-            step_action_tokens = 0
-            step_first_action_loss_sum = 0.0
-            step_first_action_tokens = 0
-            step_non_action_loss_sum = 0.0
-            step_non_action_tokens = 0
-            step_action_weight_sum = 0.0
-            step_padded_tokens = 0
-            step_real_tokens = 0
-
-            for mb_start in range(0, eff_bs, micro_bs):
-                mb_examples = step_examples[mb_start : mb_start + micro_bs]
-                batch = collate_encoded_batch(
-                    mb_examples,
-                    pad_token_id=tokenizer.pad_token_id,
+            order = build_epoch_order(len(encoded_examples), seed=seed, epoch=epoch_idx)
+            usable = steps_per_epoch * eff_bs
+            for step_start in range(0, usable, eff_bs):
+                if global_step >= total_steps:
+                    break
+                t_step = time.perf_counter()
+                step_indices = order[step_start : step_start + eff_bs]
+                step_examples = [encoded_examples[i] for i in step_indices]
+                step_valid_tokens, step_denom, step_act_weight_expected = compute_step_weight_denom(
+                    step_examples,
                     action_weight_mode=train_cfg.action_weight_mode,
                     action_loss_weight=train_cfg.action_loss_weight,
                 )
-                step_padded_tokens += int(batch["padded_tokens"])
-                step_real_tokens += int(batch["real_tokens"])
+                total_supervised_tokens += step_valid_tokens
+                total_effective_weight_sum += step_denom
 
-                input_ids = batch["input_ids"].to("cuda")
-                attention_mask = batch["attention_mask"].to("cuda")
-                labels = batch["labels"].to("cuda")
-                action_mask = batch["action_mask"].to("cuda")
-                first_action_mask = batch["first_action_mask"].to("cuda")
-                token_weights = batch["token_weights"].to("cuda")
+                optimizer.zero_grad(set_to_none=True)
+                step_loss_sum = 0.0
+                step_weighted_loss_sum = 0.0
+                step_action_loss_sum = 0.0
+                step_action_tokens = 0
+                step_first_action_loss_sum = 0.0
+                step_first_action_tokens = 0
+                step_non_action_loss_sum = 0.0
+                step_non_action_tokens = 0
+                step_action_weight_sum = 0.0
+                step_padded_tokens = 0
+                step_real_tokens = 0
 
-                outputs = model(input_ids=input_ids, attention_mask=attention_mask)
-                mb_stats = compute_weighted_microbatch_loss(
-                    logits=outputs.logits,
-                    labels=labels,
-                    token_weights=token_weights,
-                    action_mask=action_mask,
-                    first_action_mask=first_action_mask,
-                    step_denom=step_denom,
+                for mb_start in range(0, eff_bs, micro_bs):
+                    mb_examples = step_examples[mb_start : mb_start + micro_bs]
+                    batch = collate_encoded_batch(
+                        mb_examples,
+                        pad_token_id=tokenizer.pad_token_id,
+                        action_weight_mode=train_cfg.action_weight_mode,
+                        action_loss_weight=train_cfg.action_loss_weight,
+                    )
+                    step_padded_tokens += int(batch["padded_tokens"])
+                    step_real_tokens += int(batch["real_tokens"])
+
+                    input_ids = batch["input_ids"].to("cuda")
+                    attention_mask = batch["attention_mask"].to("cuda")
+                    labels = batch["labels"].to("cuda")
+                    action_mask = batch["action_mask"].to("cuda")
+                    first_action_mask = batch["first_action_mask"].to("cuda")
+                    token_weights = batch["token_weights"].to("cuda")
+
+                    outputs = model(input_ids=input_ids, attention_mask=attention_mask)
+                    mb_stats = compute_weighted_microbatch_loss(
+                        logits=outputs.logits,
+                        labels=labels,
+                        token_weights=token_weights,
+                        action_mask=action_mask,
+                        first_action_mask=first_action_mask,
+                        step_denom=step_denom,
+                    )
+                    mb_stats["scaled_loss"].backward()
+                    step_loss_sum += mb_stats["raw_loss_sum"]
+                    step_weighted_loss_sum += mb_stats["weighted_loss_sum"]
+                    step_action_loss_sum += mb_stats["action_loss_sum"]
+                    step_action_tokens += mb_stats["action_tok_count"]
+                    step_first_action_loss_sum += mb_stats["first_action_loss_sum"]
+                    step_first_action_tokens += mb_stats["first_action_tok_count"]
+                    step_non_action_loss_sum += mb_stats["non_action_loss_sum"]
+                    step_non_action_tokens += mb_stats["non_action_tok_count"]
+                    step_action_weight_sum += mb_stats["action_weight_sum"]
+
+                if abs(step_action_weight_sum - step_act_weight_expected) > 1e-3:
+                    raise AssertionError(
+                        f"Action weight sum mismatch at step {global_step + 1}: "
+                        f"{step_action_weight_sum} vs {step_act_weight_expected}"
+                    )
+
+                grad_norm = float(
+                    torch.nn.utils.clip_grad_norm_(
+                        trainable_params_list, train_cfg.max_grad_norm
+                    ).item()
                 )
-                mb_stats["scaled_loss"].backward()
-                step_loss_sum += mb_stats["raw_loss_sum"]
-                step_weighted_loss_sum += mb_stats["weighted_loss_sum"]
-                step_action_loss_sum += mb_stats["action_loss_sum"]
-                step_action_tokens += mb_stats["action_tok_count"]
-                step_first_action_loss_sum += mb_stats["first_action_loss_sum"]
-                step_first_action_tokens += mb_stats["first_action_tok_count"]
-                step_non_action_loss_sum += mb_stats["non_action_loss_sum"]
-                step_non_action_tokens += mb_stats["non_action_tok_count"]
-                step_action_weight_sum += mb_stats["action_weight_sum"]
+                current_lr = float(optimizer.param_groups[0]["lr"])
+                optimizer.step()
+                scheduler.step()
+                if torch.cuda.is_available():
+                    torch.cuda.synchronize()
+                step_elapsed = time.perf_counter() - t_step
+                global_step += 1
 
-            if abs(step_action_weight_sum - step_act_weight_expected) > 1e-3:
-                raise AssertionError(
-                    f"Action weight sum mismatch at step {global_step + 1}: "
-                    f"{step_action_weight_sum} vs {step_act_weight_expected}"
+                peak_vram = (
+                    round(torch.cuda.max_memory_allocated() / (1024 * 1024), 2)
+                    if torch.cuda.is_available()
+                    else 0.0
                 )
+                step_logs.append(
+                    {
+                        "step": global_step,
+                        "epoch": epoch_idx + 1,
+                        "lr": round(current_lr, 8),
+                        "loss": round(step_loss_sum / max(step_valid_tokens, 1), 6),
+                        "weighted_loss": round(step_weighted_loss_sum / max(step_denom, 1e-9), 6),
+                        "action_token_loss": round(
+                            step_action_loss_sum / max(step_action_tokens, 1), 6
+                        ),
+                        "first_action_token_loss": round(
+                            step_first_action_loss_sum / max(step_first_action_tokens, 1), 6
+                        ),
+                        "non_action_token_loss": round(
+                            step_non_action_loss_sum / max(step_non_action_tokens, 1), 6
+                        ),
+                        "action_weight_share": round(
+                            step_action_weight_sum / max(step_denom, 1e-9), 6
+                        ),
+                        "step_weight_denom": round(step_denom, 4),
+                        "grad_norm": round(grad_norm, 6),
+                        "valid_tokens": step_valid_tokens,
+                        "action_tokens": step_action_tokens,
+                        "padded_tokens": step_padded_tokens,
+                        "real_tokens": step_real_tokens,
+                        "fill_ratio": round(
+                            step_real_tokens / max(step_padded_tokens, 1), 4
+                        ),
+                        "step_time_sec": round(step_elapsed, 4),
+                        "peak_vram_mib": peak_vram,
+                    }
+                )
+                steps_fh.write(json.dumps(step_logs[-1], ensure_ascii=False) + "\n")
+                steps_fh.flush()
 
-            grad_norm = float(
-                torch.nn.utils.clip_grad_norm_(
-                    trainable_params_list, train_cfg.max_grad_norm
-                ).item()
-            )
-            current_lr = float(optimizer.param_groups[0]["lr"])
-            optimizer.step()
-            scheduler.step()
-            if torch.cuda.is_available():
-                torch.cuda.synchronize()
-            step_elapsed = time.perf_counter() - t_step
-            global_step += 1
-
-            peak_vram = (
-                round(torch.cuda.max_memory_allocated() / (1024 * 1024), 2)
-                if torch.cuda.is_available()
-                else 0.0
-            )
-            step_logs.append(
-                {
-                    "step": global_step,
-                    "epoch": epoch_idx + 1,
-                    "lr": round(current_lr, 8),
-                    "loss": round(step_loss_sum / max(step_valid_tokens, 1), 6),
-                    "weighted_loss": round(step_weighted_loss_sum / max(step_denom, 1e-9), 6),
-                    "action_token_loss": round(
-                        step_action_loss_sum / max(step_action_tokens, 1), 6
-                    ),
-                    "first_action_token_loss": round(
-                        step_first_action_loss_sum / max(step_first_action_tokens, 1), 6
-                    ),
-                    "non_action_token_loss": round(
-                        step_non_action_loss_sum / max(step_non_action_tokens, 1), 6
-                    ),
-                    "action_weight_share": round(
-                        step_action_weight_sum / max(step_denom, 1e-9), 6
-                    ),
-                    "step_weight_denom": round(step_denom, 4),
-                    "grad_norm": round(grad_norm, 6),
-                    "valid_tokens": step_valid_tokens,
-                    "action_tokens": step_action_tokens,
-                    "padded_tokens": step_padded_tokens,
-                    "real_tokens": step_real_tokens,
-                    "fill_ratio": round(
-                        step_real_tokens / max(step_padded_tokens, 1), 4
-                    ),
-                    "step_time_sec": round(step_elapsed, 4),
-                    "peak_vram_mib": peak_vram,
-                }
-            )
-
-    steps_path = output_dir / "train_steps.jsonl"
-    with steps_path.open("w", encoding="utf-8", newline="\n") as f:
-        for entry in step_logs:
-            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            # Per-epoch intermediate checkpoint: an OOM/power loss mid-run keeps the last
+            # completed epoch's adapter plus optimizer/scheduler/step counters for
+            # approximate manual resume (RNG state is not serialized). Skip on the final
+            # epoch since the final adapter is saved immediately after the loop.
+            if save_adapter and epoch_idx < epochs - 1 and global_step < total_steps:
+                model.save_pretrained(str(adapter_dir))
+                torch.save(
+                    {
+                        "global_step": global_step,
+                        "epoch_idx": epoch_idx,
+                        "total_supervised_tokens": total_supervised_tokens,
+                        "optimizer": optimizer.state_dict(),
+                        "scheduler": scheduler.state_dict(),
+                    },
+                    str(output_dir / "last_checkpoint.pt"),
+                )
 
     lora_b_sq_sum = 0.0
     for name, param in model.named_parameters():
@@ -684,9 +718,7 @@ def train_lora_run(
     lora_b_l2_norm = round(lora_b_sq_sum ** 0.5, 6)
 
     adapter_sha256: str | None = None
-    adapter_dir = output_dir / "adapter"
     if save_adapter:
-        adapter_dir.mkdir(parents=True, exist_ok=True)
         model.save_pretrained(str(adapter_dir))
         safetensors_path = adapter_dir / "adapter_model.safetensors"
         if safetensors_path.exists():

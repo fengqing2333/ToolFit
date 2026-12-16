@@ -260,9 +260,19 @@ def infer_smix_unit_sources(smix_orig: Sequence[Sample]) -> dict[str, str]:
         by_unit[s.budget_unit_id][s.condition] = s
 
     sources: dict[str, str] = {}
+    required_conditions = ("callable", "missing_arg", "missing_tool")
     for uid in sorted(by_unit.keys()):
         d = by_unit[uid]
-        unit_num = int(uid.split("_")[1])
+        missing = [c for c in required_conditions if c not in d]
+        if missing:
+            raise ValueError(
+                f"Unit {uid} is missing required condition(s) {missing}; "
+                f"S-Mix-Original structure is incomplete"
+            )
+        parts = uid.split("_")
+        if len(parts) < 2 or not parts[1].isdigit():
+            raise ValueError(f"Unexpected unit id format: {uid!r}")
+        unit_num = int(parts[1])
         same_tbl = d["callable"].tool_table.tool_names() == d["missing_arg"].tool_table.tool_names()
         same_req = d["callable"].user_request == d["missing_tool"].user_request
         expected_src = "S1" if (unit_num % 40 % 2) == 0 else "S2"
@@ -447,6 +457,15 @@ def build_smix_balanced_dataset(
     strata: dict[tuple[str, int], list[str]] = defaultdict(list)
 
     for s1_s, s2_s in zip(train_s1, train_s2):
+        # Pairing guard (mirrors ablation.build_smix_dataset): S2 samples must sit at the
+        # same position as their S1 counterparts, otherwise stratification/labels would
+        # silently attach S2 samples to the wrong budget unit.
+        if s1_s.budget_unit_id != s2_s.budget_unit_id:
+            raise AssertionError(
+                f"S1/S2 positional misalignment at samples {s1_s.sample_id!r} / "
+                f"{s2_s.sample_id!r}: unit {s1_s.budget_unit_id!r} vs "
+                f"{s2_s.budget_unit_id!r}"
+            )
         uid = s1_s.budget_unit_id or ""
         if uid not in s1_by_unit:
             ordered_units.append(uid)
@@ -863,17 +882,19 @@ def score_action_margins_for_model(
 # ---------------------------------------------------------------------------
 
 def _cramers_v(xs: Sequence[Any], ys: Sequence[Any]) -> float:
+    if len(xs) != len(ys):
+        raise ValueError(f"_cramers_v length mismatch: len(xs)={len(xs)} != len(ys)={len(ys)}")
     table: dict[Any, Counter[Any]] = defaultdict(Counter)
     for x, y in zip(xs, ys):
         table[x][y] += 1
     rows = list(table.keys())
-    cols = list({y for y in ys})
+    cols = list({y for row in table.values() for y in row})
     if len(rows) < 2 or len(cols) < 2:
         return 0.0
     mat = np.array([[table[r][c] for c in cols] for r in rows], dtype=np.float64)
     n = float(mat.sum())
     exp = mat.sum(axis=1, keepdims=True) @ mat.sum(axis=0, keepdims=True) / n
-    chi2 = float(((mat - exp) ** 2 / np.where(exp > 0, exp, 1.0)).sum())
+    chi2 = float(((mat - exp) ** 2 / np.where(exp > 0.0, exp, 1.0)).sum())
     k = min(len(rows), len(cols))
     return round(math.sqrt(chi2 / (n * (k - 1))), 4)
 

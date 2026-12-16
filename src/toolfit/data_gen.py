@@ -224,6 +224,10 @@ def _build_train_s1_s2(
         rng.shuffle(unit_attrs)
 
         # Build alternating swap partners across the 6 attributes.
+        # NOTE: all_pairs is computed and shuffled but never consumed here — DO NOT delete:
+        # the two rng calls advance the shared RNG stream, and every frozen dataset under
+        # data/ was generated with this exact call sequence. Removing them would silently
+        # change all downstream sampling.
         all_pairs = list(combinations(attrs, 2))
         rng.shuffle(all_pairs)
 
@@ -644,10 +648,10 @@ def _recipe_stats(samples: Sequence[Sample], tokenizer: Any, max_seq_len: int) -
     repeated_ents = sum(1 for c in ent_counts.values() if c > 1)
     lengths: list[int] = []
     for s in samples:
-        for mode in ("normal", "strong"):
-            enc = encode_sft_example(tokenizer, s, prompt_mode=mode, max_seq_len=max_seq_len)
-            if mode == "normal":
-                lengths.append(len(enc.input_ids))
+        # Only the "normal" mode length is consumed; encoding "strong" here was pure
+        # waste (~2x encode time) with a discarded result.
+        enc = encode_sft_example(tokenizer, s, prompt_mode="normal", max_seq_len=max_seq_len)
+        lengths.append(len(enc.input_ids))
 
     demo_count = sum(1 for s in samples if any(d in s.user_request for d in DEMONSTRATIVES))
     num_count = sum(
@@ -786,6 +790,33 @@ def audit_v1_dataset(
     train_dev_domains = {s.domain for s in (train_s1 + train_s2 + dev)}
     ood_in_train_dev = sorted(train_dev_domains & set(OOD_DOMAINS))
     leakage["ood_domains_in_train_dev"] = ood_in_train_dev
+
+    # Fail-closed enforcement of the leakage audit: previously these numbers were only
+    # recorded, so a generator change introducing train/test overlap would pass silently.
+    # Thresholds mirror tests/test_dataset_audit.py::test_v1_zero_cross_split_leakage.
+    for metric in (
+        "exact_request_overlaps",
+        "skeleton_overlaps",
+        "entity_overlaps",
+        "expression_family_overlaps",
+        "swap_block_overlaps",
+    ):
+        nonzero = {k: v for k, v in leakage[metric].items() if v != 0}
+        if nonzero:
+            raise RuntimeError(f"Leakage audit failed: nonzero {metric}: {nonzero}")
+    high_sim = {
+        k: sim
+        for k, sim in leakage["max_trigram_jaccard"].items()
+        if sim >= 0.80
+    }
+    if high_sim:
+        raise RuntimeError(f"Leakage audit failed: high trigram Jaccard: {high_sim}")
+    if pilot_overlap:
+        raise RuntimeError(f"Leakage audit failed: pilot entities reused in v1: {pilot_overlap}")
+    if ood_in_train_dev:
+        raise RuntimeError(
+            f"Leakage audit failed: OOD domains present in train/dev: {ood_in_train_dev}"
+        )
 
     # 5. Recipe stats & shortcut audit on Dev and Test Main.
     s1_stats = _recipe_stats(train_s1, tokenizer, max_seq_len)

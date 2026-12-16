@@ -74,6 +74,13 @@ def _load_predictions(
         raise ValueError(
             f"Sample alignment mismatch in {pred_path}: expected {len(expected_ids)} ids, got {len(actual_ids)}"
         )
+    n_err = sum(1 for r in rows if r.get("error") is not None or r.get("raw_output") is None)
+    if n_err:
+        # Inference error rows are pipeline failures, not model failures.
+        raise ValueError(
+            f"{n_err} inference error row(s) in {pred_path}; remove the file and re-run "
+            f"the inference stage before analyzing"
+        )
     raw_by_id = {str(r["sample_id"]): r.get("raw_output") for r in rows}
     return raw_by_id, rows
 
@@ -810,13 +817,14 @@ def main() -> int:
 
     out_dir = root / "runs" / "v1_m5_analysis"
     out_dir.mkdir(parents=True, exist_ok=True)
+    # newline="\n" keeps outputs byte-identical across platforms (rest of repo convention).
     (out_dir / "v1_analysis.json").write_text(
-        json.dumps(analysis, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(analysis, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n"
     )
     report_md = render_v1_report(analysis)
     report_path = root / "reports" / "v1_report.md"
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(report_md, encoding="utf-8")
+    report_path.write_text(report_md, encoding="utf-8", newline="\n")
     print(f"[OK] Wrote {out_dir / 'v1_analysis.json'} and {report_path}")
     return 0
 

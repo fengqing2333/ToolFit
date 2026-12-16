@@ -314,15 +314,22 @@ def build_fig5_mech_interp(snap: dict[str, Any]) -> str:
 
     rx, ry, rw, rh = 540.0, 82.0, 405.0, 255.0
     body.append(f'  <text x="{rx + rw / 2:.1f}" y="70" text-anchor="middle" class="panel-title">(B) Full-Residual Normalized Margin Restoration (%, s17)</text>')
-    _draw_grid_and_axes(body, rx, ry, rw, rh, -10.0, 115.0, [0, 25, 50, 75, 100], "{:.0f}%")
     ap_specs = [
         (ap17["paired_pos2_patch"]["per_layer"], "Orig: Paired pos2-&gt;pos1", C_RED, ""),
         (ap17["cross_sample_pos2_control"]["per_layer"], "Orig: Cross-sample pos2", C_PURPLE, ' stroke-dasharray="5,3"'),
         (ap17["random_norm_matched_control"]["per_layer"], "Orig: Random norm-matched", C_GRAY, ' stroke-dasharray="2,2"'),
         (ap_bal["cross_sample_pos2_control"]["per_layer"], "Balanced: Cross-sample", C_GREEN, ""),
     ]
+    # Data-driven lower bound + matching negative ticks: the old fixed -10% let
+    # control-condition values as low as ~-32% render outside the panel (no SVG clipping),
+    # crossing the tick labels; adding negative 25%-step ticks keeps the lower band readable.
+    ap_min_pct = min(r["restoration_mean"] for rows, _, _, _ in ap_specs for r in rows) * 100.0
+    y_min_b = min(-10.0, (int(ap_min_pct // 5) - 1) * 5.0)
+    neg_ticks = [t for t in range(-25, int(y_min_b) - 1, -25) if t >= y_min_b]
+    y_ticks_b = sorted(neg_ticks) + [0, 25, 50, 75, 100]
+    _draw_grid_and_axes(body, rx, ry, rw, rh, y_min_b, 115.0, y_ticks_b, "{:.0f}%")
     for rows, _, col, dash in ap_specs:
-        pts = [(rx + 12.0 + (r["layer"] / 27.0) * (rw - 24.0), _map_y(r["restoration_mean"] * 100.0, ry, rh, -10.0, 115.0)) for r in rows]
+        pts = [(rx + 12.0 + (r["layer"] / 27.0) * (rw - 24.0), _map_y(r["restoration_mean"] * 100.0, ry, rh, y_min_b, 115.0)) for r in rows]
         poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
         body.append(f'  <polyline fill="none" stroke="{col}" stroke-width="2.2"{dash} points="{poly}" />')
     for tick_l in (0, 6, 12, 18, 24, 27):

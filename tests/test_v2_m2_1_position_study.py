@@ -118,6 +118,7 @@ def test_qwen_canonical_action_bpe_boundaries() -> None:
 
 
 @pytest.mark.requires_runs
+@pytest.mark.requires_tokenizer  # also loads the pinned Qwen2.5 model; skip when uncached+offline
 def test_v2_m2_1_runs_and_reproducibility() -> None:
     runs_root = ROOT / "runs" / "v2_m2_1_pos"
     summary_path = runs_root / "v2_m2_1_summary.json"

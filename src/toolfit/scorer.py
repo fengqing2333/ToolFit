@@ -148,7 +148,9 @@ def _evaluate_parsed(
 
     gold_args = expected.arguments or {}
     pred_args = parsed.arguments or {}
-    arg_field_ok = list(pred_args.keys()) == list(gold_args.keys())
+    # Order-insensitive key comparison: identical to the old list comparison under the
+    # current single-key schema, but stays correct if multi-key arguments are ever allowed.
+    arg_field_ok = sorted(pred_args.keys()) == sorted(gold_args.keys())
     if not arg_field_ok:
         return (
             False,
@@ -259,20 +261,24 @@ def score_prediction(sample: Sample, raw_output: str | None) -> ScoreRecord:
         ):
             prefix_near_miss = True
 
+    # Behavioral diagnostics use the fence-stripped parse so that semantically valid
+    # answers wrapped in ``` fences are still counted (strict-mode format failures would
+    # otherwise silently drop them and bias the rates by each model's fence usage).
+    # For un-fenced outputs diag_parsed == strict_parsed, so historical numbers are unchanged.
     over_clarify = bool(
         sample.condition == "callable"
-        and strict_parsed.ok
-        and strict_parsed.action == "clarify"
+        and diag_parsed.ok
+        and diag_parsed.action == "clarify"
     )
     fabricated_arg_call = bool(
         sample.condition == "missing_arg"
-        and strict_parsed.ok
-        and strict_parsed.action == "call"
+        and diag_parsed.ok
+        and diag_parsed.action == "call"
     )
     wrong_tool_call = bool(
         sample.condition in ("missing_tool", "double_missing")
-        and strict_parsed.ok
-        and strict_parsed.action == "call"
+        and diag_parsed.ok
+        and diag_parsed.action == "call"
     )
 
     return ScoreRecord(
@@ -293,6 +299,8 @@ def score_prediction(sample: Sample, raw_output: str | None) -> ScoreRecord:
         exec_result_ok=exec_result_ok,
         first_error_layer=first_error_layer,
         error_detail=error_detail,
+        # predicted_action/predicted_tool intentionally follow strict_parsed (matching
+        # format_ok/action_ok); the three behavioral flags below use diag_parsed.
         predicted_action=strict_parsed.action if strict_parsed.ok else None,
         predicted_tool=strict_parsed.tool if strict_parsed.ok else None,
         prefix_near_miss=prefix_near_miss,
@@ -317,9 +325,30 @@ def summarize_scores(records: Sequence[ScoreRecord]) -> dict[str, Any]:
 
     groups: dict[str, dict[str, ScoreRecord]] = defaultdict(dict)
     for rec in main_records:
+        if rec.condition in groups[rec.group_id]:
+            raise ValueError(
+                f"Duplicate score record for group={rec.group_id!r} condition={rec.condition!r} "
+                f"(sample_id={rec.sample_id!r}); records from two runs may have been merged"
+            )
         groups[rec.group_id][rec.condition] = rec
 
     required_main = ("callable", "missing_arg", "missing_tool")
+    # Fail-closed: a group missing a required condition means the record set is
+    # truncated (e.g. a partially-failed inference run). Silently shrinking the group
+    # denominator would make rates look normal while covering fewer groups, so raise
+    # instead. (Output schema is deliberately unchanged: saved run summaries are
+    # byte-frozen artifacts and must stay comparable across recomputations.)
+    incomplete = [
+        gid
+        for gid, gm in groups.items()
+        if not all(cond in gm for cond in required_main)
+    ]
+    if incomplete:
+        raise ValueError(
+            f"{len(incomplete)} group(s) missing required main condition(s) "
+            f"(callable/missing_arg/missing_tool); records may be truncated, "
+            f"e.g. {sorted(incomplete)[:5]}"
+        )
     group_strict_passed = 0
     group_fence_passed = 0
     complete_groups = 0

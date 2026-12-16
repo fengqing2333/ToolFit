@@ -26,13 +26,38 @@ def _load_json(path: Path) -> dict[str, Any]:
 
 def _score_raw_pred(samples: Sequence[Sample], pred_path: Path) -> tuple[list[Any], dict[str, Any]]:
     by_id: dict[str, str] = {}
+    n_err = 0
     with pred_path.open("r", encoding="utf-8") as fh:
         for line in fh:
             if line.strip():
                 row = json.loads(line)
+                if row.get("error") is not None or row.get("raw_output") is None:
+                    n_err += 1
                 by_id[row["sample_id"]] = row["raw_output"]
+    if n_err:
+        # Inference error rows are pipeline failures, not model failures; folding them
+        # into the published snapshot would silently deflate pass rates.
+        raise ValueError(
+            f"{n_err} inference error row(s) in {pred_path}; remove the file and re-run "
+            f"the producing stage before rebuilding the public snapshot"
+        )
     recs = [score_prediction(s, by_id[s.sample_id]) for s in samples]
     return recs, summarize_scores(recs)
+
+
+def _p2_smix_orig_uniform_ref(p2: dict[str, Any]) -> dict[str, Any]:
+    """Return the (smix_orig, uniform_w1) P2 reference row by explicit key.
+
+    The old code used interaction_table[0], which silently mislabeled whatever row
+    happened to be first if the P2 row order ever changed.
+    """
+    for r in p2["interaction_table"]:
+        if r.get("dataset") == "smix_orig" and r.get("method") == "uniform_w1":
+            return r
+    raise KeyError(
+        "P2 interaction_table is missing the (dataset=smix_orig, method=uniform_w1) "
+        "reference row"
+    )
 
 
 def _action_counts(recs: Sequence[Any], condition: str) -> dict[str, int]:
@@ -178,8 +203,16 @@ def build_public_snapshot_from_runs(root: Path = REPO_ROOT) -> dict[str, Any]:
 
     # 3. P1 Bias Strength Curve with exact moved_sample_count from data/v2/p1/manifest.json
     moved_by_level = {"bias_0": 0}
+    seen_levels: set[str] = set()
     for meta in p1_manifest["files"].values():
-        moved_by_level[meta["level"]] = int(meta["moved_sample_count"])
+        level = meta["level"]
+        if level in seen_levels:
+            # Last-write-wins here would silently pick one of two conflicting files.
+            raise ValueError(
+                f"Duplicate P1 manifest level {level!r}: moved_sample_count is ambiguous"
+            )
+        seen_levels.add(level)
+        moved_by_level[level] = int(meta["moved_sample_count"])
     p1_curve: list[dict[str, Any]] = []
     for row in p1["curve_table"]:
         if row["level"] == "smix_orig_ref":
@@ -470,10 +503,10 @@ def build_public_snapshot_from_runs(root: Path = REPO_ROOT) -> dict[str, Any]:
             "paired_bootstrap_contrasts": p6["paired_bootstrap_contrasts"],
         },
         "m2_1_position_intervention_ref": {
-            "smix_orig_pos_missing_arg": p2["interaction_table"][0]["mean_2seed"]["pos_missing_arg_strict"],
-            "smix_orig_margin_by_pos": p2["interaction_table"][0]["mean_2seed"]["margin_seq_by_pos"],
-            "smix_orig_strict_flip_rate": p2["interaction_table"][0]["mean_2seed"]["strict_flip_rate"],
-            "smix_orig_odd13_minus_even24": p2["interaction_table"][0]["mean_2seed"]["odd_13_minus_even_24"],
+            "smix_orig_pos_missing_arg": _p2_smix_orig_uniform_ref(p2)["mean_2seed"]["pos_missing_arg_strict"],
+            "smix_orig_margin_by_pos": _p2_smix_orig_uniform_ref(p2)["mean_2seed"]["margin_seq_by_pos"],
+            "smix_orig_strict_flip_rate": _p2_smix_orig_uniform_ref(p2)["mean_2seed"]["strict_flip_rate"],
+            "smix_orig_odd13_minus_even24": _p2_smix_orig_uniform_ref(p2)["mean_2seed"]["odd_13_minus_even_24"],
         },
         "per_group_pass_matrices": {
             "note": "Desensitized 0/1 strict group-pass vectors indexed by sorted group_id, enabling independent paired cluster bootstrap recomputation without runs/.",
@@ -750,7 +783,9 @@ def render_all_auto_tables(snap: dict[str, Any]) -> dict[str, str]:
     lines.append(
         f"| **Total (`{snap['compute_audit']['num_stages_verified']}` verified stages, `{snap['compute_audit']['total_frozen_files_verified']}` frozen files)** | "
         f"**{ct['total_lora_train_runs']}** (`1.5B={ct['runs_1_5b']}, 3B={ct['runs_3b']}`) | **{ct['total_optimizer_steps']:,}** | "
-        f"**{ct['total_train_time_hours']:.3f}** | **{ct['peak_vram_3b_mib']:,.1f}** |"
+        # Global peak across both scales (the old code showed the 3B peak, which only
+        # coincided with the true global max while 3B > 1.5B).
+        f"**{ct['total_train_time_hours']:.3f}** | **{max(ct['peak_vram_1_5b_mib'], ct['peak_vram_3b_mib']):,.1f}** |"
     )
     tables["compute_matrix"] = "\n".join(lines)
 

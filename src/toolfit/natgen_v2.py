@@ -948,7 +948,20 @@ def build_and_freeze_p6_datasets(
             per_src[src] = {"callable": sc, "missing_arg": sm}
 
         total_sup = 0
+        if len(train_s1) != len(bal_samples):
+            raise AssertionError(
+                f"data_seed={ds}: paired length mismatch S1={len(train_s1)} vs "
+                f"balanced={len(bal_samples)}; positional zip pairing is invalid"
+            )
         for s_ref, s_new in zip(train_s1, bal_samples):
+            # Positional zip pairing requires identical (unit, condition) at each index.
+            if (
+                s_ref.budget_unit_id != s_new.budget_unit_id
+                or s_ref.condition != s_new.condition
+            ):
+                raise AssertionError(
+                    f"data_seed={ds}: pairing broken at {s_ref.sample_id!r} / {s_new.sample_id!r}"
+                )
             enc_ref = encode_sft_example(tokenizer, s_ref, prompt_mode="normal", max_seq_len=max_seq_len)
             enc_new = encode_sft_example(tokenizer, s_new, prompt_mode="normal", max_seq_len=max_seq_len)
             verify_paired_target_tokens(enc_ref, enc_new)

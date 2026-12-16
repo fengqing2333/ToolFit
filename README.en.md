@@ -23,7 +23,7 @@ ToolFit is a strictly controlled post-training and data-quality research project
 - **`clarify`**: Refrain from fabricating missing parameters and ask for the exact required field;
 - **`unavailable`**: Refuse cleanly when the required capability is absent from the tool table.
 
-Across **11 experimental stages and 111 BF16 LoRA training runs** (**14.88 hours** of pure training GPU time on a single consumer RTX 4070 12GB GPU), every main quantitative table in the report is auto-rendered from a privacy-audited machine-readable snapshot and guarded by automated consistency tests.
+Across **11 experimental stages and 111 BF16 LoRA training runs** (**14.88 hours** of pure training GPU time on a single consumer RTX 4070 12GB GPU; includes 4 `v1_m3_verify` infrastructure verification runs — 107 formal research runs / 14.68 hours), every main quantitative table in the report is auto-rendered from a privacy-audited machine-readable snapshot and guarded by automated consistency tests.
 
 ---
 

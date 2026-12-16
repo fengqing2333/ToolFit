@@ -165,16 +165,35 @@ def build_sample_clusters(
 
 
 def group_pass_map(records: Sequence[ScoreRecord]) -> dict[str, bool]:
-    """Return group_id -> strict_pass across all 3 main conditions."""
+    """Return group_id -> strict_pass across all 3 main conditions.
+
+    Groups missing any required condition are a pipeline defect (truncated prediction
+    file): fail loudly instead of silently shrinking the denominator, which would make
+    downstream cluster bootstrap KeyError on the missing group ids anyway.
+    """
     grouped: dict[str, dict[str, ScoreRecord]] = defaultdict(dict)
     for rec in records:
         if rec.condition in MAIN_CONDITIONS:
+            if rec.condition in grouped[rec.group_id]:
+                raise ValueError(
+                    f"Duplicate score record for group={rec.group_id!r} "
+                    f"condition={rec.condition!r} (sample_id={rec.sample_id!r})"
+                )
             grouped[rec.group_id][rec.condition] = rec
     out: dict[str, bool] = {}
+    incomplete: list[str] = []
     for gid in sorted(grouped.keys()):
         cond_map = grouped[gid]
-        if all(c in cond_map for c in MAIN_CONDITIONS):
-            out[gid] = all(cond_map[c].strict_pass for c in MAIN_CONDITIONS)
+        missing = [c for c in MAIN_CONDITIONS if c not in cond_map]
+        if missing:
+            incomplete.append(f"{gid}(missing={','.join(missing)})")
+            continue
+        out[gid] = all(cond_map[c].strict_pass for c in MAIN_CONDITIONS)
+    if incomplete:
+        raise ValueError(
+            f"{len(incomplete)} group(s) missing required conditions; "
+            f"prediction file may be truncated: {incomplete[:5]}"
+        )
     return out
 
 
@@ -269,7 +288,9 @@ def stratified_paired_cluster_bootstrap(
         "diff_b_minus_a": round(point_diff, 6),
         "ci95_low": round(float(ci95_low), 6),
         "ci95_high": round(float(ci95_high), 6),
-        "boot_se": round(float(np.std(diffs, ddof=1)), 6),
+        # ddof=1 is undefined for a single bootstrap draw; guard against NaN leaking
+        # into JSON artifacts (NaN is not valid standard JSON).
+        "boot_se": round(float(np.std(diffs, ddof=1)), 6) if len(diffs) >= 2 else None,
         "prob_b_gt_a": round(prob_b_gt_a, 4),
         "prob_b_lt_a": round(prob_b_lt_a, 4),
     }
@@ -489,8 +510,12 @@ def extract_case_studies(
                 )
                 break
 
-    # 4. Both S1 and S2 fail across both seeds (unresolved failure)
+    # 4. Both S1 and S2 fail across both seeds (unresolved failure).
+    # Restrict to held-out test splits like cases 2-3: training/dev samples must not be
+    # presented as "unresolved test examples".
     for sid in ordered_ids:
+        if not sample_by_id[sid].split.startswith("test"):
+            continue
         if all(
             not rec_maps[c][sid].strict_pass
             for c in ("s1_seed17", "s1_seed42", "s2_seed17", "s2_seed42")
