@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "ToolFit: Data Efficiency, Positional Shortcuts, and Decision Robustness in SFT for Chinese Tool Calling"
+message: "If you use ToolFit datasets, evaluation protocols, or empirical findings in your research, please cite this repository."
+type: software
+authors:
+  - alias: fengqing2333
+repository-code: "https://github.com/fengqing2333/ToolFit"
+url: "https://github.com/fengqing2333/ToolFit"
+license: MIT
+version: "2.0.0"
+date-released: "2026-12-16"
+keywords:
+  - tool-calling
+  - supervised-fine-tuning
+  - positional-shortcuts
+  - mechanistic-interpretability
+  - chinese-llm
+  - lora
