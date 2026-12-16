@@ -1,0 +1,139 @@
+{
+  "stage": "v2-P6",
+  "natgen_v2_seed": 20260601,
+  "natgen_v2_review_status": "automated_audit_only_pending_human_review",
+  "natgen_v2_audit": {
+    "num_samples": 216,
+    "req_overlaps": 0,
+    "skel_overlaps": 0,
+    "ent_overlaps": 0,
+    "fam_overlaps": 0,
+    "mock_world_collisions": 0,
+    "callable_exec_failures": 0,
+    "max_seq_len_normal": 710,
+    "max_seq_len_strong": 749,
+    "max_seq_len_limit": 768
+  },
+  "data_seed_audits": {
+    "2026221": {
+      "seed": 2026221,
+      "num_samples": 360,
+      "supervised_tokens": 6175,
+      "overall_slots": {
+        "callable": [
+          30,
+          30,
+          30,
+          30
+        ],
+        "missing_arg": [
+          30,
+          30,
+          30,
+          30
+        ]
+      },
+      "per_source_slots": {
+        "S1": {
+          "callable": [
+            15,
+            15,
+            15,
+            15
+          ],
+          "missing_arg": [
+            15,
+            15,
+            15,
+            15
+          ]
+        },
+        "S2": {
+          "callable": [
+            15,
+            15,
+            15,
+            15
+          ],
+          "missing_arg": [
+            15,
+            15,
+            15,
+            15
+          ]
+        }
+      },
+      "units_flipped_vs_ds2026220": 52
+    },
+    "2026222": {
+      "seed": 2026222,
+      "num_samples": 360,
+      "supervised_tokens": 6175,
+      "overall_slots": {
+        "callable": [
+          30,
+          30,
+          30,
+          30
+        ],
+        "missing_arg": [
+          30,
+          30,
+          30,
+          30
+        ]
+      },
+      "per_source_slots": {
+        "S1": {
+          "callable": [
+            15,
+            15,
+            15,
+            15
+          ],
+          "missing_arg": [
+            15,
+            15,
+            15,
+            15
+          ]
+        },
+        "S2": {
+          "callable": [
+            15,
+            15,
+            15,
+            15
+          ],
+          "missing_arg": [
+            15,
+            15,
+            15,
+            15
+          ]
+        }
+      },
+      "units_flipped_vs_ds2026220": 62
+    }
+  },
+  "files": {
+    "test_natgen_v2.jsonl": {
+      "num_samples": 216,
+      "sha256": "1b0da2eeb519a125f7add50e5af60c816d20fd6ca0b3a86ca306add884799759"
+    },
+    "natgen_v2_metadata.json": {
+      "sha256": "4a7c8387eba6ec632705786b9b0c3727279b857f45cc480502faed0c34e365c0"
+    },
+    "natgen_v2_review_packet.md": {
+      "sha256": "83e2c8a073ded8cbf8ce54c7bbcb9d25631715e7985ba62ad04b1b9438047b5a"
+    },
+    "train_smix_balanced_ds2026221.jsonl": {
+      "num_samples": 360,
+      "sha256": "7787f08b24126e05c2c0ccaddd8329aeeefab7ccdca54e78e8551152c5c9b103"
+    },
+    "train_smix_balanced_ds2026222.jsonl": {
+      "num_samples": 360,
+      "sha256": "00a5c5279a6bb44ba3018040b906d21d4370447a116fe6bac687c2bf3bcb64d7"
+    }
+  }
+}
