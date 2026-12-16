@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="430" viewBox="0 0 980 430">
+  <title>ToolFit v2-P4 Model Scale Comparison 1.5B vs 3B</title>
+  <style>
+    text { font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif; fill: #1e293b; }
+    .title { font-size: 16px; font-weight: 700; }
+    .subtitle { font-size: 12px; fill: #475569; }
+    .panel-title { font-size: 13px; font-weight: 700; }
+    .axis-label { font-size: 11px; font-weight: 600; fill: #334155; }
+    .tick { font-size: 10px; fill: #475569; }
+    .legend { font-size: 10.5px; }
+    .val { font-size: 9.5px; font-weight: 600; }
+  </style>
+  <rect x="0" y="0" width="980" height="430" fill="#ffffff" />
+  <text x="490" y="26" text-anchor="middle" class="title">Figure 4: Model Scale Comparison — Qwen2.5-1.5B vs. 3B-Instruct (P4, Pure BF16 LoRA)</text>
+  <text x="490" y="44" text-anchor="middle" class="subtitle">1.5B SFT beats 3B prompting by +83.5pp; 3B resists discrete S-Mix-Original collapse (95% vs 60%) yet still shows -2.12 logit pos_1 erosion</text>
+  <text x="320.0" y="70" text-anchor="middle" class="panel-title">(A) test_main Strict Group Pass Rate (%)</text>
+  <rect x="60.0" y="82.0" width="520.0" height="255.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+  <line x1="60.0" y1="337.0" x2="580.0" y2="337.0" stroke="#94a3b8" stroke-width="1" />
+  <text x="53.0" y="340.5" text-anchor="end" class="tick">0%</text>
+  <line x1="60.0" y1="288.4" x2="580.0" y2="288.4" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="53.0" y="291.9" text-anchor="end" class="tick">20%</text>
+  <line x1="60.0" y1="239.9" x2="580.0" y2="239.9" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="53.0" y="243.4" text-anchor="end" class="tick">40%</text>
+  <line x1="60.0" y1="191.3" x2="580.0" y2="191.3" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="53.0" y="194.8" text-anchor="end" class="tick">60%</text>
+  <line x1="60.0" y1="142.7" x2="580.0" y2="142.7" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="53.0" y="146.2" text-anchor="end" class="tick">80%</text>
+  <line x1="60.0" y1="94.1" x2="580.0" y2="94.1" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="53.0" y="97.6" text-anchor="end" class="tick">100%</text>
+  <line x1="60.0" y1="82.0" x2="60.0" y2="337.0" stroke="#1e293b" stroke-width="1.2" />
+  <line x1="60.0" y1="337.0" x2="580.0" y2="337.0" stroke="#1e293b" stroke-width="1.2" />
+  <rect x="75.3" y="337.0" width="26.0" height="1.0" fill="#2563eb" rx="2" />
+  <text x="88.3" y="333.0" text-anchor="middle" class="val">0</text>
+  <rect x="105.3" y="332.1" width="26.0" height="4.9" fill="#0d9488" rx="2" />
+  <text x="118.3" y="328.1" text-anchor="middle" class="val">2</text>
+  <text x="103.3" y="352.0" text-anchor="middle" class="tick">Base</text>
+  <text x="103.3" y="364.0" text-anchor="middle" class="tick">Normal</text>
+  <rect x="162.0" y="337.0" width="26.0" height="1.0" fill="#2563eb" rx="2" />
+  <text x="175.0" y="333.0" text-anchor="middle" class="val">0</text>
+  <rect x="192.0" y="315.1" width="26.0" height="21.9" fill="#0d9488" rx="2" />
+  <text x="205.0" y="311.1" text-anchor="middle" class="val">9</text>
+  <text x="190.0" y="352.0" text-anchor="middle" class="tick">Base</text>
+  <text x="190.0" y="364.0" text-anchor="middle" class="tick">Strong</text>
+  <rect x="248.7" y="334.6" width="26.0" height="2.4" fill="#2563eb" rx="2" />
+  <text x="261.7" y="330.6" text-anchor="middle" class="val">1</text>
+  <rect x="278.7" y="317.6" width="26.0" height="19.4" fill="#0d9488" rx="2" />
+  <text x="291.7" y="313.6" text-anchor="middle" class="val">8</text>
+  <text x="276.7" y="352.0" text-anchor="middle" class="tick">Base</text>
+  <text x="276.7" y="364.0" text-anchor="middle" class="tick">6-shot</text>
+  <rect x="335.3" y="191.3" width="26.0" height="145.7" fill="#2563eb" rx="2" />
+  <text x="348.3" y="187.3" text-anchor="middle" class="val">60</text>
+  <rect x="365.3" y="106.3" width="26.0" height="230.7" fill="#0d9488" rx="2" />
+  <text x="378.3" y="102.3" text-anchor="middle" class="val">95</text>
+  <text x="363.3" y="352.0" text-anchor="middle" class="tick">LoRA</text>
+  <text x="363.3" y="364.0" text-anchor="middle" class="tick">Orig</text>
+  <rect x="422.0" y="118.4" width="26.0" height="218.6" fill="#2563eb" rx="2" />
+  <text x="435.0" y="114.4" text-anchor="middle" class="val">90</text>
+  <rect x="452.0" y="112.4" width="26.0" height="224.6" fill="#0d9488" rx="2" />
+  <text x="465.0" y="108.4" text-anchor="middle" class="val">92</text>
+  <text x="450.0" y="352.0" text-anchor="middle" class="tick">LoRA</text>
+  <text x="450.0" y="364.0" text-anchor="middle" class="tick">PosOnly</text>
+  <rect x="508.7" y="112.4" width="26.0" height="224.6" fill="#2563eb" rx="2" />
+  <text x="521.7" y="108.4" text-anchor="middle" class="val">92</text>
+  <rect x="538.7" y="102.6" width="26.0" height="234.4" fill="#0d9488" rx="2" />
+  <text x="551.7" y="98.6" text-anchor="middle" class="val">96</text>
+  <text x="536.7" y="352.0" text-anchor="middle" class="tick">LoRA</text>
+  <text x="536.7" y="364.0" text-anchor="middle" class="tick">Balanced</text>
+  <text x="790.0" y="70" text-anchor="middle" class="panel-title">(B) pos_1 Decision Margin (Logits)</text>
+  <rect x="635.0" y="82.0" width="310.0" height="255.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+  <line x1="635.0" y1="322.0" x2="945.0" y2="322.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="628.0" y="325.5" text-anchor="end" class="tick">-4</text>
+  <line x1="635.0" y1="292.0" x2="945.0" y2="292.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="628.0" y="295.5" text-anchor="end" class="tick">-2</text>
+  <line x1="635.0" y1="262.0" x2="945.0" y2="262.0" stroke="#94a3b8" stroke-width="1" />
+  <text x="628.0" y="265.5" text-anchor="end" class="tick">+0</text>
+  <line x1="635.0" y1="232.0" x2="945.0" y2="232.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="628.0" y="235.5" text-anchor="end" class="tick">+2</text>
+  <line x1="635.0" y1="202.0" x2="945.0" y2="202.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="628.0" y="205.5" text-anchor="end" class="tick">+4</text>
+  <line x1="635.0" y1="172.0" x2="945.0" y2="172.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="628.0" y="175.5" text-anchor="end" class="tick">+6</text>
+  <line x1="635.0" y1="142.0" x2="945.0" y2="142.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="628.0" y="145.5" text-anchor="end" class="tick">+8</text>
+  <line x1="635.0" y1="112.0" x2="945.0" y2="112.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="628.0" y="115.5" text-anchor="end" class="tick">+10</text>
+  <line x1="635.0" y1="82.0" x2="945.0" y2="82.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="628.0" y="85.5" text-anchor="end" class="tick">+12</text>
+  <line x1="635.0" y1="82.0" x2="635.0" y2="337.0" stroke="#1e293b" stroke-width="1.2" />
+  <line x1="635.0" y1="337.0" x2="945.0" y2="337.0" stroke="#1e293b" stroke-width="1.2" />
+  <rect x="651.7" y="262.0" width="32.0" height="57.9" fill="#2563eb" rx="2" />
+  <text x="667.7" y="331.9" text-anchor="middle" class="val">-3.86</text>
+  <rect x="689.7" y="137.2" width="32.0" height="124.8" fill="#0d9488" rx="2" />
+  <text x="705.7" y="132.2" text-anchor="middle" class="val">+8.32</text>
+  <text x="686.7" y="353.0" text-anchor="middle" class="axis-label">Orig</text>
+  <rect x="755.0" y="183.2" width="32.0" height="78.8" fill="#2563eb" rx="2" />
+  <text x="771.0" y="178.2" text-anchor="middle" class="val">+5.25</text>
+  <rect x="793.0" y="158.4" width="32.0" height="103.6" fill="#0d9488" rx="2" />
+  <text x="809.0" y="153.4" text-anchor="middle" class="val">+6.91</text>
+  <text x="790.0" y="353.0" text-anchor="middle" class="axis-label">PosOnly</text>
+  <rect x="858.3" y="173.5" width="32.0" height="88.5" fill="#2563eb" rx="2" />
+  <text x="874.3" y="168.5" text-anchor="middle" class="val">+5.90</text>
+  <rect x="896.3" y="105.3" width="32.0" height="156.7" fill="#0d9488" rx="2" />
+  <text x="912.3" y="100.3" text-anchor="middle" class="val">+10.44</text>
+  <text x="893.3" y="353.0" text-anchor="middle" class="axis-label">Balanced</text>
+  <rect x="190" y="394" width="14" height="12" fill="#2563eb" rx="2" />
+  <text x="210" y="404" class="legend">Qwen2.5-1.5B-Instruct (4,530 MiB peak VRAM, ~538s/run)</text>
+  <rect x="555" y="394" width="14" height="12" fill="#0d9488" rx="2" />
+  <text x="575" y="404" class="legend">Qwen2.5-3B-Instruct (7,043 MiB peak VRAM, ~845s/run)</text>
+</svg>
