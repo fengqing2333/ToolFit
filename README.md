@@ -13,6 +13,8 @@
 
 </div>
 
+**目录** · [项目简介](#项目简介) · [核心研究交付物](#核心研究交付物) · [核心发现摘要](#核心发现摘要) · [快速开始](#快速开始) · [复现与验证体系](#公开仓库复现与三层验证体系) · [仓库目录结构](#仓库目录结构) · [贡献与引用](#参与贡献引用与开源许可)
+
 ---
 
 ## 项目简介
@@ -23,7 +25,7 @@ ToolFit 是一个严格受控的后训练算法与数据质量研究项目，研
 - **`clarify`**：所需工具存在但关键参数缺失时克制不编造，精准追问缺失字段；
 - **`unavailable`**：当前工具表缺少所需能力时明确拒绝，不乱调干扰工具。
 
-全项目在单张消费级 RTX 4070 12GB 上完成了 **11 个实验阶段、111 次 BF16 LoRA 训练（14.88 小时纯训练 GPU 时间；含 4 次 `v1_m3_verify` 基础设施验证跑，正式研究训练 107 次 / 14.68 小时）**，所有核心表格均由隐私审计后的机器可读快照自动渲染并受自动化一致性测试保护。
+全项目在单张消费级 RTX 4070 12GB 上完成了 **11 个实验阶段、111 次 BF16 LoRA 训练**（纯训练 GPU 时间 14.88 小时；其中含 4 次 `v1_m3_verify` 基础设施验证跑，正式研究训练为 107 次 / 14.68 小时）。所有核心表格均由隐私审计后的机器可读快照自动渲染，并受自动化一致性测试保护。
 
 ---
 
@@ -38,7 +40,9 @@ ToolFit 是一个严格受控的后训练算法与数据质量研究项目，研
 
 ---
 
-## 核心发现摘要（全部数字与 `reports/results_v2_public.json` 严格一致）
+## 核心发现摘要
+
+> 本节全部数字与 [reports/results_v2_public.json](reports/results_v2_public.json) 严格一致，并由自动化一致性测试逐项守护。
 
 1. **提示词失败存在“编造调用”与“过度拒绝”两类对立机制**：`1.5B/3B` 基座格式合法率达 `94.00%–100.00%`，但 `test_main` 整组严格通过率仅 `0.00%–9.00%`（`test_natgen_v2` 为 `0.00%–11.11%`）。`1.5B Normal`（编造率 `78.0%`）、`1.5B Strong`（编造率 `68.0%`）和 `3B Normal`（`55.0%`）主要因缺参编造失败；而 **`3B Strong` 将编造率压至 `3.0%`，却转向严重过度拒绝**（`65/100` 缺参题与 `44/100` 可调用题输出 `unavailable`，导致 `callable = 38.0%`、`missing_arg = 22.0%`、`missing_tool = 98.0%`、`natgen_v2 = 8/72 = 11.11%`）。360 条 BF16 LoRA SFT 将 `1.5B S-Mix-Balanced` 提升至 `92.50%`（匹配 2 种子 `[17,42]`；5 种子 `91.40 ± 3.65%`），`3B S-Mix-Balanced` 提升至 `96.50 ± 2.12%`（2 种子 `[17,42]`）。
 2. **角色轮换修正了 V1 初始排序，极低数据量下 `S2` 显著占优**：跨 3 套 X/Y/Z 角色轮换 × 2 种子（`12` 次训练），`N=360` 时 `S2 - S1 = -0.17 pp [-3.00, +2.67]`（跨域 `-0.83 pp [-5.83, +3.75]`）；但在固定 150 步、`N=120` 极低数据量下（2 种子 `[17,42]`），`S2` 以 `+25.0 pp [+18.5, +32.0]` 显著领先 `S1`（`83.5%` vs `58.5%`）。
@@ -55,22 +59,23 @@ ToolFit 是一个严格受控的后训练算法与数据质量研究项目，研
 
 ---
 
-## 快速开始（Python 3.11 + `uv`）
+## 快速开始
 
 本项目锁定 **Python 3.11**（`requires-python = ">=3.11,<3.12"`）与锁文件 `uv.lock`：
 
 ```bash
-# 1. 克隆仓库
+# 克隆仓库
 git clone https://github.com/fengqing2333/ToolFit.git
 cd ToolFit
 
-# 2. 安装 uv（如尚未安装）：https://docs.astral.sh/uv/
-# 3. 创建 Python 3.11 环境并按 uv.lock 精确同步依赖（含 pytest）
+# 安装 uv（如尚未安装）：https://docs.astral.sh/uv/
+# 创建 Python 3.11 环境并按 uv.lock 精确同步依赖（含 pytest）
 uv python install 3.11
 uv sync --locked --dev
 
-# Windows PowerShell 激活环境（Linux/macOS 使用 source .venv/bin/activate）
+# 激活虚拟环境（Windows PowerShell）
 .\.venv\Scripts\Activate.ps1
+# Linux / macOS：source .venv/bin/activate
 ```
 
 ---
@@ -81,10 +86,10 @@ uv sync --locked --dev
 
 | 验证层级 | 命令 | 所需外部依赖 | 可验证内容说明 |
 |---|---|---|---|
-| **1. 纯公开仓库（无 `runs/`、无模型缓存）** | `pytest -v -m "not requires_tokenizer and not requires_runs"` | **无**（纯 CPU） | 协议解析、6 层判分、模拟执行、数据泄漏与碰撞审计、加权损失梯度等价性、公开快照隐私与报告 9 张自动表一致、13 项配对簇 Bootstrap 独立复算、6 张 SVG 确定性重绘、72 组 NatGen 审核包完整性与全库零绝对路径 |
-| **1. 纯公开仓库（全量运行自动识别缺失依赖）** | `pytest -v` | **无**（纯 CPU） | 纯公开用例全部 `PASSED`；`requires_tokenizer` 与 `requires_runs` 用例通过 `tests/conftest.py` 环境检测显式 `SKIPPED`（`0 failed, 0 errors`） |
-| **1. 公开快照表格 + Bootstrap 独立复算** | `python scripts/build_v2_public_artifacts.py --verify-report --verify-bootstraps` | **无**（纯 CPU） | 逐字节校验 `reports/v2_report.md` 9 张自动表，并直接基于 `reports/results_v2_public.json` 中的脱敏逐组 `0/1` 通过矩阵与冻结测试集独立复算 13 项主要配对簇 Bootstrap 95% CI |
-| **1. 矢量图表确定性重绘** | `python scripts/generate_v2_figures.py` | **无**（纯 CPU） | 直接读取 `reports/results_v2_public.json` 确定性重绘全部 6 张 SVG |
+| **1a. 纯公开仓库（无 `runs/`、无模型缓存）** | `pytest -v -m "not requires_tokenizer and not requires_runs"` | **无**（纯 CPU） | 协议解析、6 层判分、模拟执行、数据泄漏与碰撞审计、加权损失梯度等价性、公开快照隐私与报告 9 张自动表一致、13 项配对簇 Bootstrap 独立复算、6 张 SVG 确定性重绘、72 组 NatGen 审核包完整性与全库零绝对路径 |
+| **1b. 纯公开仓库（全量运行自动识别缺失依赖）** | `pytest -v` | **无**（纯 CPU） | 纯公开用例全部 `PASSED`；`requires_tokenizer` 与 `requires_runs` 用例通过 `tests/conftest.py` 环境检测显式 `SKIPPED`（`0 failed, 0 errors`） |
+| **1c. 公开快照表格 + Bootstrap 独立复算** | `python scripts/build_v2_public_artifacts.py --verify-report --verify-bootstraps` | **无**（纯 CPU） | 逐字节校验 `reports/v2_report.md` 9 张自动表，并直接基于 `reports/results_v2_public.json` 中的脱敏逐组 `0/1` 通过矩阵与冻结测试集独立复算 13 项主要配对簇 Bootstrap 95% CI |
+| **1d. 矢量图表确定性重绘** | `python scripts/generate_v2_figures.py` | **无**（纯 CPU） | 直接读取 `reports/results_v2_public.json` 确定性重绘全部 6 张 SVG |
 | **2. 含本地 Qwen2.5 分词器缓存** | `pytest -v -m "not requires_runs"` | 本地缓存的 `Qwen2.5-1.5B/3B` 分词器 | 额外验证聊天模板掩码、Qwen BPE 动作词边界（`call/clarify/unavailable`）与逐样本监督 token 对齐 |
 | **3. 本地完整产物（含 `runs/` 原始预测）** | `python scripts/recompute_all.py --verify`<br>`python scripts/build_v2_public_artifacts.py --verify-from-runs --verify-report --verify-bootstraps`<br>`pytest -v` | 本地完整 `runs/` + 本地 Qwen 分词器 | 从原始模型生成文本 JSONL 完整复算全部 **11 个实验阶段**与 **56 个冻结文件**，并端到端核验原始预测 → 公开快照 → 报告自动表（本地完整环境全部测试 `0 skipped` 通过） |
 
@@ -99,7 +104,7 @@ ToolFit/
 ├── .github/workflows/ci.yml     # 公开仓库纯 CPU 自动化 CI
 ├── configs/                     # 冻结模型、训练与提示模板配置（1.5B / 3B）
 ├── data/                        # 不可变冻结数据集与 SHA256 清单（v1 / v2）
-├── docs/                        # 路线图（ROADMAP.md / ROADMAP_V3.md）与 72 组审核包
+├── docs/                        # 路线图（ROADMAP.md / ROADMAP_V3.md）、72 组审核包与代码审查修复记录
 ├── reports/                     # v1/v2 研究报告、results_v2_public.json 与 6 张 SVG 图
 ├── scripts/                     # 训练、评测、复算、公开快照构建与绘图脚本
 ├── src/toolfit/                 # 核心库（schema/scorer/train/stats/position_study/mech_interp 等）

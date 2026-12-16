@@ -13,6 +13,8 @@
 
 </div>
 
+**Contents** · [Overview](#overview) · [Key Research Artifacts](#key-research-artifacts) · [Headline Findings](#headline-findings) · [Quick Start](#quick-start) · [Reproducibility & Verification](#3-tier-reproducibility--verification-matrix) · [Repository Layout](#repository-layout) · [Contributing & Citation](#contributing-citation-and-license)
+
 ---
 
 ## Overview
@@ -23,7 +25,7 @@ ToolFit is a strictly controlled post-training and data-quality research project
 - **`clarify`**: Refrain from fabricating missing parameters and ask for the exact required field;
 - **`unavailable`**: Refuse cleanly when the required capability is absent from the tool table.
 
-Across **11 experimental stages and 111 BF16 LoRA training runs** (**14.88 hours** of pure training GPU time on a single consumer RTX 4070 12GB GPU; includes 4 `v1_m3_verify` infrastructure verification runs — 107 formal research runs / 14.68 hours), every main quantitative table in the report is auto-rendered from a privacy-audited machine-readable snapshot and guarded by automated consistency tests.
+Across **11 experimental stages and 111 BF16 LoRA training runs** (14.88 hours of pure training GPU time on a single consumer RTX 4070 12GB GPU; including 4 `v1_m3_verify` infrastructure verification runs — 107 formal research runs / 14.68 hours), every main quantitative table in the report is auto-rendered from a privacy-audited machine-readable snapshot and guarded by automated consistency tests.
 
 ---
 
@@ -38,7 +40,9 @@ Across **11 experimental stages and 111 BF16 LoRA training runs** (**14.88 hours
 
 ---
 
-## Headline Findings (All Numbers Synced with `reports/results_v2_public.json`)
+## Headline Findings
+
+> All numbers in this section are strictly synced with [reports/results_v2_public.json](reports/results_v2_public.json) and guarded by automated consistency tests.
 
 1. **Prompting fails via two opposite decision modes — argument fabrication vs. severe over-refusal — NOT JSON syntax**: Base `1.5B` and `3B` models achieve `94.00%–100.00%` valid JSON format yet only `0.00%–9.00%` strict 3-condition group pass on `test_main` (`0.00%–11.11%` on blind `test_natgen_v2`). `1.5B Normal` (`fab = 78.0%`), `1.5B Strong` (`fab = 68.0%`), and `3B Normal` (`55.0%`) fail largely by fabricating missing arguments, whereas **`3B Strong` suppresses fabrication to `3.0%` by swinging to severe over-refusal** (`65/100` `missing_arg` and `44/100` `callable` items predicted as `unavailable`, yielding `callable = 38.0%`, `missing_arg = 22.0%`, `missing_tool = 98.0%`, `natgen_v2 = 8/72 = 11.11%`). 360-sample BF16 LoRA SFT raises `1.5B S-Mix-Balanced` to `92.50%` (matched 2-seed `[17,42]`; 5-seed `91.40 ± 3.65%`) and `3B S-Mix-Balanced` to `96.50 ± 2.12%` (2-seed `[17,42]`).
 2. **Role rotation retracts V1's single-rotation OOD claim; `S2` wins decisively in extreme low-data regimes**: Across 3 X/Y/Z role rotations × 2 seeds (`12` runs) at `N=360`, `S2 - S1 = -0.17 pp [-3.00, +2.67]` on `test_main` (`-0.83 pp [-5.83, +3.75]` on `test_ood`). However, under fixed 150 optimizer steps at `N=120` (2-seed `[17,42]`), contrastive `S2` beats `S1` by **`+25.0 pp [+18.5, +32.0]`** (`83.5%` vs `58.5%`).
@@ -55,14 +59,17 @@ Across **11 experimental stages and 111 BF16 LoRA training runs** (**14.88 hours
 
 ---
 
-## Quick Start (Python 3.11 + `uv`)
+## Quick Start
 
 ToolFit pins **Python 3.11** (`requires-python = ">=3.11,<3.12"`) with `uv.lock`:
 
 ```bash
+# Clone the repository
 git clone https://github.com/fengqing2333/ToolFit.git
 cd ToolFit
 
+# Install uv if needed: https://docs.astral.sh/uv/
+# Create the Python 3.11 environment and sync dependencies exactly per uv.lock (incl. pytest)
 uv python install 3.11
 uv sync --locked --dev
 
@@ -77,10 +84,10 @@ Model weights, local caches, and raw run logs (`runs/`, `.cache/`, `.venv/`) are
 
 | Verification Tier | Command | External Dependencies | What Is Verified |
 |---|---|---|---|
-| **1. Pure Public Repo** | `pytest -v -m "not requires_tokenizer and not requires_runs"` | **None** (CPU only) | Protocol parsing, 6-layer scoring, mock runtime, leakage/collision audits, weighted-loss gradient equivalence, snapshot privacy, 9 auto-rendered tables, 13 independent paired cluster bootstraps, 6 deterministic SVGs, 72-group NatGen packet, zero absolute paths |
-| **1. Full `pytest` (Auto-Detect)** | `pytest -v` | **None** (CPU only) | Pure-public tests `PASSED`; `requires_tokenizer` & `requires_runs` cleanly `SKIPPED` via `tests/conftest.py` (`0 failed, 0 errors`) |
-| **1. Public Tables + Bootstraps** | `python scripts/build_v2_public_artifacts.py --verify-report --verify-bootstraps` | **None** (CPU only) | Byte-exact verification of all 9 report tables + independent recomputation of 13 paired cluster bootstrap 95% CIs from desensitized per-group `0/1` pass matrices |
-| **1. Vector Figures** | `python scripts/generate_v2_figures.py` | **None** (CPU only) | Deterministic regeneration of all 6 SVG figures directly from `reports/results_v2_public.json` |
+| **1a. Pure Public Repo** | `pytest -v -m "not requires_tokenizer and not requires_runs"` | **None** (CPU only) | Protocol parsing, 6-layer scoring, mock runtime, leakage/collision audits, weighted-loss gradient equivalence, snapshot privacy, 9 auto-rendered tables, 13 independent paired cluster bootstraps, 6 deterministic SVGs, 72-group NatGen packet, zero absolute paths |
+| **1b. Full `pytest` (Auto-Detect)** | `pytest -v` | **None** (CPU only) | Pure-public tests `PASSED`; `requires_tokenizer` & `requires_runs` cleanly `SKIPPED` via `tests/conftest.py` (`0 failed, 0 errors`) |
+| **1c. Public Tables + Bootstraps** | `python scripts/build_v2_public_artifacts.py --verify-report --verify-bootstraps` | **None** (CPU only) | Byte-exact verification of all 9 report tables + independent recomputation of 13 paired cluster bootstrap 95% CIs from desensitized per-group `0/1` pass matrices |
+| **1d. Vector Figures** | `python scripts/generate_v2_figures.py` | **None** (CPU only) | Deterministic regeneration of all 6 SVG figures directly from `reports/results_v2_public.json` |
 | **2. With Local Qwen Tokenizers** | `pytest -v -m "not requires_runs"` | Cached `Qwen2.5-1.5B/3B` tokenizers | Adds chat-template masking, BPE action-token boundary (`call/clarify/unavailable`), and paired token-equality tests |
 | **3. Full Local Environment (`runs/`)** | `python scripts/recompute_all.py --verify`<br>`python scripts/build_v2_public_artifacts.py --verify-from-runs --verify-report --verify-bootstraps`<br>`pytest -v` | Local `runs/` + cached tokenizers | End-to-end raw LLM text scoring across all **11 stages** & **56 frozen files** (`0 skipped` across all local tests) |
 
@@ -93,7 +100,7 @@ ToolFit/
 ├── .github/workflows/ci.yml     # Pure-CPU GitHub Actions CI
 ├── configs/                     # Frozen model, training, and prompt configs (1.5B / 3B)
 ├── data/                        # Immutable frozen datasets & SHA256 manifests (v1 / v2)
-├── docs/                        # Roadmaps (ROADMAP.md / ROADMAP_V3.md) & 72-group review packet
+├── docs/                        # Roadmaps (ROADMAP.md / ROADMAP_V3.md), 72-group review packet & code-review fix log
 ├── reports/                     # v1/v2 reports, results_v2_public.json, and 6 SVG figures
 ├── scripts/                     # Training, eval, recompute, snapshot, and figure scripts
 ├── src/toolfit/                 # Core package (schema/scorer/train/stats/position_study/mech_interp)
