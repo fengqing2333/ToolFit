@@ -20,7 +20,7 @@
 ## 2. 工程边界与本地固态盘路径规范
 
 ### 2.1 目标硬件与模型策略
-- **本机环境**：Windows、NVIDIA RTX 4070（12,282 MiB 显存，常规桌面常驻约 2.6–2.9 GiB，可用约 9.1 GiB）、固态硬盘工作区 `D:\Projects\ToolFit`。
+- **本机环境**：Windows、NVIDIA RTX 4070（12,282 MiB 显存，常规桌面常驻约 2.6–2.9 GiB，可用约 9.1 GiB）、固态硬盘工作区 `<workspace>`。
 - **基座模型**：`Qwen/Qwen2.5-1.5B-Instruct`（BF16 LoRA 优先，不预先引入量化变量）。
 - **显存回退预案**（按优先级严格执行，**严禁以截断监督答案换显存**）：
   1. 降低微批量（`micro_batch_size` 从 2 降至 1），同步提高梯度累积步数保持有效批量 12；
@@ -101,7 +101,7 @@ ToolFit/
 
 | 里程碑 | 分支名 | 核心工作与交付物 | 定量通过标准（Pass Gate） |
 |---|---|---|---|
-| **v1-M0** 环境与协议（1–2h） | `feat/v1-m0-env-protocol` | 配置 `D:\Projects\ToolFit\.venv` 与本地 `.cache/{uv,hf}`；锁定 `Qwen2.5-1.5B-Instruct` revision；实现 `schema.py` 与 `prompts.py` | 1) `torch.cuda.is_available() == True` 且 RTX 4070 BF16 张量运算实测通过；<br>2) `pytest` 通过协议与模板单测：`<|im_end|>` 监督、`label_ids` 移位对齐、无 `<tool_call>` 注入；<br>3) 确认零缓存文件落入系统盘 `C:\`。 |
+| **v1-M0** 环境与协议（1–2h） | `feat/v1-m0-env-protocol` | 配置 `<workspace>/.venv` 与本地 `.cache/{uv,hf}`；锁定 `Qwen2.5-1.5B-Instruct` revision；实现 `schema.py` 与 `prompts.py` | 1) `torch.cuda.is_available() == True` 且 RTX 4070 BF16 张量运算实测通过；<br>2) `pytest` 通过协议与模板单测：`<|im_end|>` 监督、`label_ids` 移位对齐、无 `<tool_call>` 注入；<br>3) 确认零缓存文件落入系统盘 `C:\`。 |
 | **v1-M1** 小样本闭环（3–4h） | `feat/v1-m1-pilot-eval` | 构造 6 个互换块（36 主任务 + 12 双缺挑战）；实现 `mock_runtime.py`、`scorer.py`、`baselines.py`、`infer.py`；运行裸模型普通/强提示试跑 | 1) 48 条小样本全部经过逐条人工审核；<br>2) 构造的 6 类典型错例单元测试 100% 被 `scorer` 准确拦截；<br>3) 仅请求或仅工具输入下，互换对的预测翻转率 $\approx 0\%$（无明显词面作弊）；<br>4) 强提示未出现 $\ge 95\%$ 的天花板塌缩。 |
 | **v1-M2** 全量数据与冻结（6–9h） | `feat/v1-m2-dataset-freeze` | 实现 3 训练域（各 6 工具）+ 2 跨域数据生成、360 池切分 `X/Y/Z`、S1/S2 配对、跨集查重与泄漏审计、生成 `data/manifest.json` | 1) 跨集精确/去实体/近重复检查结果为 **0 泄漏**；<br>2) 全部 360 对 `(S1_i, S2_i)` 监督 `label_ids` 逐 token **100% 一致**；<br>3) Test 50 个互换块 **100% 逐块人工复核**，Train 分层抽查 $\ge 20\%$ 无系统性错误；记录 SHA256 哈希冻结。 |
 | **v1-M3** 训练验证与测速（3–5h） | `feat/v1-m3-trainer-verify` | 实现 `train.py`（显式 PyTorch + PEFT LoRA, `q/k/v/o`, `r=8, \alpha=16`）；完成小样本过拟合、梯度/权重差/重载/`disable_adapter` 验证；实测 10 步吞吐与显存峰值，在 Dev 上锁定配置 | 1) 至少一层 LoRA 梯度有限非零、冻结原权重改变量严格为 0、`disable_adapter()` 恢复基座 logits 误差 $< 10^{-5}$；<br>2) 保存/重载后固定输入推理结果与 logits 完全一致；<br>3) 峰值显存安全位于可用显存内，无截断样本，正式配置与真实耗时预算写入冻结配置。 |

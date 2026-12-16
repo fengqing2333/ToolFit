@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="435" viewBox="0 0 980 435">
-  <title>ToolFit v2-P5 Mechanistic Localization</title>
+  <title>ToolFit v2-P5 Exploratory Mechanistic Probing</title>
   <style>
     text { font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif; fill: #1e293b; }
     .title { font-size: 16px; font-weight: 700; }
-    .subtitle { font-size: 12px; fill: #475569; }
+    .subtitle { font-size: 11.5px; fill: #475569; }
     .panel-title { font-size: 13px; font-weight: 700; }
     .axis-label { font-size: 11px; font-weight: 600; fill: #334155; }
     .tick { font-size: 10px; fill: #475569; }
@@ -11,9 +11,9 @@
     .val { font-size: 9.5px; font-weight: 600; }
   </style>
   <rect x="0" y="0" width="980" height="435" fill="#ffffff" />
-  <text x="490" y="26" text-anchor="middle" class="title">Figure 5: Mechanistic Localization — 28-Layer Logit Lens &amp; Residual Activation Patching (P5)</text>
-  <text x="490" y="44" text-anchor="middle" class="subtitle">Positional shortcut bifurcates sharply at L19-L24 (-9.54 logits); cross-sample patching achieves ~102% restoration, proving a sample-invariant direction</text>
-  <text x="267.5" y="70" text-anchor="middle" class="panel-title">(A) Logit Lens Margin Gap: pos_1 - pos_2 (Logits)</text>
+  <text x="490" y="26" text-anchor="middle" class="title">Figure 5: Exploratory Mechanistic Probing — Logit Lens &amp; Full-Residual Activation Patching (P5)</text>
+  <text x="490" y="44" text-anchor="middle" class="subtitle">Logit Lens diverges at L19-L24 (-9.54 logits); full-residual patching reaches ~102% normalized margin restoration (cross-sample may inject action preference)</text>
+  <text x="267.5" y="70" text-anchor="middle" class="panel-title">(A) Logit Lens Readout Gap: pos_1 - pos_2 (Logits)</text>
   <rect x="65.0" y="82.0" width="405.0" height="255.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
   <line x1="65.0" y1="317.4" x2="470.0" y2="317.4" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
   <text x="58.0" y="320.9" text-anchor="end" class="tick">-10</text>
@@ -43,7 +43,7 @@
   <text x="362.8" y="353.0" text-anchor="middle" class="tick">L21</text>
   <text x="458.0" y="353.0" text-anchor="middle" class="tick">L28</text>
   <text x="267.5" y="371.0" text-anchor="middle" class="axis-label">Transformer Layer (0=Emb, 28=Final)</text>
-  <text x="742.5" y="70" text-anchor="middle" class="panel-title">(B) Residual Patching Restoration Efficiency (%, seed17)</text>
+  <text x="742.5" y="70" text-anchor="middle" class="panel-title">(B) Full-Residual Normalized Margin Restoration (%, s17)</text>
   <rect x="540.0" y="82.0" width="405.0" height="255.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
   <line x1="540.0" y1="316.6" x2="945.0" y2="316.6" stroke="#94a3b8" stroke-width="1" />
   <text x="533.0" y="320.1" text-anchor="end" class="tick">0%</text>
