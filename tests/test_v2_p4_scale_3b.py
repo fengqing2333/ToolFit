@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 from toolfit.infer import load_model_config
 from toolfit.train import TrainConfig
 
@@ -17,6 +19,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 import run_v2_p4_scale_3b as p4_runner  # noqa: E402
 
 
+@pytest.mark.requires_tokenizer(scale="both")
 def test_p4_configs_pinned_and_tokenizer_alignment() -> None:
     mcfg = load_model_config(ROOT / "configs" / "model_3b_v2.yaml")
     assert mcfg["model_id"] == "Qwen/Qwen2.5-3B-Instruct"
@@ -35,6 +38,7 @@ def test_p4_configs_pinned_and_tokenizer_alignment() -> None:
         assert audit["train_checks"][key]["max_input_tokens"] <= 768
 
 
+@pytest.mark.requires_runs
 def test_p4_bf16_pilot_passed() -> None:
     pilot_path = ROOT / "runs" / "v2_p4" / "pilot_bf16_5step" / "train_summary.json"
     assert pilot_path.exists(), "Run scripts/run_v2_p4_scale_3b.py --phase pilot first"
@@ -44,6 +48,7 @@ def test_p4_bf16_pilot_passed() -> None:
     assert float(pts["peak_vram_mib"]) < 10800.0
 
 
+@pytest.mark.requires_runs
 def test_p4_runs_and_reproducibility() -> None:
     summary_path = ROOT / "runs" / "v2_p4" / "v2_p4_summary.json"
     assert summary_path.exists(), "Run scripts/run_v2_p4_scale_3b.py --phase all first"

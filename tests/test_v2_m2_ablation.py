@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import sys
+import pytest
+
 from pathlib import Path
 
 from toolfit.ablation import (
@@ -68,6 +70,7 @@ def test_frozen_ablation_manifest_token_equality_and_zero_leakage() -> None:
         assert overlap["entity"] == 0
 
 
+@pytest.mark.requires_runs
 def test_v2_m2_runs_budgets_and_reproducibility() -> None:
     summary_path = ROOT / "runs" / "v2_m2_ablation" / "v2_m2_summary.json"
     assert summary_path.exists(), "Run scripts/run_v2_m2_ablation.py first"

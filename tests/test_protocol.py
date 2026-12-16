@@ -204,6 +204,7 @@ def qwen_tokenizer():
     )
 
 
+@pytest.mark.requires_tokenizer
 def test_qwen_template_masking_and_no_trailing_newline(qwen_tokenizer) -> None:
     sample = _make_sample(
         sample_id="s_mask_01",
@@ -243,6 +244,7 @@ def test_qwen_template_masking_and_no_trailing_newline(qwen_tokenizer) -> None:
     assert decoded_action == "call"
 
 
+@pytest.mark.requires_tokenizer
 @pytest.mark.parametrize(
     ("action", "expected"),
     [
@@ -295,6 +297,7 @@ def test_paired_s1_s2_exact_target_token_equality(
     assert action_text == action
 
 
+@pytest.mark.requires_tokenizer
 def test_encode_sft_example_raises_on_overflow(qwen_tokenizer) -> None:
     sample = _make_sample(
         sample_id="s_overflow",

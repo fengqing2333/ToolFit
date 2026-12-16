@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 from toolfit.bias_curve import (
     BIAS_LADDER_LEVELS,
     EXPECTED_MISSING_ARG_SLOTS,
@@ -86,6 +88,7 @@ def test_p1_bias_ladder_manifest_nesting_and_linkage() -> None:
         prev_moved = cur_moved
 
 
+@pytest.mark.requires_runs
 def test_p1_runs_and_reproducibility() -> None:
     summary_path = ROOT / "runs" / "v2_p1" / "v2_p1_summary.json"
     assert summary_path.exists(), "Run scripts/run_v2_p1_bias_strength_curve.py --phase all first"

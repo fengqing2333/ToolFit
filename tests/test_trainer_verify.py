@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import pytest
+
 from pathlib import Path
 import torch
 import torch.nn as nn
@@ -24,6 +26,7 @@ MODEL_CFG_PATH = REPO_ROOT / "configs" / "model_v1.yaml"
 VERIFY_SUMMARY_PATH = REPO_ROOT / "runs" / "v1_m3_verify" / "verify_summary.json"
 
 
+@pytest.mark.requires_tokenizer
 def test_paired_epoch_order_and_step_valid_tokens_equal() -> None:
     with MODEL_CFG_PATH.open("r", encoding="utf-8") as f:
         model_cfg = yaml.safe_load(f)
@@ -135,6 +138,7 @@ def test_train_config_loads_cleanly() -> None:
     assert cfg.seeds == (17, 42)
 
 
+@pytest.mark.requires_runs
 def test_m3_verify_summary_passes_all_gates() -> None:
     assert VERIFY_SUMMARY_PATH.exists(), f"Missing {VERIFY_SUMMARY_PATH}; run scripts/verify_m3_trainer.py"
     with VERIFY_SUMMARY_PATH.open("r", encoding="utf-8") as f:

@@ -38,3 +38,7 @@ torch = [{ index = "pytorch-cu126" }]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "requires_tokenizer: requires locally cached pinned Qwen2.5 tokenizer files",
+    "requires_runs: requires local runs/ training logs and raw prediction JSONL artifacts",
+]

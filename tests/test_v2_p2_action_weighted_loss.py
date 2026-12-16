@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 import torch
 import torch.nn as nn
 from transformers import AutoTokenizer
@@ -74,6 +76,7 @@ def _synthetic_examples() -> list[EncodedSFTExample]:
     ]
 
 
+@pytest.mark.requires_tokenizer
 def test_p2_qwen_action_token_boundaries_all_360() -> None:
     mcfg = load_model_config(ROOT / "configs" / "model_v1.yaml")
     tok = AutoTokenizer.from_pretrained(mcfg["model_id"], revision=mcfg["revision"], local_files_only=True)
@@ -253,6 +256,7 @@ def test_p2_lora_adapter_updates_under_weighted_loss() -> None:
     assert (model.lora_B - lora_b_before).norm().item() > 0.0
 
 
+@pytest.mark.requires_runs
 def test_p2_runs_and_reproducibility() -> None:
     summary_path = ROOT / "runs" / "v2_p2" / "v2_p2_summary.json"
     assert summary_path.exists(), "Run scripts/run_v2_p2_action_weighted_loss.py --phase all first"

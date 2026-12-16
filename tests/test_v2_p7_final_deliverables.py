@@ -34,9 +34,6 @@ def test_all_six_v2_svg_figures_exist_valid_and_deterministic() -> None:
         assert content.startswith("<svg ") and content.strip().endswith("</svg>")
         assert len(content) > 2000
 
-    if not MASTER_AUDIT.exists():
-        pytest.skip("runs/ not present for figure regeneration determinism check")
-
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
@@ -81,7 +78,10 @@ def test_v2_report_structure_epistemic_tags_and_privacy_hygiene() -> None:
 
 
 def test_local_interview_guide_is_gitignored() -> None:
-    """docs/INTERVIEW_GUIDE.local.md must never be tracked by git."""
+    """docs/INTERVIEW_GUIDE.local.md must never be tracked in git or shipped in exported archives."""
+    if not (REPO_ROOT / ".git").exists():
+        assert not LOCAL_GUIDE.exists(), "Private local guide must not exist in exported public archive!"
+        return
     proc = subprocess.run(
         ["git", "-c", f"safe.directory={REPO_ROOT.as_posix()}", "ls-files", "docs/INTERVIEW_GUIDE.local.md"],
         cwd=str(REPO_ROOT),
@@ -101,10 +101,10 @@ def test_local_interview_guide_is_gitignored() -> None:
         assert ig.returncode == 0
 
 
+@pytest.mark.requires_runs
 def test_master_audit_if_present_all_11_stages_pass() -> None:
-    """If runs/v2_p7_master_audit.json exists, confirm all 11 stages passed and 56 frozen files verified."""
-    if not MASTER_AUDIT.exists():
-        pytest.skip("runs/v2_p7_master_audit.json not present locally")
+    """Confirm runs/v2_p7_master_audit.json passes all 11 stages and verifies 56 frozen files."""
+    assert MASTER_AUDIT.exists(), f"Missing {MASTER_AUDIT}"
     audit = json.loads(MASTER_AUDIT.read_text(encoding="utf-8"))
     assert audit["all_stages_verified"] is True
     assert audit["num_stages_verified"] == 11

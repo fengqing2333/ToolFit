@@ -39,17 +39,25 @@ def test_public_snapshot_exists_and_passes_privacy_and_path_audit() -> None:
 
     snap = json.loads(raw)
     assert snap["privacy_audited"] is True
+    assert snap["release"] == "v2.0.0"
     assert snap["p6_multiseed_and_natgen"]["natgen_v2_review_status"] == "automated_audit_only_pending_human_review"
 
 
+@pytest.mark.requires_runs
 def test_public_snapshot_matches_raw_runs_when_present() -> None:
     """When local runs/ exist, reports/results_v2_public.json must match raw prediction JSONLs exactly."""
-    if not (REPO_ROOT / "runs" / "v2_p6" / "v2_p6_summary.json").exists():
-        pytest.skip("runs/ not present in public-repo-only checkout")
     mod = _load_builder_mod()
     saved = json.loads(PUBLIC_JSON.read_text(encoding="utf-8"))
     fresh = mod.build_public_snapshot_from_runs(REPO_ROOT)
     assert saved == fresh
+
+
+def test_public_bootstraps_recompute_without_runs() -> None:
+    """Headline paired cluster bootstrap CIs recompute cleanly from desensitized public pass matrices without runs/."""
+    mod = _load_builder_mod()
+    snap = json.loads(PUBLIC_JSON.read_text(encoding="utf-8"))
+    verified = mod.verify_public_bootstraps(REPO_ROOT, snap)
+    assert len(verified) == 13
 
 
 def test_v2_report_auto_tables_exact_match_and_key_prose_numbers() -> None:
@@ -90,12 +98,18 @@ def test_v2_report_auto_tables_exact_match_and_key_prose_numbers() -> None:
     assert mix_tag["3b_balanced_2seed_pooled_passed"] == 40
     assert mix_tag["3b_balanced_2seed_pooled_total"] == 68
 
+    # Check unrounded Balanced NatGen 5-seed SD (3.48608pp -> 3.49%)
+    bal_ng = snap["p6_multiseed_and_natgen"]["core_5seed"]["smix_balanced"]
+    assert bal_ng["natgen_v2_passed_counts"] == [49, 49, 52, 54, 48]
+    assert bal_ng["natgen_v2_group_strict"]["mean"] == pytest.approx(0.700000, abs=1e-6)
+    assert bal_ng["natgen_v2_group_strict"]["sd"] == pytest.approx(0.034861, abs=1e-5)
+
     # Check P1 moved_sample_count unit (0, 30, 60, 90, 120, 150, 150)
     assert [r["moved_sample_count"] for r in snap["p1_bias_curve"]] == [0, 30, 60, 90, 120, 150, 150]
 
     # Verify README reflects corrected numbers & public reproducibility instructions
     readme_text = README.read_text(encoding="utf-8")
-    for token in ("96.50 ± 2.12%", "11.11%", "58.82%", "results_v2_public.json", "natgen_v2_full_review_packet.md"):
+    for token in ("96.50 ± 2.12%", "70.00 ± 3.49%", "91.83%", "11.11%", "58.82%", "results_v2_public.json", "natgen_v2_full_review_packet.md"):
         assert token in readme_text, f"README.md missing audited token {token!r}"
 
 
@@ -113,19 +127,29 @@ def test_full_72_group_natgen_review_packet_completeness() -> None:
 
 
 def test_zero_absolute_local_paths_across_all_tracked_files() -> None:
-    """No tracked file (excluding regex assertion lines in tests) may contain absolute local paths."""
-    files = subprocess.check_output(
-        ["git", "-c", f"safe.directory={REPO_ROOT.as_posix()}", "ls-files"],
-        cwd=str(REPO_ROOT),
-        text=True,
-    ).splitlines()
+    """No tracked file (or exported public archive file) may contain absolute local paths."""
+    if (REPO_ROOT / ".git").exists():
+        files = subprocess.check_output(
+            ["git", "-c", f"safe.directory={REPO_ROOT.as_posix()}", "ls-files"],
+            cwd=str(REPO_ROOT),
+            text=True,
+        ).splitlines()
+        candidates = [REPO_ROOT / f for f in files]
+    else:
+        skip_dirs = {".venv", ".cache", ".pytest_cache", "__pycache__", "runs", ".git"}
+        candidates = [
+            p
+            for p in REPO_ROOT.rglob("*")
+            if p.is_file() and not (set(p.relative_to(REPO_ROOT).parts) & skip_dirs)
+        ]
+
     path_pat = re.compile(r"D:\\Projects|C:\\Users|D:/Projects|C:/Users")
     hits: list[tuple[str, int, str]] = []
-    for f in files:
-        p = REPO_ROOT / f
+    for p in candidates:
         if not p.exists() or p.suffix in (".jsonl", ".svg", ".png"):
             continue
+        rel = p.relative_to(REPO_ROOT).as_posix()
         for idx, line in enumerate(p.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
-            if path_pat.search(line) and not (f.startswith("tests/") and "path_pat" in line):
-                hits.append((f, idx, line.strip()[:100]))
-    assert hits == [], f"Absolute local paths found in tracked files: {hits}"
+            if path_pat.search(line) and not (rel.startswith("tests/") and "path_pat" in line):
+                hits.append((rel, idx, line.strip()[:100]))
+    assert hits == [], f"Absolute local paths found in public files: {hits}"

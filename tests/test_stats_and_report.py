@@ -6,6 +6,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 from toolfit.schema import ExpectedAnswer, Sample, ToolSpec, ToolTable, load_samples_jsonl
 from toolfit.scorer import score_prediction
 from toolfit.stats import (
@@ -114,6 +116,7 @@ def test_valid_format_paired_subset_separation() -> None:
     assert out["fence_stripped_valid_subset"]["b_rate"] == 1.0
 
 
+@pytest.mark.requires_runs
 def test_v1_analysis_and_report_reproducibility_and_hygiene() -> None:
     analysis_path = ROOT / "runs" / "v1_m5_analysis" / "v1_analysis.json"
     report_path = ROOT / "reports" / "v1_report.md"

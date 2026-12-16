@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 from transformers import AutoTokenizer
 
 from toolfit.infer import load_model_config
@@ -91,6 +93,7 @@ def test_m2_1_manifest_posonly_balanced_and_confirm_v2() -> None:
         assert sorted(t.name for t in o.tool_table.tools) == sorted(t.name for t in p.tool_table.tools)
 
 
+@pytest.mark.requires_tokenizer
 def test_qwen_canonical_action_bpe_boundaries() -> None:
     mcfg = load_model_config(ROOT / "configs" / "model_v1.yaml")
     tok = AutoTokenizer.from_pretrained(mcfg["model_id"], revision=mcfg["revision"], local_files_only=True)
@@ -114,6 +117,7 @@ def test_qwen_canonical_action_bpe_boundaries() -> None:
                 assert len(tail_ids) == 3
 
 
+@pytest.mark.requires_runs
 def test_v2_m2_1_runs_and_reproducibility() -> None:
     runs_root = ROOT / "runs" / "v2_m2_1_pos"
     summary_path = runs_root / "v2_m2_1_summary.json"
