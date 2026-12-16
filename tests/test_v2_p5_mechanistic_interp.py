@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 from transformers import AutoTokenizer
 
 from toolfit.infer import load_model_config
@@ -20,6 +22,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 import run_v2_p5_mechanistic_interp as p5_runner  # noqa: E402
 
 
+@pytest.mark.requires_tokenizer
 def test_p5_region_span_localization_accuracy() -> None:
     mcfg = load_model_config(ROOT / "configs" / "model_v1.yaml")
     tok = AutoTokenizer.from_pretrained(mcfg["model_id"], revision=mcfg["revision"], local_files_only=True)
@@ -52,6 +55,7 @@ def test_p5_region_span_localization_accuracy() -> None:
     assert saw_dist_num and saw_real_ent
 
 
+@pytest.mark.requires_runs
 def test_p5_logit_lens_final_layer_consistency() -> None:
     raw_dir = ROOT / "runs" / "v2_p5" / "raw"
     assert raw_dir.exists(), "Run scripts/run_v2_p5_mechanistic_interp.py first"
@@ -66,6 +70,7 @@ def test_p5_logit_lens_final_layer_consistency() -> None:
                 assert abs(ll[-1] - r[pk]["final_model_margin"]) < 1e-2
 
 
+@pytest.mark.requires_runs
 def test_p5_runs_and_reproducibility() -> None:
     summary_path = ROOT / "runs" / "v2_p5" / "v2_p5_summary.json"
     assert summary_path.exists(), "Run scripts/run_v2_p5_mechanistic_interp.py first"

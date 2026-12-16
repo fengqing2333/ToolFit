@@ -104,10 +104,10 @@ def test_p6_data_seed_variants_balanced_and_distinct() -> None:
         assert ds_audit["units_flipped_vs_ds2026220"] >= 40
 
 
+@pytest.mark.requires_runs
 def test_p6_summary_recomputes_and_preserves_cluster_n() -> None:
-    """If runs/v2_p6/v2_p6_summary.json exists, verify exact raw-JSONL recomputation and non-inflated N."""
-    if not P6_SUMMARY_PATH.exists():
-        pytest.skip("runs/v2_p6/v2_p6_summary.json not present locally")
+    """Verify runs/v2_p6/v2_p6_summary.json matches raw-JSONL recomputation and preserves non-inflated cluster N."""
+    assert P6_SUMMARY_PATH.exists(), f"Missing {P6_SUMMARY_PATH}"
 
     import importlib.util
 

@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
@@ -19,6 +21,7 @@ def test_p3_historical_frozen_invariants_and_nested_subsets() -> None:
     assert set(shas.keys()) == {"v1", "v2_stress", "v2_ablation", "v2_m2_1_pos", "v2_p0", "v2_p1"}
 
 
+@pytest.mark.requires_runs
 def test_p3_runs_budgets_and_reproducibility() -> None:
     summary_path = ROOT / "runs" / "v2_p3" / "v2_p3_summary.json"
     assert summary_path.exists(), "Run scripts/run_v2_p3_fixed_step_scaling.py --phase all first"
@@ -46,6 +49,7 @@ def test_p3_runs_budgets_and_reproducibility() -> None:
         assert m["total_supervised_tokens"] > 0
 
 
+@pytest.mark.requires_runs
 def test_p3_bootstrap_contrasts_complete() -> None:
     summary_path = ROOT / "runs" / "v2_p3" / "v2_p3_summary.json"
     assert summary_path.exists(), "Run scripts/run_v2_p3_fixed_step_scaling.py --phase all first"

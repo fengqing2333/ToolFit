@@ -12,6 +12,7 @@ from typing import Any, Sequence
 
 from toolfit.schema import Sample, load_samples_jsonl
 from toolfit.scorer import score_prediction, summarize_scores
+from toolfit.stats import build_group_clusters, group_pass_map, stratified_paired_cluster_bootstrap
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_JSON_PATH = REPO_ROOT / "reports" / "results_v2_public.json"
@@ -79,6 +80,23 @@ def build_public_snapshot_from_runs(root: Path = REPO_ROOT) -> dict[str, Any]:
     ng_meta_doc = _load_json(root / "data" / "v2" / "p6" / "natgen_v2_metadata.json")
 
     tmain = load_samples_jsonl(root / "data" / "v1" / "test_main.jsonl")
+    natgen = load_samples_jsonl(root / "data" / "v2" / "p6" / "test_natgen_v2.jsonl")
+    tmain_gids = sorted({s.group_id for s in tmain})
+    natgen_gids = sorted({s.group_id for s in natgen})
+
+    def _raw_gvec(samples_seq: Sequence[Sample], gids: Sequence[str], pred_path: Path) -> list[int]:
+        recs, _ = _score_raw_pred(samples_seq, pred_path)
+        gmap = group_pass_map(recs)
+        return [1 if gmap[g] else 0 for g in gids]
+
+    def _exact_stats(vals: Sequence[float]) -> dict[str, Any]:
+        return {
+            "n": len(vals),
+            "mean": round(statistics.mean(vals), 6),
+            "sd": round(statistics.stdev(vals), 6) if len(vals) >= 2 else 0.0,
+            "min": round(min(vals), 6),
+            "max": round(max(vals), 6),
+        }
 
     # 1. Base & Prompting action breakdown directly from raw test_main JSONLs
     base_raw_paths = (
@@ -261,8 +279,47 @@ def build_public_snapshot_from_runs(root: Path = REPO_ROOT) -> dict[str, Any]:
             "blocks": ap["blocks"],
         }
 
-    # 8. P6 5-Seed Core (including exact 5-seed callable, missing_tool, format_valid from raw JSONLs!),
-    # 3-Seed Weighted, 3-Data-Seed Sensitivity, and Blind test_natgen_v2
+    # 8. P6 5-Seed Core (computing exact unrounded means/SDs directly from raw JSONLs!)
+    per_group_main: dict[str, list[int]] = {}
+    per_group_natgen: dict[str, list[int]] = {}
+
+    # Base 3B Strong & 3B 6-shot on test_main
+    per_group_main["base_3b_strong"] = _raw_gvec(tmain, tmain_gids, root / "runs" / "v2_p4" / "base_preds" / "base_3b_strong" / "test_main.jsonl")
+    per_group_main["base_3b_6shot"] = _raw_gvec(tmain, tmain_gids, root / "runs" / "v2_p4" / "base_preds" / "base_3b_6shot" / "test_main.jsonl")
+
+    # P0 rotations rot1 & rot2 (s1, s2 × seed 17, 42)
+    for rot_k in ("rot1", "rot2"):
+        for rec_k in ("s1", "s2"):
+            for sd in (17, 42):
+                if sd == 17:
+                    pp = root / "runs" / "v2_m2_ablation" / "preds" / f"{rec_k}_{rot_k}_seed17" / "test_main.jsonl"
+                else:
+                    pp = root / "runs" / "v2_p0" / "rot_preds" / f"{rec_k}_{rot_k}_seed42" / "test_main.jsonl"
+                per_group_main[f"{rec_k}_{rot_k}_seed{sd}"] = _raw_gvec(tmain, tmain_gids, pp)
+
+    # P2/P6 weighted models on test_main (seeds 17, 42, 73)
+    for w_key in ("smix_orig_full_action_w8", "smix_balanced_first_divergent_w2"):
+        for sd in (17, 42, 73):
+            if sd in (17, 42):
+                pp = root / "runs" / "v2_p2" / "formal" / "preds" / f"{w_key}_seed{sd}" / "test_main.jsonl"
+            else:
+                pp = root / "runs" / "v2_p6" / "preds" / f"{w_key}_seed{sd}" / "test_main.jsonl"
+            per_group_main[f"{w_key}_seed{sd}"] = _raw_gvec(tmain, tmain_gids, pp)
+
+    # P3 fixed_150steps N=120 s1 & s2 (seeds 17, 42)
+    for rec_k in ("s1", "s2"):
+        for sd in (17, 42):
+            pp = root / "runs" / "v2_p3" / "preds" / f"fixed150_{rec_k}_n120_seed{sd}" / "test_main.jsonl"
+            per_group_main[f"p3_fixed150_n120_{rec_k}_seed{sd}"] = _raw_gvec(tmain, tmain_gids, pp)
+
+    # 3B LoRA models on test_main & test_natgen_v2 (seeds 17, 42)
+    for r3 in ("smix_orig", "smix_posonly", "smix_balanced"):
+        for sd in (17, 42):
+            pp_m = root / "runs" / "v2_p4" / "lora_preds" / f"lora_3b_{r3}_seed{sd}" / "test_main.jsonl"
+            pp_n = root / "runs" / "v2_p6" / "natgen_preds" / f"3b_{r3}_seed{sd}" / "test_natgen_v2.jsonl"
+            per_group_main[f"3b_{r3}_seed{sd}"] = _raw_gvec(tmain, tmain_gids, pp_m)
+            per_group_natgen[f"3b_{r3}_seed{sd}"] = _raw_gvec(natgen, natgen_gids, pp_n)
+
     core_5seed: dict[str, Any] = {}
     for recipe in ("s1", "s2", "smix_orig", "smix_posonly", "smix_balanced"):
         agg = p6["core_5seed_agg"][recipe]
@@ -270,8 +327,10 @@ def build_public_snapshot_from_runs(root: Path = REPO_ROOT) -> dict[str, Any]:
         seeds = ("seed17", "seed42", "seed73", "seed101", "seed2026")
         call_mean = round(sum(ps[s]["test_main_callable"] for s in seeds) / 5.0, 6)
         mt_mean = round(sum(ps[s]["test_main_missing_tool"] for s in seeds) / 5.0, 6)
-        # Compute exact 5-seed format_valid from raw test_main JSONLs
         fmt_vals: list[float] = []
+        exact_main_rates: list[float] = []
+        exact_ng_rates: list[float] = []
+        exact_ng_counts: list[int] = []
         for sd in (17, 42, 73, 101, 2026):
             if recipe in ("s1", "s2") and sd in (17, 42):
                 pp = root / "runs" / "v1_m4_formal" / "preds" / f"{recipe}_seed{sd}" / "test_main.jsonl"
@@ -281,16 +340,27 @@ def build_public_snapshot_from_runs(root: Path = REPO_ROOT) -> dict[str, Any]:
                 pp = root / "runs" / "v2_m2_1_pos" / "exp_c_retrain" / "preds" / f"{recipe}_seed{sd}" / "test_main.jsonl"
             else:
                 pp = root / "runs" / "v2_p6" / "preds" / f"{recipe}_seed{sd}" / "test_main.jsonl"
-            _, sm = _score_raw_pred(tmain, pp)
+            recs_m, sm = _score_raw_pred(tmain, pp)
             fmt_vals.append(sm["diagnostics"]["main_format_valid"]["rate"])
+            gvec_m = [1 if group_pass_map(recs_m)[g] else 0 for g in tmain_gids]
+            per_group_main[f"{recipe}_seed{sd}"] = gvec_m
+            exact_main_rates.append(sum(gvec_m) / len(tmain_gids))
+
+            pp_ng = root / "runs" / "v2_p6" / "natgen_preds" / f"{recipe}_seed{sd}" / "test_natgen_v2.jsonl"
+            gvec_ng = _raw_gvec(natgen, natgen_gids, pp_ng)
+            per_group_natgen[f"{recipe}_seed{sd}"] = gvec_ng
+            exact_ng_counts.append(sum(gvec_ng))
+            exact_ng_rates.append(sum(gvec_ng) / len(natgen_gids))
+
         core_5seed[recipe] = {
             **agg,
+            "test_main_group_strict": _exact_stats(exact_main_rates),
+            "natgen_v2_group_strict": _exact_stats(exact_ng_rates),
+            "natgen_v2_passed_counts": exact_ng_counts,
             "test_main_callable_mean": call_mean,
             "test_main_missing_tool_mean": mt_mean,
             "test_main_format_valid_mean": round(sum(fmt_vals) / len(fmt_vals), 6),
-            "natgen_v2_2seed_17_42_mean": round(
-                (ps["seed17"]["natgen_v2_group_strict"] + ps["seed42"]["natgen_v2_group_strict"]) / 2.0, 6
-            ),
+            "natgen_v2_2seed_17_42_mean": round((exact_ng_rates[0] + exact_ng_rates[1]) / 2.0, 6),
         }
 
     # Exact NatGen-v2 challenge-tag means for 1.5B Balanced (5-seed) and 3B Balanced (2-seed)
@@ -320,16 +390,21 @@ def build_public_snapshot_from_runs(root: Path = REPO_ROOT) -> dict[str, Any]:
             "3b_balanced_2seed_mean": round((t17["passed"] + t42["passed"]) / (t17["num_groups"] * 2), 6),
         }
 
-    # 3B LoRA NatGen-v2 exact summary
+    # 3B LoRA NatGen-v2 exact unrounded summary
     lora_3b_natgen: dict[str, Any] = {}
     for r3 in ("smix_orig", "smix_posonly", "smix_balanced"):
         v = p6["natgen_v2_3b_lora"][r3]
         sp17 = v["seed17"]["natgen_v2_breakdown"]["by_seen_vs_unseen"]["seen_domains_paraphrased"]["group_strict_pass_rate"]
         sp42 = v["seed42"]["natgen_v2_breakdown"]["by_seen_vs_unseen"]["seen_domains_paraphrased"]["group_strict_pass_rate"]
+        g17 = per_group_natgen[f"3b_{r3}_seed17"]
+        g42 = per_group_natgen[f"3b_{r3}_seed42"]
+        r17 = sum(g17) / len(natgen_gids)
+        r42 = sum(g42) / len(natgen_gids)
         lora_3b_natgen[r3] = {
-            "seed17": v["seed17"]["natgen_v2_group_strict"],
-            "seed42": v["seed42"]["natgen_v2_group_strict"],
-            "mean_2seed": v["mean_2seed"],
+            "seed17": round(r17, 6),
+            "seed42": round(r42, 6),
+            "passed_counts": [sum(g17), sum(g42)],
+            "mean_2seed": _exact_stats([r17, r42]),
             "mean_2seed_unseen": v["mean_2seed_unseen"],
             "mean_2seed_seen_para": round((sp17 + sp42) / 2.0, 6),
         }
@@ -345,8 +420,8 @@ def build_public_snapshot_from_runs(root: Path = REPO_ROOT) -> dict[str, Any]:
     natgen_confounding = {dom: dict(sorted(sz_map.items())) for dom, sz_map in sorted(confound_map.items())}
 
     return {
-        "schema_version": "toolfit_v2_public_snapshot_1.0",
-        "release_candidate": "v2.0.0-p7.1",
+        "schema_version": "toolfit_v2_public_snapshot_1.1",
+        "release": "v2.0.0",
         "privacy_audited": True,
         "base_and_prompting": base_prompt_rows,
         "p0_rotation_3x2": {
@@ -399,6 +474,13 @@ def build_public_snapshot_from_runs(root: Path = REPO_ROOT) -> dict[str, Any]:
             "smix_orig_margin_by_pos": p2["interaction_table"][0]["mean_2seed"]["margin_seq_by_pos"],
             "smix_orig_strict_flip_rate": p2["interaction_table"][0]["mean_2seed"]["strict_flip_rate"],
             "smix_orig_odd13_minus_even24": p2["interaction_table"][0]["mean_2seed"]["odd_13_minus_even_24"],
+        },
+        "per_group_pass_matrices": {
+            "note": "Desensitized 0/1 strict group-pass vectors indexed by sorted group_id, enabling independent paired cluster bootstrap recomputation without runs/.",
+            "test_main_group_ids": tmain_gids,
+            "test_main": per_group_main,
+            "test_natgen_v2_group_ids": natgen_gids,
+            "test_natgen_v2": per_group_natgen,
         },
         "compute_audit": {
             "num_stages_verified": audit["num_stages_verified"],
@@ -785,12 +867,155 @@ def build_full_natgen_v2_review_packet(root: Path = REPO_ROOT) -> str:
     return "\n".join(lines)
 
 
+def verify_public_bootstraps(root: Path, snap: dict[str, Any]) -> dict[str, Any]:
+    """Independently recompute headline paired cluster bootstrap CIs from desensitized per-group pass matrices (no runs/ needed)."""
+    tmain = load_samples_jsonl(root / "data" / "v1" / "test_main.jsonl")
+    natgen = load_samples_jsonl(root / "data" / "v2" / "p6" / "test_natgen_v2.jsonl")
+    cl_main = build_group_clusters(tmain, scheme="swap_block")
+    cl_ng = build_group_clusters(natgen, scheme="swap_block")
+
+    pm = snap["per_group_pass_matrices"]
+    mgids = pm["test_main_group_ids"]
+    ngids = pm["test_natgen_v2_group_ids"]
+
+    def _to_maps(bucket: str, keys: Sequence[str]) -> list[dict[str, bool]]:
+        gids = mgids if bucket == "test_main" else ngids
+        mat = pm[bucket]
+        return [{g: bool(v) for g, v in zip(gids, mat[k])} for k in keys]
+
+    p6_c = snap["p6_multiseed_and_natgen"]["paired_bootstrap_contrasts"]
+    checks: list[tuple[str, Any, list[dict[str, bool]], list[dict[str, bool]], int, dict[str, Any]]] = [
+        (
+            "p6_main_5seed_posonly_minus_orig",
+            cl_main,
+            _to_maps("test_main", [f"smix_orig_seed{s}" for s in (17, 42, 73, 101, 2026)]),
+            _to_maps("test_main", [f"smix_posonly_seed{s}" for s in (17, 42, 73, 101, 2026)]),
+            20260612,
+            p6_c["test_main_5seed_posonly_minus_orig"],
+        ),
+        (
+            "p6_main_5seed_balanced_minus_orig",
+            cl_main,
+            _to_maps("test_main", [f"smix_orig_seed{s}" for s in (17, 42, 73, 101, 2026)]),
+            _to_maps("test_main", [f"smix_balanced_seed{s}" for s in (17, 42, 73, 101, 2026)]),
+            20260613,
+            p6_c["test_main_5seed_balanced_minus_orig"],
+        ),
+        (
+            "p6_main_5seed_balanced_minus_s1",
+            cl_main,
+            _to_maps("test_main", [f"s1_seed{s}" for s in (17, 42, 73, 101, 2026)]),
+            _to_maps("test_main", [f"smix_balanced_seed{s}" for s in (17, 42, 73, 101, 2026)]),
+            20260614,
+            p6_c["test_main_5seed_balanced_minus_s1"],
+        ),
+        (
+            "p6_main_5seed_balanced_minus_s2",
+            cl_main,
+            _to_maps("test_main", [f"s2_seed{s}" for s in (17, 42, 73, 101, 2026)]),
+            _to_maps("test_main", [f"smix_balanced_seed{s}" for s in (17, 42, 73, 101, 2026)]),
+            20260615,
+            p6_c["test_main_5seed_balanced_minus_s2"],
+        ),
+        (
+            "p6_main_3seed_orig_w8_minus_uniform",
+            cl_main,
+            _to_maps("test_main", [f"smix_orig_seed{s}" for s in (17, 42, 73)]),
+            _to_maps("test_main", [f"smix_orig_full_action_w8_seed{s}" for s in (17, 42, 73)]),
+            20260616,
+            p6_c["test_main_3seed_orig_w8_minus_orig_uniform"],
+        ),
+        (
+            "p6_natgen_5seed_posonly_minus_orig",
+            cl_ng,
+            _to_maps("test_natgen_v2", [f"smix_orig_seed{s}" for s in (17, 42, 73, 101, 2026)]),
+            _to_maps("test_natgen_v2", [f"smix_posonly_seed{s}" for s in (17, 42, 73, 101, 2026)]),
+            20260618,
+            p6_c["natgen_v2_5seed_posonly_minus_orig"],
+        ),
+        (
+            "p6_natgen_5seed_balanced_minus_orig",
+            cl_ng,
+            _to_maps("test_natgen_v2", [f"smix_orig_seed{s}" for s in (17, 42, 73, 101, 2026)]),
+            _to_maps("test_natgen_v2", [f"smix_balanced_seed{s}" for s in (17, 42, 73, 101, 2026)]),
+            20260619,
+            p6_c["natgen_v2_5seed_balanced_minus_orig"],
+        ),
+        (
+            "p6_natgen_2seed_3b_bal_minus_1.5b_bal",
+            cl_ng,
+            _to_maps("test_natgen_v2", ["smix_balanced_seed17", "smix_balanced_seed42"]),
+            _to_maps("test_natgen_v2", ["3b_smix_balanced_seed17", "3b_smix_balanced_seed42"]),
+            20260622,
+            p6_c["natgen_v2_2seed_3b_bal_minus_1.5b_bal"],
+        ),
+        (
+            "p6_natgen_2seed_3b_orig_minus_1.5b_orig",
+            cl_ng,
+            _to_maps("test_natgen_v2", ["smix_orig_seed17", "smix_orig_seed42"]),
+            _to_maps("test_natgen_v2", ["3b_smix_orig_seed17", "3b_smix_orig_seed42"]),
+            20260623,
+            p6_c["natgen_v2_2seed_3b_orig_minus_1.5b_orig"],
+        ),
+    ]
+
+    verified: dict[str, Any] = {}
+    for label, cl, maps_a, maps_b, bseed, expected in checks:
+        res = stratified_paired_cluster_bootstrap(cl, maps_a, maps_b, n_boot=10000, seed=bseed)
+        for field in ("diff_b_minus_a", "ci95_low", "ci95_high", "num_clusters", "num_units"):
+            if res[field] != expected[field]:
+                raise AssertionError(
+                    f"Public bootstrap mismatch on {label}.{field}: {res[field]} != {expected[field]}"
+                )
+        verified[label] = res
+
+    # Also verify exact point differences for P0 (3x2), P2 (2-seed repair vs w8), P3 (N120 S2-S1), and P4 (1.5B Bal vs 3B Strong)
+    p0_s1 = _to_maps("test_main", ["s1_seed17", "s1_seed42", "s1_rot1_seed17", "s1_rot1_seed42", "s1_rot2_seed17", "s1_rot2_seed42"])
+    p0_s2 = _to_maps("test_main", ["s2_seed17", "s2_seed42", "s2_rot1_seed17", "s2_rot1_seed42", "s2_rot2_seed17", "s2_rot2_seed42"])
+    r_p0 = stratified_paired_cluster_bootstrap(cl_main, p0_s1, p0_s2, n_boot=10000, seed=202605)
+    assert abs(r_p0["diff_b_minus_a"] - snap["p0_rotation_3x2"]["pooled_3x2"]["test_main"]["diff_s2_minus_s1"]) < 1e-6
+
+    r_p2_bal = stratified_paired_cluster_bootstrap(
+        cl_main,
+        _to_maps("test_main", ["smix_orig_full_action_w8_seed17", "smix_orig_full_action_w8_seed42"]),
+        _to_maps("test_main", ["smix_balanced_seed17", "smix_balanced_seed42"]),
+        n_boot=10000,
+        seed=202605,
+    )
+    assert abs(r_p2_bal["diff_b_minus_a"] - 0.195) < 1e-6
+
+    r_p3 = stratified_paired_cluster_bootstrap(
+        cl_main,
+        _to_maps("test_main", ["p3_fixed150_n120_s1_seed17", "p3_fixed150_n120_s1_seed42"]),
+        _to_maps("test_main", ["p3_fixed150_n120_s2_seed17", "p3_fixed150_n120_s2_seed42"]),
+        n_boot=10000,
+        seed=202605,
+    )
+    assert abs(r_p3["diff_b_minus_a"] - 0.25) < 1e-6
+
+    r_p4 = stratified_paired_cluster_bootstrap(
+        cl_main,
+        _to_maps("test_main", ["base_3b_strong"]),
+        _to_maps("test_main", ["smix_balanced_seed17", "smix_balanced_seed42"]),
+        n_boot=10000,
+        seed=202605,
+    )
+    assert abs(r_p4["diff_b_minus_a"] - 0.835) < 1e-6
+
+    verified["p0_3x2_s2_minus_s1_point"] = r_p0
+    verified["p2_2seed_bal_minus_orig_w8"] = r_p2_bal
+    verified["p3_2seed_n120_s2_minus_s1"] = r_p3
+    verified["p4_2seed_1.5b_bal_minus_3b_strong"] = r_p4
+    return verified
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build & verify ToolFit v2 public snapshot, auto-tables, and full NatGen packet")
+    parser = argparse.ArgumentParser(description="Build & verify ToolFit v2 public snapshot, auto-tables, bootstraps, and full NatGen packet")
     parser.add_argument("--build", action="store_true", help="Write reports/results_v2_public.json from runs/")
     parser.add_argument("--verify-from-runs", action="store_true", help="Verify reports/results_v2_public.json matches runs/ raw JSONLs")
     parser.add_argument("--render-tables", action="store_true", help="Inject auto-generated tables into reports/v2_report.md")
     parser.add_argument("--verify-report", action="store_true", help="Verify reports/v2_report.md auto-tables match reports/results_v2_public.json")
+    parser.add_argument("--verify-bootstraps", action="store_true", help="Independently recompute main paired cluster bootstrap CIs from public per-group pass matrices (no runs/ needed)")
     parser.add_argument("--build-natgen-full-packet", action="store_true", help="Write docs/natgen_v2_full_review_packet.md")
     args = parser.parse_args()
 
@@ -829,6 +1054,11 @@ def main() -> None:
         if text != expected:
             raise AssertionError("reports/v2_report.md auto-tables are out of sync with reports/results_v2_public.json")
         print(f"[OK] Verified all {len(tables)} auto-tables in reports/v2_report.md match reports/results_v2_public.json.")
+
+    if args.verify_bootstraps:
+        snap = _load_json(PUBLIC_JSON_PATH)
+        res = verify_public_bootstraps(REPO_ROOT, snap)
+        print(f"[OK] Independently verified {len(res)} paired cluster bootstrap contrasts from public per-group pass matrices (no runs/ needed).")
 
 
 if __name__ == "__main__":

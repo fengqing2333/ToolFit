@@ -7,6 +7,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 from toolfit.domains import TRAIN_DOMAINS
 from toolfit.fewshot import select_fewshot_exemplars
 from toolfit.schema import load_samples_jsonl
@@ -67,6 +69,7 @@ def test_p0_fewshot_exemplars_balance_leakage_and_tokens() -> None:
         ]
 
 
+@pytest.mark.requires_runs
 def test_p0_runs_and_reproducibility() -> None:
     summary_path = ROOT / "runs" / "v2_p0" / "v2_p0_summary.json"
     assert summary_path.exists(), "Run scripts/run_v2_p0_baselines_rotation_stress.py --phase all first"

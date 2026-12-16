@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import math
+import pytest
+
 from pathlib import Path
 
 from toolfit.schema import compute_file_sha256, load_samples_jsonl
@@ -14,6 +16,7 @@ DATA_DIR = REPO_ROOT / "data" / "v1"
 RUN_ROOT = REPO_ROOT / "runs" / "v1_m4_formal"
 
 
+@pytest.mark.requires_runs
 def test_m4_all_four_training_runs_complete_and_token_matched() -> None:
     manifest_path = RUN_ROOT / "m4_manifest.json"
     assert manifest_path.exists(), f"Missing {manifest_path}; run scripts/run_v1_experiments.py"
@@ -50,6 +53,7 @@ def test_m4_all_four_training_runs_complete_and_token_matched() -> None:
         assert step_tokens_by_run[k1] == step_tokens_by_run[k2]
 
 
+@pytest.mark.requires_runs
 def test_m4_predictions_complete_aligned_and_reproducible() -> None:
     manifest = json.loads((RUN_ROOT / "m4_manifest.json").read_text(encoding="utf-8"))
 

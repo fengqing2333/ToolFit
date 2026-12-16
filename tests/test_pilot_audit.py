@@ -85,6 +85,7 @@ def test_pilot_structure_symmetry_and_balancing(pilot_samples) -> None:
     assert demo_missing == 6
 
 
+@pytest.mark.requires_tokenizer
 def test_pilot_prompt_no_leak_and_qwen_token_limits(pilot_samples) -> None:
     with MODEL_CFG_PATH.open("r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)

@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import sys
 from collections import defaultdict
+import pytest
+
 from pathlib import Path
 
 from toolfit.domains import DOMAIN_SPECS
@@ -107,6 +109,7 @@ def test_frozen_stress_manifest_and_token_limits() -> None:
         assert (ROOT / "data" / "v2" / "stress" / fname).exists()
 
 
+@pytest.mark.requires_runs
 def test_v2_m1_predictions_complete_and_reproducible() -> None:
     summary_path = ROOT / "runs" / "v2_m1_stress" / "v2_m1_summary.json"
     assert summary_path.exists(), "Run scripts/run_v2_m1_stress.py first"

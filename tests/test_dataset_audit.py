@@ -33,6 +33,7 @@ def v1_audit():
     )
 
 
+@pytest.mark.requires_tokenizer
 def test_v1_manifest_counts_and_zero_collisions(v1_audit) -> None:
     counts = v1_audit["manifest"]["counts"]
     assert counts["train_s1"] == 360
@@ -52,6 +53,7 @@ def test_v1_manifest_counts_and_zero_collisions(v1_audit) -> None:
     assert v1_audit["max_tokens_strong"] <= v1_audit["max_seq_len_limit"]
 
 
+@pytest.mark.requires_tokenizer
 def test_v1_zero_cross_split_leakage(v1_audit) -> None:
     leak = v1_audit["leakage"]
     assert leak["pilot_entity_overlap"] == []
@@ -71,6 +73,7 @@ def test_v1_zero_cross_split_leakage(v1_audit) -> None:
         assert sim < 0.80, f"High trigram similarity in {pair_key}: {sim}"
 
 
+@pytest.mark.requires_tokenizer
 def test_v1_shortcut_resistance_dev_and_test(v1_audit) -> None:
     for split_key in ("shortcut_dev", "shortcut_test_main"):
         sc = v1_audit[split_key]
