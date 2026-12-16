@@ -6,7 +6,7 @@ All notable changes to ToolFit are documented in this file. The format follows [
 
 - Added MIT `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CITATION.cff`, and GitHub Actions CPU CI workflow (`.github/workflows/ci.yml`).
 - Added bilingual `README.md` (Chinese default) and `README.en.md` (English) with top-level language switcher and standard open-source badges.
-- Added detailed 14-day `v2.1 → v3.0` research and engineering roadmap in `docs/ROADMAP_V3.md`.
+- Added milestone-driven `v2.1 → v3.0` research and engineering roadmap in `docs/ROADMAP_V3.md`.
 
 ## [2.0.0] - 2026-12-16
 
