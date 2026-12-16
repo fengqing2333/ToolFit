@@ -107,10 +107,21 @@ def test_v2_report_auto_tables_exact_match_and_key_prose_numbers() -> None:
     # Check P1 moved_sample_count unit (0, 30, 60, 90, 120, 150, 150)
     assert [r["moved_sample_count"] for r in snap["p1_bias_curve"]] == [0, 30, 60, 90, 120, 150, 150]
 
-    # Verify README reflects corrected numbers & public reproducibility instructions
+    # Verify both Chinese default README.md and English README.en.md reflect audited numbers & cross-link cleanly
     readme_text = README.read_text(encoding="utf-8")
-    for token in ("96.50 ± 2.12%", "70.00 ± 3.49%", "91.83%", "11.11%", "58.82%", "results_v2_public.json", "natgen_v2_full_review_packet.md"):
+    readme_en_path = REPO_ROOT / "README.en.md"
+    assert readme_en_path.exists(), "Missing English README.en.md"
+    readme_en_text = readme_en_path.read_text(encoding="utf-8")
+    assert "README.en.md" in readme_text and "README.md" in readme_en_text
+
+    shared_tokens = ("96.50 ± 2.12%", "70.00 ± 3.49%", "91.83%", "11.11%", "58.82%", "results_v2_public.json", "natgen_v2_full_review_packet.md")
+    for token in shared_tokens:
         assert token in readme_text, f"README.md missing audited token {token!r}"
+        assert token in readme_en_text, f"README.en.md missing audited token {token!r}"
+
+    # Verify standard open-source repository files exist
+    for rel in ("LICENSE", "CHANGELOG.md", "CONTRIBUTING.md", "CITATION.cff", "docs/ROADMAP_V3.md", ".github/workflows/ci.yml"):
+        assert (REPO_ROOT / rel).exists(), f"Missing standard OSS file: {rel}"
 
 
 def test_full_72_group_natgen_review_packet_completeness() -> None:

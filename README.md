@@ -1,16 +1,42 @@
-# ToolFit (`v2.0.0`)
+<div align="center">
+
+# ToolFit
 
 **面向中文工具调用的监督微调数据效率、位置捷径与决策鲁棒性研究**
 
-ToolFit 研究小参数中文指令模型（`Qwen2.5-1.5B-Instruct` 与 `Qwen2.5-3B-Instruct`）在严格相同的监督预算（`360` 条训练样本 / `6,175` 个监督答案 token）下，如何学会在三种决策之间做出可靠判断：正常调用工具（`call`）、追问缺失参数（`clarify`）或拒绝无匹配工具的请求（`unavailable`）。
+**简体中文** | [English](README.en.md)
+
+[![Release](https://img.shields.io/badge/release-v2.0.0-2563eb.svg)](https://github.com/fengqing2333/ToolFit/releases/tag/v2.0.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-16a34a.svg)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-3776ab.svg)](pyproject.toml)
+[![Public CI](https://github.com/fengqing2333/ToolFit/actions/workflows/ci.yml/badge.svg)](https://github.com/fengqing2333/ToolFit/actions/workflows/ci.yml)
+
+</div>
+
+---
+
+## 项目简介
+
+ToolFit 是一个严格受控的后训练算法与数据质量研究项目，研究小参数中文指令模型（`Qwen2.5-1.5B-Instruct` 与 `Qwen2.5-3B-Instruct`）在**完全相同的监督预算**（`360` 条训练样本 / `6,175` 个监督答案 token，逐样本 `target_token_ids` 100% 对齐）下，如何学会在三种工具调用决策之间做出可靠判断：
+
+- **`call`**：参数完整且存在匹配工具时准确调用并完成确定性模拟执行；
+- **`clarify`**：所需工具存在但关键参数缺失时克制不编造，精准追问缺失字段；
+- **`unavailable`**：当前工具表缺少所需能力时明确拒绝，不乱调干扰工具。
+
+全项目在单张消费级 RTX 4070 12GB 上完成了 **11 个实验阶段、111 次 BF16 LoRA 训练（14.88 小时纯训练 GPU 时间）**，所有核心表格均由隐私审计后的机器可读快照自动渲染并受自动化一致性测试保护。
+
+---
 
 ## 核心研究交付物
 
-- **最终综合研究报告（v2.0.0）**：[reports/v2_report.md](reports/v2_report.md)（全部 9 张主结果表由机器可读快照自动渲染并受一致性单测保护，严格区分 A 类事实、B 类受控机制解释与 C 类机制假设）
-- **隐私审计后的公开结构化结果快照**：[reports/results_v2_public.json](reports/results_v2_public.json)（内置脱敏逐组严格通过矩阵，无需本地 `runs/` 即可校验全部 9 张报告表、独立复算主要配对簇 Bootstrap 95% CI 并重绘 6 张矢量图）
+- **最终综合研究报告（v2.0.0）**：[reports/v2_report.md](reports/v2_report.md)（严格区分 **Class A 直接事实**、**Class B 受控机制解释** 与 **Class C 待验证机制假设**，全部 9 张主表自动生成）
+- **隐私审计后的公开结构化快照**：[reports/results_v2_public.json](reports/results_v2_public.json)（内置脱敏逐组 `0/1` 严格通过矩阵，无需本地 `runs/` 即可校验 9 张报告表、独立复算 13 项配对簇 Bootstrap 95% CI 并重绘 6 张矢量图）
 - **真实数据矢量图表**：`reports/figures/fig1_bias_strength_curve.svg` – `fig6_multiseed_and_natgen_v2.svg`
-- **完整 72 组 `test_natgen_v2` 人工审核材料**：[docs/natgen_v2_full_review_packet.md](docs/natgen_v2_full_review_packet.md)（覆盖全部 3/4/5 工具表定义、请求与标准答案，保留 `automated_audit_only_pending_human_review` 并披露工具数 × 属性混杂）
+- **完整 72 组 `test_natgen_v2` 人工审核材料**：[docs/natgen_v2_full_review_packet.md](docs/natgen_v2_full_review_packet.md)（覆盖全部 3/4/5 工具表定义、请求与标准 JSON 答案，当前保留 `automated_audit_only_pending_human_review` 并披露工具数 × 属性混杂）
+- **下一阶段规划（`v2.1 → v3.0`）**：[docs/ROADMAP_V3.md](docs/ROADMAP_V3.md)（含人工签审与正交盲测、低秩子空间与注意力头因果干预、GRPO/DPO 可验证奖励后训练与跨模型家族复验）
 - **V1 历史基线报告**：[reports/v1_report.md](reports/v1_report.md)
+
+---
 
 ## 核心发现摘要（全部数字与 `reports/results_v2_public.json` 严格一致）
 
@@ -20,13 +46,26 @@ ToolFit 研究小参数中文指令模型（`Qwen2.5-1.5B-Instruct` 与 `Qwen2.5
 4. **数据修复优于损失加权，捷径坍塌具尺度依赖性**：`PosOnly` 与 `Balanced` 在 5 种子上带来 `+29.00 pp` / `+31.40 pp` 恢复；在匹配 2 种子 `[17,42]` 口径下，纯数据修复领先 `Orig + full_action_w8` **`17.0–19.5 pp`**（`90.0% / 92.5%` vs `73.0%`；匹配 3 种子 `[17,42,73]` 下 `Balanced 92.67%` 领先 `68.33%` 达 `+24.33 pp`）。`3B` 在 `S-Mix-Original` 上抵抗离散坍塌（`95.00 ± 0.00%`），但 Decision Margin 仍暴露 `-2.12` logits 潜伏侵蚀。
 5. **独立盲测 `test_natgen_v2`（72 组）**：1.5B 5 种子下 `PosOnly`（`72.22 ± 2.20%`, `+35.00 pp`）与 `Balanced`（`70.00 ± 3.49%`，五种子通过组数 `49/72, 49/72, 52/72, 54/72, 48/72`，`+32.78 pp`）显著修复 `Original`（`37.22 ± 6.16%`）；`3B Balanced` 达 `79.86 ± 6.87%`（较匹配 2 种子 `1.5B Balanced 68.06%` 高 `+11.81 pp [+4.17, +19.44]`），主要剩余瓶颈为中英混合编号过度去前缀（`mixed_cn_en_id` 合计 `40/68 = 58.82%`）。
 
-## 环境安装（Python 3.11 + `uv`）
+<p align="center">
+  <img src="reports/figures/fig1_bias_strength_curve.svg" alt="Positional Bias Strength Curve" width="92%">
+</p>
+<p align="center">
+  <img src="reports/figures/fig6_multiseed_and_natgen_v2.svg" alt="Multi-Seed Sensitivity and Blind NatGen-v2" width="92%">
+</p>
+
+---
+
+## 快速开始（Python 3.11 + `uv`）
 
 本项目锁定 **Python 3.11**（`requires-python = ">=3.11,<3.12"`）与锁文件 `uv.lock`：
 
 ```bash
-# 1. 安装 uv（如尚未安装）：https://docs.astral.sh/uv/
-# 2. 在仓库根目录创建 Python 3.11 虚拟环境并按 uv.lock 精确同步依赖（含 pytest）
+# 1. 克隆仓库
+git clone https://github.com/fengqing2333/ToolFit.git
+cd ToolFit
+
+# 2. 安装 uv（如尚未安装）：https://docs.astral.sh/uv/
+# 3. 创建 Python 3.11 环境并按 uv.lock 精确同步依赖（含 pytest）
 uv python install 3.11
 uv sync --locked --dev
 
@@ -34,9 +73,11 @@ uv sync --locked --dev
 .\.venv\Scripts\Activate.ps1
 ```
 
+---
+
 ## 公开仓库复现与三层验证体系
 
-由于模型权重、本地模型缓存与原始运行产物（`runs/`、`.cache/`、`.venv/`）不纳入 Git 版本控制，测试与复现命令按外部依赖清晰分为三层：
+模型权重、本地模型缓存与原始运行产物（`runs/`、`.cache/`、`.venv/`）不纳入 Git 版本控制。测试与复现命令按外部依赖清晰分为三层：
 
 | 验证层级 | 命令 | 所需外部依赖 | 可验证内容说明 |
 |---|---|---|---|
@@ -49,7 +90,41 @@ uv sync --locked --dev
 
 > **验证边界说明**：公开快照 [reports/results_v2_public.json](reports/results_v2_public.json) 支持外部用户在无 `runs/` 条件下独立验证**报告表格一致性、SVG 重绘与主要配对簇 Bootstrap 置信区间**；从原始模型自由生成文本出发的 6 层严格解析与 11 阶段全量复算需要本地 `runs/` 原始预测 JSONL。
 
-## 工程与隐私规范
+---
 
-- 所有历史冻结数据（`data/v1`、`data/v2/*`）与原始预测记录均完整保留，不追改历史数据；
-- 虚拟环境、缓存、模型权重、原始运行目录与本地私有笔记（`.venv/`、`.cache/`、`runs/`、`*.local.md`）均通过 `.gitignore` 隔离，不纳入版本控制。
+## 仓库目录结构
+
+```text
+ToolFit/
+├── .github/workflows/ci.yml     # 公开仓库纯 CPU 自动化 CI
+├── configs/                     # 冻结模型、训练与提示模板配置（1.5B / 3B）
+├── data/                        # 不可变冻结数据集与 SHA256 清单（v1 / v2）
+├── docs/                        # 路线图（ROADMAP.md / ROADMAP_V3.md）与 72 组审核包
+├── reports/                     # v1/v2 研究报告、results_v2_public.json 与 6 张 SVG 图
+├── scripts/                     # 训练、评测、复算、公开快照构建与绘图脚本
+├── src/toolfit/                 # 核心库（schema/scorer/train/stats/position_study/mech_interp 等）
+├── tests/                       # 三层自动化回归与一致性测试（conftest.py + 20 个测试文件）
+├── CHANGELOG.md                 # 版本变更记录
+├── CITATION.cff                 # 标准学术引用元数据
+├── CONTRIBUTING.md              # 贡献与复现规范
+└── LICENSE                      # MIT 开源许可证
+```
+
+---
+
+## 参与贡献、引用与开源许可
+
+- **贡献指南**：见 [CONTRIBUTING.md](CONTRIBUTING.md)；版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+- **开源许可**：本项目采用 [MIT License](LICENSE) 开源。
+- **引用方式**：请点击 GitHub 右侧 `Cite this repository` 或参考 [CITATION.cff](CITATION.cff)：
+
+```bibtex
+@software{toolfit2026,
+  title   = {ToolFit: Data Efficiency, Positional Shortcuts, and Decision Robustness in SFT for Chinese Tool Calling},
+  author  = {fengqing2333},
+  year    = {2026},
+  version = {2.0.0},
+  url     = {https://github.com/fengqing2333/ToolFit},
+  license = {MIT}
+}
+```
