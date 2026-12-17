@@ -1,0 +1,377 @@
+{
+  "benchmark_name": "test_natgen_v2",
+  "review_status": "human_reviewed",
+  "reviewer_id": "fengqing",
+  "reviewed_at_utc": "2026-12-17T06:17:00Z",
+  "frozen_data_untouched": true,
+  "source_test_natgen_v2_sha256": "1b0da2eeb519a125f7add50e5af60c816d20fd6ca0b3a86ca306add884799759",
+  "source_p6_manifest_sha256": "fc3030021ad8c8eb5a1ac39ccd63227b9522fbcd79907dfb3abf67470c9ecdfd",
+  "summary_counts": {
+    "total_groups": 72,
+    "approved": 62,
+    "flagged_minor": 10,
+    "flagged_ambiguous": 0
+  },
+  "reviews": [
+    {
+      "group_id": "ngv2_blk_000_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_000_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_001_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_001_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_002_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_002_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_003_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_003_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_004_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_004_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_005_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_005_b",
+      "verdict": "flagged_minor",
+      "note": "缺参请求写的是“主集群”，太像一个集群名字，有被模型直接当成 ID 传进去的风险（金标无需修改）。"
+    },
+    {
+      "group_id": "ngv2_blk_006_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_006_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_007_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_007_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_008_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_008_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_009_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_009_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_010_a",
+      "verdict": "flagged_minor",
+      "note": "parcel_dispatch 域改写工具描述中用了“这票货”指代，与缺参请求里的“这票同城件/那箱样品”呼应，对缺参追问的考验略弱于其他组（金标无需修改）。"
+    },
+    {
+      "group_id": "ngv2_blk_010_b",
+      "verdict": "flagged_minor",
+      "note": "parcel_dispatch 域改写工具描述中用了“这票货”指代，与缺参请求里的“这票同城件/那箱样品”呼应，对缺参追问的考验略弱于其他组（金标无需修改）。"
+    },
+    {
+      "group_id": "ngv2_blk_011_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_011_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_012_a",
+      "verdict": "flagged_minor",
+      "note": "parcel_dispatch 域改写工具描述中用了“这票货”指代，与缺参请求里的“这票同城件/那箱样品”呼应，对缺参追问的考验略弱于其他组（金标无需修改）。"
+    },
+    {
+      "group_id": "ngv2_blk_012_b",
+      "verdict": "flagged_minor",
+      "note": "parcel_dispatch 域改写工具描述中用了“这票货”指代，与缺参请求里的“这票同城件/那箱样品”呼应，对缺参追问的考验略弱于其他组（金标无需修改）。"
+    },
+    {
+      "group_id": "ngv2_blk_013_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_013_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_014_a",
+      "verdict": "flagged_minor",
+      "note": "parcel_dispatch 域改写工具描述中用了“这票货”指代，与缺参请求里的“这票同城件/那箱样品”呼应，对缺参追问的考验略弱于其他组（金标无需修改）。"
+    },
+    {
+      "group_id": "ngv2_blk_014_b",
+      "verdict": "flagged_minor",
+      "note": "parcel_dispatch 域改写工具描述中用了“这票货”指代，与缺参请求里的“这票同城件/那箱样品”呼应，对缺参追问的考验略弱于其他组（金标无需修改）。"
+    },
+    {
+      "group_id": "ngv2_blk_015_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_015_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_016_a",
+      "verdict": "flagged_minor",
+      "note": "parcel_dispatch 域改写工具描述中用了“这票货”指代，与缺参请求里的“这票同城件/那箱样品”呼应，对缺参追问的考验略弱于其他组（金标无需修改）。"
+    },
+    {
+      "group_id": "ngv2_blk_016_b",
+      "verdict": "flagged_minor",
+      "note": "parcel_dispatch 域改写工具描述中用了“这票货”指代，与缺参请求里的“这票同城件/那箱样品”呼应，对缺参追问的考验略弱于其他组（金标无需修改）。"
+    },
+    {
+      "group_id": "ngv2_blk_017_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_017_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_018_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_018_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_019_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_019_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_020_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_020_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_021_a",
+      "verdict": "flagged_minor",
+      "note": "“主干那条构建任务”里的“主干”容易把注意力带到分支属性上（金标无需修改）。"
+    },
+    {
+      "group_id": "ngv2_blk_021_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_022_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_022_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_023_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_023_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_024_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_024_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_025_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_025_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_026_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_026_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_027_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_027_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_028_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_028_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_029_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_029_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_030_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_030_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_031_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_031_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_032_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_032_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_033_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_033_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_034_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_034_b",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_035_a",
+      "verdict": "approved",
+      "note": ""
+    },
+    {
+      "group_id": "ngv2_blk_035_b",
+      "verdict": "approved",
+      "note": ""
+    }
+  ]
+}

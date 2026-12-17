@@ -1,0 +1,78 @@
+{
+  "stage": "v2.1-M0",
+  "benchmark_name": "natgen_ortho_v3",
+  "seed": 20260701,
+  "audit": {
+    "num_samples": 216,
+    "num_groups": 72,
+    "num_swap_blocks": 36,
+    "req_overlaps": 0,
+    "skel_overlaps": 0,
+    "ent_overlaps": 0,
+    "fam_overlaps": 0,
+    "mock_world_collisions": 0,
+    "callable_exec_failures": 0,
+    "orthogonality": {
+      "cramers_v": {
+        "group_table_size_x_id_style": 0.0,
+        "group_table_size_x_domain_attr": 0.0,
+        "group_id_style_x_domain_attr": 0.0,
+        "group_table_size_x_domain": 0.0,
+        "group_id_style_x_domain": 0.0,
+        "group_table_size_x_is_unseen_domain": 0.0,
+        "group_id_style_x_is_unseen_domain": 0.0,
+        "group_table_size_x_phrasing_style": 0.0,
+        "group_id_style_x_phrasing_style": 0.0,
+        "group_domain_attr_x_phrasing_style": 0.0,
+        "group_id_style_x_is_pos1": 0.0,
+        "block_table_size_x_domain_attr_pair": 0.0,
+        "block_id_style_x_domain_attr_pair": 0.0,
+        "block_table_size_x_id_style": 0.0
+      },
+      "table_size_x_id_style_blocks": {
+        "3::pure_cn_id": 4,
+        "3::pure_ascii_id": 4,
+        "3::mixed_cn_en_id": 4,
+        "4::pure_cn_id": 4,
+        "4::pure_ascii_id": 4,
+        "4::mixed_cn_en_id": 4,
+        "5::pure_cn_id": 4,
+        "5::pure_ascii_id": 4,
+        "5::mixed_cn_en_id": 4
+      },
+      "table_size_x_id_style_groups": {
+        "3::pure_cn_id": 8,
+        "3::pure_ascii_id": 8,
+        "3::mixed_cn_en_id": 8,
+        "4::pure_cn_id": 8,
+        "4::pure_ascii_id": 8,
+        "4::mixed_cn_en_id": 8,
+        "5::pure_cn_id": 8,
+        "5::pure_ascii_id": 8,
+        "5::mixed_cn_en_id": 8
+      },
+      "pos1_blocks_by_id_style": {
+        "pure_cn_id": 3,
+        "pure_ascii_id": 3,
+        "mixed_cn_en_id": 3
+      },
+      "num_domain_attr_units": 12
+    },
+    "token_lengths": {
+      "max_seq_len_limit": 768,
+      "max_seq_len_1_5b_normal": 713,
+      "max_seq_len_1_5b_strong": 752,
+      "max_seq_len_3b_normal": 713,
+      "max_seq_len_3b_strong": 752
+    }
+  },
+  "files": {
+    "natgen_ortho_v3.jsonl": {
+      "num_samples": 216,
+      "sha256": "ffeb9675dd326be170ce8fdbc93aa0542952d78d272ffcb70f8e41e9fb6a519d"
+    },
+    "natgen_ortho_v3_metadata.json": {
+      "sha256": "2e51ffc8b4add11db6032bc74557c316489e76ac71f07efaf6f2486947b5d721"
+    }
+  }
+}

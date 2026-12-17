@@ -6,7 +6,7 @@
 
 [简体中文](README.md) | **English**
 
-[![Release](https://img.shields.io/badge/release-v2.0.0-2563eb.svg)](https://github.com/fengqing2333/ToolFit/releases/tag/v2.0.0)
+[![Release](https://img.shields.io/badge/release-v2.1.0-2563eb.svg)](https://github.com/fengqing2333/ToolFit/releases/tag/v2.1.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-16a34a.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-3776ab.svg)](pyproject.toml)
 [![Public CI](https://github.com/fengqing2333/ToolFit/actions/workflows/ci.yml/badge.svg)](https://github.com/fengqing2333/ToolFit/actions/workflows/ci.yml)
@@ -35,7 +35,11 @@ Across **11 experimental stages and 111 BF16 LoRA training runs** (14.88 hours o
 - **Privacy-Audited Public Results Snapshot**: [reports/results_v2_public.json](reports/results_v2_public.json) (includes desensitized per-group `0/1` strict-pass matrices so external users can verify all 9 report tables, independently recompute 13 paired cluster bootstrap 95% CIs, and regenerate all 6 SVGs without `runs/`)
 - **Deterministic Vector Figures**: `reports/figures/fig1_bias_strength_curve.svg` – `fig6_multiseed_and_natgen_v2.svg`
 - **Complete 72-Group `test_natgen_v2` Review Packet**: [docs/natgen_v2_full_review_packet.md](docs/natgen_v2_full_review_packet.md) (full 3/4/5-tool definitions, requests, gold JSON answers, retained `automated_audit_only_pending_human_review` status, and explicit `table_size × (domain, attribute)` confounding disclosure)
-- **Next-Phase Roadmap (`v2.1 → v3.0`)**: [docs/ROADMAP_V3.md](docs/ROADMAP_V3.md) (human sign-off & orthogonal benchmark, causal subspace & head path patching, verifiable-reward GRPO/DPO vs. SFT, and cross-family replication)
+- **`v2.1.0` (M0 + M0.1) Deliverables**:
+  - **Orthogonal Benchmark & 34-Model Zero-Retrain Baseline**: [reports/v2_1_m0_execution_report.md](reports/v2_1_m0_execution_report.md) & [reports/results_v3_m0_ortho_public.json](reports/results_v3_m0_ortho_public.json) (`data/v3/natgen_ortho_v3.jsonl`, 72 groups / 36 swap blocks / 14 Cramér's V = `0.0000`)
+  - **Real Human Sign-Off on `test_natgen_v2`**: [data/v2/p6/human_review_log.json](data/v2/p6/human_review_log.json) (`review_status = "human_reviewed"`, `62 approved / 10 flagged_minor / 0 flagged_ambiguous`; sign-off record in [docs/natgen_v2_human_signoff_record.md](docs/natgen_v2_human_signoff_record.md); frozen `v2.0.0` data & snapshot untouched)
+  - **M0.1 Exploratory Seed Anomaly Diagnosis (Class C, zero retraining)**: [reports/v3_m0_1_anomaly_diagnosis.md](reports/v3_m0_1_anomaly_diagnosis.md) & [reports/results_v3_m0_1_diag_public.json](reports/results_v3_m0_1_diag_public.json) (all 5 seeds retained; `seed2026` equal-weight `pos_1 vs non_pos_1 = -18.75 pp`, slot-pooled `-19.91 pp`; explicit disclosure that inspected `natgen_ortho_v3` / `test_main` / `test_natgen_v2` are no longer claimed as unobserved blind tests)
+- **Next-Phase Roadmap (`v2.1 → v3.0`)**: [docs/ROADMAP_V3.md](docs/ROADMAP_V3.md) (M1 causal subspace & path patching; M2 acceptance plan in [docs/M2_ALGORITHM_ACCEPTANCE_PLAN.md](docs/M2_ALGORITHM_ACCEPTANCE_PLAN.md) — M2 currently deferred)
 - **Historical V1 Report**: [reports/v1_report.md](reports/v1_report.md)
 
 ---
@@ -49,6 +53,8 @@ Across **11 experimental stages and 111 BF16 LoRA training runs** (14.88 hours o
 3. **Deterministic parity coupling caused a catastrophic positional shortcut, probed via Logit Lens & Activation Patching**: `S-Mix-Original`'s `[0,60,0,60]` `missing_arg` slot skew collapsed `pos_1` accuracy to `4.5%`. Fixed-weight permutation, the `Bias-0..100` + `Reverse-Bias` ladder (`moved_sample_count = 0..150` of 360), and minimal-edit `PosOnly` retraining (5-seed `+29.00 pp`) establish causality. Exploratory 28-layer Logit Lens diverges across `L19–L24` (peak `-9.54` logits), while full-residual Activation Patching shows high mid-to-late sensitivity (`paired_pos2_patch` mid block `L9–L18`: `seed17 = 91.83%`, `seed42 = 91.10%`, single-layer peak `L22/L24 = 100.14%`; `cross_sample_pos2_control` mid block `94.36% / 94.92%`, late block `101.95% / 102.17%` normalized margin restoration). Whether this reflects an independent low-rank positional direction or a general `clarify` action preference is explicitly retained as a **Class C** hypothesis.
 4. **Data repair outperforms action-weighted loss; shortcut collapse is scale-dependent**: On matched 2-seed `[17,42]`, unweighted data repair (`PosOnly 90.0%` / `Balanced 92.5%`) beats `Orig + full_action_w8` (`73.0%`) by **`17.0–19.5 pp`** (and on matched 3-seed `[17,42,73]`, `Balanced 92.67%` leads `68.33%` by `+24.33 pp`). `Qwen2.5-3B` resists discrete collapse on `S-Mix-Original` (`95.00 ± 0.00%`), yet Teacher-Forced Decision Margin still exposes `-2.12` logits of latent `pos_1` erosion.
 5. **Blind natural-language generalization (`test_natgen_v2`, 72 groups)**: On 5-seed `1.5B`, `PosOnly` (`72.22 ± 2.20%`, `+35.00 pp`) and `Balanced` (`70.00 ± 3.49%`, counts `49/72, 49/72, 52/72, 54/72, 48/72`, `+32.78 pp`) strongly rescue `Original` (`37.22 ± 6.16%`). `3B Balanced` reaches `79.86 ± 6.87%` (`+11.81 pp [+4.17, +19.44]` over matched 2-seed `1.5B Balanced 68.06%`), with hyphenated mixed CN-EN IDs (`mixed_cn_en_id`: `40/68 = 58.82%`) remaining the primary failure mode.
+
+6. **`v2.1.0` Orthogonal `natgen_ortho_v3` Baseline & M0.1 Diagnosis**: On the unconfounded 72-group orthogonal benchmark (34 frozen `v2.0.0` models, zero retraining), `1.5B S-Mix-Balanced` (5-seed `83.33 ± 14.33%`) and `3B S-Mix-Balanced` (2-seed `95.83 ± 3.93%`) strongly outperform `1.5B Original` (`45.83 ± 8.51%`); for `3B Balanced size 4−3`, only 4/12 matched units are non-zero and all come from `seed42` (exact two-sided sign-flip `p = 0.125`), so it is not claimed as a deterministic tool-count gain. M0.1 exploratory diagnosis characterizes `1.5B Balanced seed2026` (`42/72`) via low `clarify` margin and `pos_1` vulnerability (`-18.75 pp` equal-weight / `-19.91 pp` pooled).
 
 <p align="center">
   <img src="reports/figures/fig1_bias_strength_curve.svg" alt="Positional Bias Strength Curve" width="92%">
@@ -124,7 +130,7 @@ ToolFit/
   title   = {ToolFit: Data Efficiency, Positional Shortcuts, and Decision Robustness in SFT for Chinese Tool Calling},
   author  = {fengqing2333},
   year    = {2026},
-  version = {2.0.0},
+  version = {2.1.0},
   url     = {https://github.com/fengqing2333/ToolFit},
   license = {MIT}
 }
