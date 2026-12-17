@@ -4,6 +4,8 @@ All notable changes to ToolFit are documented in this file. The format follows [
 
 ## [Unreleased]
 
+- Added the [v3.0-M1 causal subspace study](reports/v3_m1_report.md) with frozen-weight interventions, callable side-effect checks, component and path comparisons, five Balanced seeds, a public snapshot and reproducible tables and figures.
+
 ## [2.1.0] - 2026-12-17
 
 ### Added (M0 & M0.1 — completed with real human sign-off on `test_natgen_v2`)
