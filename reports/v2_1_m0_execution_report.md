@@ -1,5 +1,7 @@
 # ToolFit `v2.1`（`M0` 里程碑）执行与验收报告（供外部独立评审）
 
+**简体中文** · [English](v2_1_m0_execution_report.en.md) · [ToolFit](../README.md)
+
 > **当前状态**：`M0` 全部三项核心交付物已于分支 `feat/v2.1-m0-human-audit-ortho` 完成并通过全部门禁：
 > 1. **交付物 1**：真实研究者 `fengqing` 已完成 `test_natgen_v2` 全部 72 组人工签审（62 `approved` / 10 `flagged_minor` / 0 `flagged_ambiguous`，详见 `docs/natgen_v2_human_signoff_record.md`），并已落盘至独立文件 `data/v2/p6/human_review_log.json`（`review_status = "human_reviewed"`），历史冻结文件 `data/v2/p6/{test_natgen_v2.jsonl,natgen_v2_metadata.json,manifest.json}` 零改动；
 > 2. **交付物 2**：正交盲测集 `data/v3/natgen_ortho_v3.jsonl`（72 组 / 36 互换块 / 216 样本）已冻结并通过 14 项正交性与双 Tokenizer 审计；

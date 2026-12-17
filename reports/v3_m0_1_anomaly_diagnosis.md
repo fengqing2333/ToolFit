@@ -1,5 +1,7 @@
 # ToolFit `v2.1-M0.1` 异常种子探索性诊断报告（`1.5B S-Mix-Balanced` 五种子，**Class C**）
 
+**简体中文** · [English](v3_m0_1_anomaly_diagnosis.en.md) · [ToolFit](../README.md)
+
 > **证据等级与盲测状态声明（必读）**：
 > - **证据等级**：本报告属于 **Class C 探索性诊断**（固定已冻结 `v2.0.0` 权重，**零新训练**，未改动任何历史冻结数据或预测）。
 > - **全种子保留原则**：严禁删除异常种子 `seed2026` 或事后挑选最优种子；全部 5 个预注册种子 `[17, 42, 73, 101, 2026]` 均完整保留并列对比。
@@ -180,5 +182,5 @@
 ## 六、对后续研究的直接启示（保留全种子，不事后挑种子）
 
 1. **小样本（360 条）SFT 存在不可忽视的种子级安全裕度方差**：在完全均衡的 `S-Mix-Balanced` 数据上，仅靠标准交叉熵仍可能产出 `dev=100%` 但自然语言缺参 `clarify` margin 贴近零边界的种子（`seed2026`）。
-2. **M1 补充探索**：按修订版 [docs/ROADMAP_V3.md](docs/ROADMAP_V3.md)，M1 将保留全部 5 个 `Balanced` 种子，单独对比 `seed2026` 与其余 4 个健康种子的逐层决策 Margin 演化特征（零新训练）。
-3. **M2 规划留档（当前暂缓）**：关于 `seed2026` 的后训练鲁棒性探索已写入 [docs/M2_ALGORITHM_ACCEPTANCE_PLAN.md](docs/M2_ALGORITHM_ACCEPTANCE_PLAN.md)，待后续明确启动 M2 时再行实施。
+2. **M1 补充探索**：按修订版 [docs/ROADMAP_V3.md](../docs/ROADMAP_V3.md)，M1 将保留全部 5 个 `Balanced` 种子，单独对比 `seed2026` 与其余 4 个健康种子的逐层决策 Margin 演化特征（零新训练）。
+3. **M2 规划留档（当前暂缓）**：关于 `seed2026` 的后训练鲁棒性探索已写入 [docs/M2_ALGORITHM_ACCEPTANCE_PLAN.md](../docs/M2_ALGORITHM_ACCEPTANCE_PLAN.md)，待后续明确启动 M2 时再行实施。

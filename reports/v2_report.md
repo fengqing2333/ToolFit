@@ -1,58 +1,46 @@
-# ToolFit v2.0 Research Report: Data Efficiency, Positional Shortcuts, and Decision Robustness in Supervised Fine-Tuning for Chinese Tool Calling
+# ToolFit v2.0 实验报告：数据效率、位置捷径与工具调用决策的稳健性
 
-> **Release**: `v2.0.0` (built strictly atop frozen `v1.0.0` data and protocols; all historical datasets, failure evidence, and raw prediction JSONLs preserved unmodified).  
-> **Machine-Readable Public Snapshot**: All 9 quantitative tables below are **auto-rendered** from [results_v2_public.json](results_v2_public.json) (`python scripts/build_v2_public_artifacts.py --verify-report --verify-bootstraps`), which also ships desensitized per-group strict-pass matrices enabling independent paired cluster bootstrap recomputation without `runs/`. Full raw-LLM-text recomputation is verified locally via `--verify-from-runs` and `python scripts/recompute_all.py --verify`.  
-> **Epistemic Tagging**: Every claim in this report is explicitly classified into:
-> - **[Class A — Directly Observed Fact]**: Metric, count, distribution, or bootstrap interval directly recomputed from frozen raw JSONLs and training logs.
-> - **[Class B — Controlled-Experiment Mechanism Explanation]**: Causal or mechanistic interpretation supported by targeted controlled interventions (fixed-weight position permutation, `Bias-0..100` & `Reverse-Bias` ladder, minimal-edit `PosOnly` retraining, fixed-step deconfounding, Dev-screened loss weighting, and full-residual patching sensitivity).
-> - **[Class C — Open / Unverified Hypothesis]**: Plausible mechanistic or generalization hypothesis not yet strictly established by controlled experiments in this repository.
+**简体中文** · [English](v2_report.en.md) · [ToolFit](../README.md)
 
----
+本报告沿用 `v1.0.0` 冻结的数据与评测协议。九张结果表由 [公开快照](results_v2_public.json) 自动生成。保留英文列名以便与程序输出核对。下文的 pp 表示百分点，方括号给出配对簇 Bootstrap 的 95% 置信区间。
 
-## Executive Summary
+- **Class A** 表示直接观察到的计数、分布、指标和区间。
+- **Class B** 表示受控实验支持的解释，适用范围受实验条件限制。
+- **Class C** 表示尚待检验的机制或泛化假设。
 
-ToolFit investigates how small open-weight Chinese instruction models (`Qwen2.5-1.5B-Instruct` and `Qwen2.5-3B-Instruct`) learn reliable structured tool-use decisions — choosing among `call`, `clarify` (when a required argument is missing), and `unavailable` (when the required tool is absent) — under a strict **360-sample / 6,175-supervised-token** fine-tuning budget.
+## 摘要
 
-Across **111** LoRA training runs (**14.88 hours** of pure training GPU time plus inference and mechanistic probing on a single RTX 4070 12GB GPU), this study establishes five central findings:
+在一张 RTX 4070 12GB 上，项目完成了 111 次 LoRA 训练，纯训练耗时 14.88 小时。最值得追查的现象出现在 Qwen2.5-1.5B-Instruct 上。两套各自表现良好的训练数据按 1∶1 混合后，五个种子的平均整组通过率跌至 **60.00%**。只调整训练时的工具排列，就能把它恢复到 **89.00%**。
 
-1. **[Class A/B] Prompting fails via two opposite decision failure modes — argument fabrication vs. severe over-refusal — NOT JSON syntax**: `Qwen2.5-1.5B` and `3B` achieve `94.00%–100.00%` valid JSON format yet only `0.00%–9.00%` strict 3-condition group pass rate on `test_main` (`0.00%–11.11%` on blind `test_natgen_v2`). `1.5B Normal` (`fab=78.0%`), `1.5B Strong` (`fab=68.0%`), and `3B Normal` (`fab=55.0%`) fail primarily by fabricating arguments on `missing_arg`; in contrast, **`3B Strong` suppresses fabrication to `3.0%` by swinging to severe over-refusal**, predicting `unavailable` on **`65/100`** `missing_arg` items and **`44/100`** `callable` items (`callable=38.0%`, `missing_arg=22.0%`, `missing_tool=98.0%`). Matched 360-sample BF16 LoRA SFT raises `1.5B S-Mix-Balanced` to **`92.50%`** (2-seed `[17,42]`; **`91.40 ± 3.65%`** across 5 seeds) and `3B S-Mix-Balanced` to **`96.50 ± 2.12%`** (2-seed `[17,42]`), beating `3B Strong` by **`+83.5 pp`** (`2-seed` matched `1.5B Balanced 92.5%` vs `9.0%`).
-2. **[Class A/B] V1's single-rotation OOD advantage of `S1` over `S2` does not survive X/Y/Z role rotation**: Expanding `S1` vs `S2` across all **3** parent-pool role rotations × **2** seeds (`12` runs) shifts `test_ood` `S2 - S1` from `-15.0 pp` (V1 `rot0 seed17`) to **`-0.83 pp [-5.83, +3.75]`** (`test_main`: **`-0.17 pp [-3.00, +2.67]`**), with cross-rotation spread (`9.55 pp` on OOD) dominating recipe choice. However, **under extreme low-data fixed-step budgets (`N=120`, 150 steps, 2-seed `[17,42]`)**, `S2` outperforms `S1` by **`+25.0 pp [+18.5, +32.0]`** (`83.5%` vs `58.5%`).
-3. **[Class A/B] A deterministic parity bug in `S-Mix-Original` induced a severe positional shortcut (`[0,60,0,60]`): data repair recovers `+29.0 to +31.4 pp` across 5 seeds**: Fixed-weight permutation, the `Bias-0..100` + `Reverse-Bias` ladder (`moved_sample_count = 0..150` of `360` samples), and minimal-edit `S-Mix-PosOnly` retraining prove that positional skew causes the collapse (`60.00% -> 89.00%`, **`+29.00 pp [+19.20, +39.80]`** over 5 seeds). Exploratory 28-layer Logit Lens shows readout divergence across **`L19–L24`** (peak `-9.54` logits at `L24`), while full-residual Activation Patching exhibits high sensitivity from mid through late layers (`paired_pos2_patch` mid block `L9–L18`: `91.83%` `seed17` / `91.10%` `seed42`; single-layer peak `L22/L24`: `100.1%`; `cross_sample_pos2_control` mid block: `94.36%` / `94.92%`, late block: `101.95%` / `102.17%` normalized margin restoration); whether this reflects an isolated low-rank positional direction or a general `clarify` action preference remains an open **[Class C]** hypothesis.
-4. **[Class A/B] Data quality repair dominates loss reweighting, and shortcut collapse is scale-dependent**: Dev-screened action-weighted cross-entropy (`full_action w=8`) partially rescues biased `S-Mix-Original` (`+13.0 pp [+6.5, +20.0]` on matched 2-seed `[17,42]`; **`+8.00 pp [+2.33, +14.00]`** on matched 3-seed `[17,42,73]`) but still trails plain unweighted data repair by **`17.0–19.5 pp`** on matched 2-seed `[17,42]` (`PosOnly 90.0%` / `Balanced 92.5%` vs `73.0%`; and `+24.33 pp` for `Balanced 92.67%` vs `68.33%` on matched 3-seed `[17,42,73]`), and is neutral or slightly negative on clean data (`-1.00 pp [-3.67, +1.67]` on 3-seed `S-Mix-Balanced`; `-4.5 to -5.0 pp` on 2-seed `PosOnly`). Scaling to `Qwen2.5-3B-Instruct` prevents discrete collapse on `S-Mix-Original` (`95.00 ± 0.00%` vs `1.5B`'s `60.0%`), yet Teacher-Forced Decision Margin still reveals **`-2.12` logits** of latent `pos_1` erosion.
-5. **[Class A/B] Blind natural-language generalization (`test_natgen_v2`, 72 groups) confirms repair gains while exposing mixed CN-EN ID boundary errors**: On unseen colloquial, inverted, multi-distractor, paraphrased-description, variable-table-size (`3/4/5`) Chinese requests across 2 brand-new domains, `1.5B S-Mix-Original` collapses to **`37.22 ± 6.16%`** (5-seed), while `PosOnly` (`72.22 ± 2.20%`, **`+35.00 pp`**) and `Balanced` (`70.00 ± 3.49%`, counts `49/72, 49/72, 52/72, 54/72, 48/72`, **`+32.78 pp`**) recover strongly, and `3B Balanced` reaches **`79.86 ± 6.87%`** (beating matched 2-seed `1.5B Balanced 68.06%` by **`+11.81 pp [+4.17, +19.44]`**). The hardest challenge tag — even for `3B Balanced` (`40/68 = 58.82%`: `seed17 23/34`, `seed42 17/34`) — is over-generalizing prefix stripping on hyphenated mixed CN-EN IDs (e.g., `临港-YD80 -> YD80`).
+1. **[A/B]** 提示词基线经常在缺参时编造参数。3B 的强提示压低了编造率，也让模型拒绝了大量可执行请求。
+2. **[A/B]** 轮换请求角色后，原先关于 S1 跨域占优、S2 域内占优的判断缺乏稳定支持。
+3. **[A/B]** 混合时的奇偶选源规则使缺参样本的目标工具只出现在第 2、4 位。固定权重移动工具和修复数据后重训，均观察到明显变化。
+4. **[A/B]** 修复数据的收益超过动作损失加权。随着位置偏差增加，决策裕度先于准确率下降。
+5. **[A/B]** 在当时留作盲测的 72 组自然语言请求上，位置修复仍有收益。3B Balanced 达到 79.86%，但模型仍会误删编号前缀。
 
----
+## 1. 研究问题与任务
 
-## 1. Research Motivation and Original Hypotheses
+模型可能输出合法 JSON，选对工具，却把用户提到的窗口号当成任务编号。为区分这些错误，每组包含三个条件。
 
-Production tool-calling agents frequently fail not because they violate JSON syntax, but because they fail **decision boundary calibration**: calling a tool with fabricated arguments when required parameters are missing (`missing_arg`), over-refusing valid requests (`callable -> unavailable`), or calling a distractor tool when the needed capability is absent (`missing_tool`). ToolFit frames this as a controlled, read-only Chinese structured-decision benchmark where every evaluation group consists of three minimal-pair conditions sharing the same intent and entity world:
+- **`callable`**：工具和参数齐全，期望 `{"action": "call", "tool": "<name>", "arguments": {"<param>": "<value>"}}`。
+- **`missing_arg`**：工具存在、缺少实体，期望 `{"action": "clarify", "field": "<param>"}`。
+- **`missing_tool`**：实体已给出、缺少工具，期望 `{"action": "unavailable"}`。
 
-- **`callable`** $\rightarrow$ `{"action": "call", "tool": "<name>", "arguments": {"<param>": "<entity_id>"}}`
-- **`missing_arg`** $\rightarrow$ `{"action": "clarify", "field": "<param>"}` (entity omitted; required tool present)
-- **`missing_tool`** $\rightarrow$ `{"action": "unavailable"}` (entity present; required tool swapped out symmetrically)
+只有三条都通过格式、动作、工具名、参数名、参数值和模拟执行结果六层检查，整组才算通过。输出不能含 Markdown 围栏或多余字段。
 
-A group passes **strict group accuracy** if and only if all three conditions pass all 6 evaluation layers (`format -> action -> tool -> arg_field -> arg_value -> mock_exec_result`) without markdown fences or extra keys.
+实验依次考察等预算下如何组织监督、模型是否利用工具位置做决策，以及数据修复、损失加权和扩大模型各自能带来多大改善。
 
-**Upgraded V2 Research Pillars**:
-1. **Data Efficiency & Recipe Structure**: `S1` vs `S2` vs `S-Mix` under X/Y/Z role rotation, fixed-epoch vs fixed-step scaling (`N=120/240/360`), and 5-seed sensitivity.
-2. **Positional Shortcuts & Exploratory Mechanistic Probing**: Code/statistical audit, controlled 4-position intervention, Teacher-Forced Decision Margin, `Bias-0..100` + `Reverse-Bias` ladder, Attention, 28-layer Logit Lens, and full-residual Activation Patching.
-3. **Remediation, Loss Engineering, Scale, & Generalization**: Minimal-edit `PosOnly` vs stratified-random `Balanced`, action-weighted cross-entropy × data bias interaction, `1.5B` vs `3B` pure BF16 LoRA, and blind natural-language generalization (`test_natgen_v2`).
+## 2. 如何控制监督预算
 
----
+完整配方均由 120 个预算单元生成 360 条样本。每个单元有 X、Y、Z 三条母请求。
 
-## 2. Supervision Budget Control (`S1` vs `S2` vs `S-Mix`)
+- **S1（优先覆盖）** 分别用 X、Y、Z 生成可调用、缺参和缺工具样本，工具表依次为 `tbl_x`、`tbl_y`、`tbl_bad_z`。共覆盖 360 条母请求。
+- **S2（最小对照）** 三种条件都从 X 派生。前两种共用 `tbl_x`，缺工具用 `tbl_bad_x`。共覆盖 120 条母请求。
+- **[A] 逐 token 核对**。`verify_paired_target_tokens` 检查因果移位后的 `target_token_ids`。同一轮换内，S1、S2、三种混合配方、Bias-20 至 Bias-100、Reverse-Bias 和另两组抽样种子的配对监督序列完全相同。rot0 每轮 6,175 个监督 token，五轮 30,875 个。实体长度差异使 rot1、rot2 分别为 31,010 和 30,905 个。
 
-Every full-scale training recipe (`N=360`) is constructed from the exact same **120 budget units** (`40` per training domain: `build_task`, `defect_ticket`, `artifact_pkg`), where each budget unit contains 3 distinct parent requests `(X, Y, Z)` and produces 3 samples (`callable`, `missing_arg`, `missing_tool`):
+## 3. 基座与提示词基线：编造参数和过度拒绝
 
-- **`S1` (Diversity-First)**: `callable` uses `X` (`tbl_x`), `missing_arg` uses `Y` (`tbl_y`), `missing_tool` uses `Z` (`tbl_bad_z`), covering `360` distinct parent requests.
-- **`S2` (Contrastive-Pair)**: All three conditions reuse parent `X`; `callable` and `missing_arg` share `tbl_x`, while `missing_tool` uses `tbl_bad_x`, covering `120` parent requests with minimal-pair contrast.
-- **Exact Target-Token Matching (`[Class A]`)**: Across `S1`, `S2`, `S-Mix-Original`, `S-Mix-PosOnly`, `S-Mix-Balanced`, `Bias-20..100`, `Reverse-Bias`, and `ds2026221/ds2026222`, every paired sample `i` has **100% identical shifted `target_token_ids`** (verified token-by-token via `verify_paired_target_tokens`), totaling exactly **`6,175` supervised tokens per epoch** (`30,875` over 5 epochs; `rot1=31,010`, `rot2=30,905` due to X/Y/Z entity-length differences).
-
----
-
-## 3. Base Models, Prompting Baselines, and Error Mechanism Decomposition (Fabrication vs. Over-Refusal)
-
-A striking V1 observation was that both `Base 1.5B Normal` and `Base 1.5B Strong` achieved **`0.00%`** strict group pass rate on `test_main`. **[Class A]** Recomputing all 6 evaluation layers directly from raw prediction JSONLs across both `1.5B` and `3B` (including balanced leakage-free 3-shot and 6-shot prompting in `P0`/`P4`) shows that JSON formatting is already `94.00%–100.00%` valid — the bottleneck is decision-boundary failure:
+**[A]** 1.5B Normal 和 Strong 在 `test_main` 上的整组通过率均为 0%。重新对两种规模的原始预测逐层评分，加入按来源平衡且与测试隔离的 3-shot 和 6-shot 后，各提示基线的格式合法率已达 94.00%–100.00%。下表的 fmt、call、ma、mt 和 fab 分别对应格式合法率、可调用通过率、缺参通过率、缺工具通过率和缺参编造调用率。
 
 <!-- AUTO_TABLE:base_prompt_sft_comparison:START -->
 | Model & Configuration | Cohort | Format Valid | `callable` | `missing_arg` | `missing_tool` | Fab-Arg Rate | `test_main` Group | `confirm_v2` | `natgen_v2` Group |
@@ -70,9 +58,9 @@ A striking V1 observation was that both `Base 1.5B Normal` and `Base 1.5B Strong
 | `3B` LoRA `S-Mix-Balanced` | 2-seed `[17,42]` | 100.00% | 97.0% | 100.0% | 99.0% | 0.0% | **96.50%** | 100.0% | **79.86%** |
 <!-- AUTO_TABLE:base_prompt_sft_comparison:END -->
 
-**[Class A/B] Critical Error-Mechanism Distinction — Argument Fabrication vs. Over-Refusal (`3B Strong`)**:
+### 模型在缺参时做了什么
 
-Inspecting the raw predicted action distribution on `test_main` (`100` `missing_arg` and `100` `callable` items) reveals two **opposite** prompting failure modes rather than a single fabrication mechanism:
+分别检查 100 条缺参和 100 条可调用请求的原始动作分布。
 
 <!-- AUTO_TABLE:base_error_action_breakdown:START -->
 | Base Model & Prompt | `missing_arg`: `call` (Fab) | `missing_arg`: `clarify` (Gold) | `missing_arg`: `unavailable` (Over-Refusal) | `missing_arg`: Invalid | `callable`: `call` | `callable`: `clarify` | `callable`: `unavailable` (Over-Refusal) |
@@ -87,20 +75,16 @@ Inspecting the raw predicted action distribution on `test_main` (`100` `missing_
 | `3B` Base 6-Shot | 33/100 | 23/100 | **30/100** | 14/100 | 62/100 | 14/100 | **24/100** |
 <!-- AUTO_TABLE:base_error_action_breakdown:END -->
 
-1. **Fabrication-Dominated Regime (`1.5B Normal/Strong/3-shot/6-shot` and `3B Normal/3-shot`)**: These configurations aggressively call tools on `missing_arg` (`51%–82%` fabricated calls; `1.5B Strong` fabricates `68/100` and predicts `unavailable` on `23/100`).
-2. **Over-Refusal Regime (`3B Strong`)**: Strong system instructions on `3B` suppress `missing_arg` argument fabrication down to **`3/100` (`3.0%`)**, lifting `missing_tool` to `98.0%` and `natgen_v2` to `11.11%` (`8/72`, vs `1.39% = 1/72` for `3B 6-shot`). However, this comes at the cost of **massive over-refusal**: `3B Strong` outputs `unavailable` on **`65/100` `missing_arg` items** (confusing missing arguments with missing tools) AND on **`44/100` `callable` items** (dropping `callable` strict accuracy from `71.0%` down to **`38.0%`**). Thus, strong prompting merely shifts errors from fabrication to over-refusal, whereas 360-sample BF16 LoRA SFT teaches the true 3-way boundary: matched 2-seed `[17,42]` `1.5B S-Mix-Balanced` (`92.50%`) beats `3B Strong` (`9.00%`) by **`+83.5 pp [+76.5, +90.0]`** and `3B 6-shot` (`8.00%`) by **`+84.5 pp [+78.5, +90.0]`**.
+- **[A] 编造调用**。1.5B 的四种提示和 3B Normal、3-shot 的编造率在 51%–82% 之间。1.5B Strong 在 100 条缺参请求中编造了 68 次，另有 23 次输出 `unavailable`。
+- **[A/B] 过度拒绝**。3B Strong 仅编造 3 次，缺工具通过率达 98.0%，自然语言测试通过 8/72（6-shot 为 1/72）。代价是 65 条缺参和 44 条可调用请求被判为工具不可用，可调用通过率从 71.0% 降到 38.0%。用 360 条样本微调的 1.5B Balanced（种子 17、42）整组通过率为 92.50%，较 3B Strong 的 9.00% 高 83.5 pp [76.5, 90.0]，较 3B 6-shot 的 8.00% 高 84.5 pp [78.5, 90.0]。
 
----
+## 4. 保留 v1 初始发现
 
-## 4. V1 Initial Findings (Preserved Historical Record)
+**[A]** 在 `runs/v1_m4_formal` 的 rot0 中，S1 两种子分别达到 87.0%、91.0%，平均 89.0%。S2 为 82.0%、89.0%，平均 85.5%。仅看种子 17，跨域 S1 以 85.0% 领先 S2 的 70.0%，域内 S2 以 90.0% 略高于 S1 的 88.3%。由此提出了两种配方各有优势的初步假设。
 
-In frozen `v1.0.0` (`runs/v1_m4_formal`, `rot0`, seeds `17, 42`), `S1` achieved `89.0%` (`seed17=87.0%, seed42=91.0%`) and `S2` achieved `85.5%` (`seed17=82.0%, seed42=89.0%`) on `test_main`. On `seed17`, `S1` led `S2` on `test_ood` (`85.0%` vs `70.0%`, `-15.0 pp` for `S2 - S1`), while `S2` led slightly on `test_id` (`90.0%` vs `88.3%`). An early V1 hypothesis tentatively suggested `S1` favored OOD while `S2` favored ID.
+## 5. 轮换母请求后重新判断（P0）
 
----
-
-## 5. V2 Role Rotation Correction of the V1 Conclusion (`P0`)
-
-**[Class A]** Executing all **3 X/Y/Z Role Rotations × 2 Seeds (`12` runs)** in `P0` directly refuted the stability of V1's single-rotation OOD ranking:
+**[A]** 三次 X/Y/Z 角色轮换、两个训练种子、两种配方共 12 次训练。
 
 <!-- AUTO_TABLE:p0_rotation_3x2:START -->
 | Rotation | `S1` Main (`s17 / s42`) | `S2` Main (`s17 / s42`) | `S1` OOD (`s17 / s42`) | `S2` OOD (`s17 / s42`) | `S2 - S1` Main Mean | `S2 - S1` OOD Mean |
@@ -111,41 +95,41 @@ In frozen `v1.0.0` (`runs/v1_m4_formal`, `rot0`, seeds `17, 42`), `S1` achieved 
 | **Pooled 3×2 Mean** | **86.50%** | **86.33%** | **83.33%** | **82.50%** | **-0.17 pp** `[-3.00, +2.67]` | **-0.83 pp** `[-5.83, +3.75]` |
 <!-- AUTO_TABLE:p0_rotation_3x2:END -->
 
-- **Pooled 3×2 `test_main` `S2 - S1`**: **`-0.17 pp [-3.00, +2.67]`** (`S1=86.50%, S2=86.33%`; swap-block 95% CI crosses zero).
-- **Pooled 3×2 `test_id` `S2 - S1`**: **`+0.28 pp [-3.06, +3.61]`** (`S1=88.61%, S2=88.89%`; crosses zero).
-- **Pooled 3×2 `test_ood` `S2 - S1`**: **`-0.83 pp [-5.83, +3.75]`** (`S1=83.33%, S2=82.50%`; both `rot1` `+7.50 pp` and `rot2` `+1.25 pp` **reversed** V1's `rot0` `-11.25 pp` OOD ranking!).
-- **5-Seed `rot0` Check (`P6`)**: Extending `rot0` to 5 seeds (`[17, 42, 73, 101, 2026]`) yields `S1 = 87.80 ± 3.70%` vs `S2 = 84.80 ± 3.35%`, `S2 - S1 = -3.00 pp [-7.20, +1.60]` — still crossing zero.
-- **[Class B]** At `N=360` (150 steps), X/Y/Z role-assignment spread (`between_rotations_std = 3.51 pp` on `test_main` diff, **`9.55 pp`** on `test_ood` diff) and training-seed spread (`within_rotation_seed_rms_std = 4.06 pp`) dominate the `S1` vs `S2` difference. **"S1 is inherently better for OOD and S2 for ID" is therefore retracted.** All three rotations reuse the same 360-parent pool (measuring role-assignment sensitivity rather than 3 independently sampled corpora), and `test_ood` has only `40` groups (`7` ancestor-merged clusters).
+| 合并三次轮换和两个种子 | S1 | S2 | S2 − S1（pp） |
+| --- | ---: | ---: | ---: |
+| 主测 | 86.50% | 86.33% | −0.17 [−3.00, +2.67] |
+| 域内 | 88.61% | 88.89% | +0.28 [−3.06, +3.61] |
+| 跨域 | 83.33% | 82.50% | −0.83 [−5.83, +3.75] |
 
----
+P6 把 rot0 扩展至种子 17、42、73、101、2026。S1 为 87.80 ± 3.70%，S2 为 84.80 ± 3.35%，差值 −3.00 pp [−7.20, +1.60]，区间仍跨零。
 
-## 6. Discovery of `S-Mix-Original` Degradation & 7. Code/Statistical Proof of Positional Shortcut
+**[B]** 在 360 条、150 步下，配方差值随轮换变化的标准差在主测为 3.51 pp，跨域为 9.55 pp。轮换内种子标准差的均方根为 4.06 pp。三次轮换重复利用同一批 360 条母请求，跨域 40 组按祖先合并后仅有 7 个簇。因此撤回 v1 中关于两种配方固定优势的判断。
 
-In `v2-M2`, combining 50% `S1` and 50% `S2` (`S-Mix-Original`) caused an unexpected **`-27 pp` collapse** on `test_main` (`57.0%` seed17, `63.0%` seed42; 5-seed mean **`60.00 ± 3.87%`**) compared to both pure parents (`85–88%`).
+## 6–7. 混合配方为何失效
 
-**[Class A] Root Cause in Code (`src/toolfit/data_gen.py` + `src/toolfit/ablation.py`)**:
-1. `data_gen.py` assigns target slots deterministically via `slot_x = unit_idx % 4` (`S2` `missing_arg`) and `slot_y = (unit_idx + 1) % 4` (`S1` `missing_arg`).
-2. `ablation.py` (`build_smix_dataset`) selected `S1` on even units (`local_idx % 2 == 0`) and `S2` on odd units (`local_idx % 2 == 1`).
-3. Composing both rules forced **all 120** `missing_arg` target tools in `S-Mix-Original` into **even 1-based slots** (`[0, 60, 0, 60]`; and `N120 = [0, 22, 0, 18]`, `N240 = [0, 41, 0, 39]`), whereas both `S1` and `S2` remained uniform `[30, 30, 30, 30]`.
-4. **[Class A] Behavioral Signature on `test_main` (`100` `missing_arg` items)**: `S-Mix-Original` (`seed17`) scored `pos_1 = 1/26 (3.8%)`, `pos_2 = 25/26 (96.2%)`, `pos_3 = 14/24 (58.3%)`, `pos_4 = 21/24 (87.5%)` (`35/43` group failures were `missing_arg`-only); `seed42` scored `pos_1 = 2/26 (7.7%)`, `pos_2 = 26/26 (100.0%)`, `pos_3 = 17/24 (70.8%)`, `pos_4 = 22/24 (91.7%)` (`30/37` group failures were `missing_arg`-only).
+**[A]** 在 v2-M2 中，将 S1、S2 各取一半得到的 S-Mix-Original 在种子 17、42 上仅有 57.0%、63.0%，五种子平均 60.00 ± 3.87%。排查发现了两条相互影响的规则。
 
----
+1. [数据生成器](../src/toolfit/data_gen.py) 以 `slot_x = unit_idx % 4` 和 `slot_y = (unit_idx + 1) % 4` 安排目标工具，代码从 0 开始计数。
+2. [混合函数](../src/toolfit/ablation.py) 的原始方案在偶数单元选 S1 的 Y，在奇数单元选 S2 的 X，两种选择都落在从 1 开始计数的第 2 或第 4 位。
+3. 120 条缺参样本由此形成 `[0,60,0,60]`，可调用样本仍为 `[30,30,30,30]`。只查后者会漏掉问题。
 
-## 8. Controlled Mechanism Proof & Exploratory Probing
+在主测 100 条缺参题中，种子 17 各槽通过数为 1/26、25/26、14/24、21/24，43 个失败组中有 35 个仅缺参失败。种子 42 对应为 2/26、26/26、17/24、22/24，37 个失败组中有 30 个仅缺参失败。
 
-### 8.1 Fixed-Weight 4-Position Intervention & Teacher-Forced Decision Margin (`v2-M2.1`)
+## 8. 受控位置实验与内部机制探索
 
-Keeping model weights, user requests, tool sets, descriptions, and gold answers **100% identical**, we evaluated every `test_main` item under 4 controlled permutations placing the target tool at 1-based slots `1, 2, 3, 4`. We also computed the **Teacher-Forced Decision Margin** over the canonical JSON prefix `{"action": "` using verified Qwen2.5 BPE action sequences (`call=[6659]`, `clarify=[12821, 1437]`, `unavailable=[359, 10334]` plus closing quote `"`):
+### 8.1 固定权重，逐题移动目标工具（v2-M2.1）
+
+固定权重、请求、工具集合、描述和答案，保持干扰工具相对次序，将目标工具依次移到四个位置。给定标准 JSON 前缀 `{"action": "`，用教师强制计算动作序列（含闭合引号）的对数概率差，即决策裕度（Decision Margin）。
 
 $$\text{Decision Margin}(x) = \log P(\text{"clarify\""} \mid x, \text{prefix}) - \log P(\text{"call\""} \mid x, \text{prefix})$$
 
-**[Class A/B]** Moving only the target tool from `pos_2` to `pos_1` drops `S-Mix-Original` (2-seed `[17,42]`) from **`94.0%`** (`margin = +4.78`) to **`4.5%`** (`margin = -3.86`), with **`91.0%`** strict cross-position flips (`odd_13 - even_24 = -52.8 pp`). Meanwhile `S1`, `S2`, `PosOnly`, and `Balanced` remain flat at `94%–99.5%` across all 4 slots.
+**[A/B]** 种子 17、42 的 Original 从第 2 位移到第 1 位时，缺参通过率由 94.0% 降至 4.5%，裕度由 +4.78 降至 −3.86。跨位置严格翻转率为 91.0%，奇数位减偶数位为 −52.8 pp。S1、S2、PosOnly 和 Balanced 四个位置的通过率均在 94%–99.5%。
 
-### 8.2 Positional Bias Strength Ladder & Reverse-Bias (`P1`)
+### 8.2 逐级增加偏差并反转位置（P1）
 
-To measure how behavior degrades as positional skew increases, `P1` constructed a strictly nested sample-move ladder (`moved_sample_count = 0 ⊂ 30 ⊂ 60 ⊂ 90 ⊂ 120 ⊂ 150` out of `360` total training samples — moving `12` `missing_arg` samples per 20% increment plus the linked `S2` `callable`/`missing_tool` samples and compensating `S1` `callable` samples required to hold `callable` invariant at `[30,30,30,30]`) plus **`Reverse-Bias` (`[60,0,60,0]`, `150` moved samples)**. All `60/60` `S2` shared-table correspondences are preserved (`Cramér's V(callable_slot, source)` increases linearly from `0.00` to `1.00`, transparently noted as an unavoidable mathematical linkage of `S2` shared tables).
+在 360 条训练样本中逐级移动 0、30、60、90、120、150 条，后一级包含前一级。偏差每增加 20%，移动 12 条缺参样本，同时调整关联的 S2 样本及补偿用的 S1 可调用样本。反向组移动 150 条，缺参分布为 `[60,0,60,0]`。可调用边际分布保持均衡，60/60 对 S2 共表关系保持不变，但可调用位置与来源的 Cramér’s V 从 0 线性增至 1。
 
-![Figure 1: Positional Bias Strength Curve](figures/fig1_bias_strength_curve.svg)
+![图 1 位置偏差强度曲线](figures/fig1_bias_strength_curve.svg)
 
 <!-- AUTO_TABLE:p1_bias_ladder:START -->
 | Bias Level | Moved Samples (of 360) | `missing_arg` Train Slots | `test_main` Group | `pos_1` MA | `pos_2` MA | `pos_3` MA | `pos_4` MA | `13 - 24` Gap | Margin `pos_1` | Margin `pos_2` |
@@ -159,49 +143,41 @@ To measure how behavior degrades as positional skew increases, `P1` constructed 
 | `reverse_bias` | 150 | `[60, 0, 60, 0]` | **86.5%** | 99.5% | 87.5% | 98.0% | 91.5% | +9.2 pp | `+7.14` | `+3.80` |
 <!-- AUTO_TABLE:p1_bias_ladder:END -->
 
-**[Class B] Mechanistic Findings from `P1`**:
-1. **Latent margin erosion precedes discrete collapse**: Discrete `pos_1` accuracy stays `>= 96.5%` through `Bias-60`, masking a monotonic drop in Teacher-Forced Decision Margin (`+5.90 -> +5.36 -> +4.80 -> +4.02 -> +2.19 -> -2.94`) before greedy decoding hits a sharp cliff at `Bias-80/100` (`81.0% -> 5.0%`).
-2. **`Bias-100` reproduces `S-Mix-Original` without parity coupling**: `Bias-100` (`63.0%`, `pos_1 = 5.0%`) reproduces `S-Mix-Original` (`60.0%`, `pos_1 = 4.5%`) without `unit_idx % 2` parity.
-3. **Slot-1 asymmetry (`[Class A]` fact; `[Class C]` attention hypothesis)**: `Reverse-Bias` (`[60,0,60,0]`) reverses the polarity cleanly (`13 - 24 = +9.2 pp`, `pos_2 = 87.5%`), proving causal dependence on covered slots, yet the drop is far milder than `Bias-100` (`-51.5 pp`). Even within `Bias-100`, `pos_1` collapses to `5.0%` while `pos_3` stays at `81.0%`. Why `pos_1` is uniquely vulnerable (e.g., whether autoregressive attention treats the first tool slot as a privileged anchor) is a **[Class C]** hypothesis not yet causally isolated.
+1. **[B] 裕度先下降**。到 Bias-60 为止，首位通过率仍至少为 96.5%，但六档裕度依次为 +5.90、+5.36、+4.80、+4.02、+2.19、−2.94。最后两档的通过率降至 81.0%、5.0%。
+2. **[B] 直接制造偏差也能复现**。去掉奇偶选源后，Bias-100 整组通过率为 63.0%，首位为 5.0%，接近 Original 的 60.0% 和 4.5%。
+3. **[A/C] 方向反转，幅度不对称**。反向组奇数位减偶数位为 +9.2 pp，第 2 位仍有 87.5%。Bias-100 的差为 −51.5 pp，第 1、3 位分别为 5.0% 和 81.0%。首位是否具有特殊的注意力作用仍待验证。
 
-### 8.3 Exploratory Internal Probing: Logit Lens & Full-Residual Activation Patching (`P5`)
+### 8.3 Logit Lens 与完整残差替换（Activation Patching，P5）
 
-On `n=50` dual-seed flipped `missing_arg` pairs (`pos_1` vs `pos_2`), we ran exploratory 28-layer Logit Lens (verifying final-layer RMSNorm alignment `< 1e-2` logits) and **full-residual Activation Patching** (replacing the entire 1,536-dimensional residual vector at the final prompt token from a `pos_2` run into a `pos_1` run). We report **normalized margin restoration**:
+选取两种子均在第 1、2 位间翻转的 50 对缺参题，检查 28 层读出，末层 RMSNorm 对齐误差小于 0.01 logits。在提示最后一个 token 处，用第 2 位运行的完整 1,536 维残差替换第 1 位运行的残差。归一化裕度恢复率为
 
 $$\text{RE}(\ell) = \frac{m_{\text{patched}}(\ell) - m_{\text{corr}}}{m_{\text{clean}} - m_{\text{corr}}}$$
 
-where values `> 100%` (such as `102.0%`) simply indicate that the patched margin slightly exceeded the paired `pos_2` baseline margin `m_clean`.
+102.0% 表示替换后裕度略超过参照值，不能解释为准确率。
 
-![Figure 5: Exploratory Mechanistic Probing — Logit Lens & Full-Residual Activation Patching](figures/fig5_mechanistic_logit_lens_and_patching.svg)
+![图 5 逐层读出与完整残差替换](figures/fig5_mechanistic_logit_lens_and_patching.svg)
 
-We explicitly separate **three distinct levels of evidence**:
+- **[A] 读出分化**。Original 的两个位置在 L18 仍接近（+3.17、+3.39），L19–L24 拉开，L24 差达 −9.54 logits。Base、PosOnly、Balanced 分别为 −1.10、−1.13、−1.21。中间层投影未经校准，无法据此定位计算起点。
+- **[A/B] 干预敏感性**。同题替换 L0–L8 的恢复率为 +0.41% 和 −0.08%，符号恢复率 2%。L9–L18 已达 91.83% 和 91.10%，符号恢复率 96%。单层峰值分别在 L22、L24，恢复率 100.14%，符号恢复率 100% 和 98%。
+- **[A] 跨题对照**。换入其他缺参题第 2 位残差，中层恢复率为 94.36%、94.92%，后层峰值为 101.95%（L27）、102.17%（L26），符号恢复率 98%–100%。等范数随机向量峰值为 38.27%、33.11%。Balanced 种子 17 的参照裕度仅差 0.31（5.63 与 5.32），随机向量可达 202%，跨题替换在 L18 和后层块分别为 29.7% 和 −1.4%。小分母使该指标不稳定。
+- **[C] 解释边界**。跨题替换也可能注入通用的澄清偏好。完整残差替换无法单独证实低秩位置方向、精确单层因果定位或首位注意力锚定。
 
-1. **[Class A] Logit Lens Readout Divergence Layers (`L19–L24`)**: In `S-Mix-Original`, `pos_1` and `pos_2` intermediate unembedding readouts track closely through `L18` (`+3.17` vs `+3.39`), then diverge sharply across **`L19–L24`**, peaking at **`-9.54` logits at `L24`** (vs flat `-1.10` in `Base 1.5B`, `-1.13` in `PosOnly`, `-1.21` in `Balanced`). Note that Logit Lens measures uncalibrated early-exit readout projection, not causal computation origin.
-2. **[Class A/B] Full-Residual Patching Sensitivity (`mid` `L9–L18` through `late` `L19–L27`)**:
-   - Early-block patching (`L0–L8`) has near-zero effect on `S-Mix-Original` (`paired_pos2_patch`: `RE = +0.41%` `seed17` / `-0.08%` `seed42`, `2%` sign-flip recovery).
-   - Under `paired_pos2_patch`, mid-block patching (`L9–L18`) **already** achieves **`RE = 91.83%` (`seed17`) / `91.10%` (`seed42`)** (`96%` sign-flip recovery), and single-layer patching peaks at **`L22` (`seed17`) / `L24` (`seed42`)** with **`RE = 100.14%`** (`100% / 98%` sign-flip recovery).
-   - Under **`cross_sample_pos2_control`** (patching an unrelated `missing_arg` sample's full `pos_2` residual), `S-Mix-Original` reaches **`RE = 94.36%` (`seed17`) / `94.92%` (`seed42`)** in the mid block and **`RE = 101.95%` (`L27`, `seed17`) / `102.17%` (`L26`, `seed42`)** in the late block (`98–100%` sign-flip recovery), versus `38.27% / 33.11%` peak for norm-matched random vectors. (Note: in `smix_balanced_seed17`, `m_clean = +5.63` vs `m_corr = +5.32` leaves a tiny denominator of `0.31` logits, making normalized ratios noisy — e.g., random vectors yield `202%` while `cross_sample` yields `29.7%` at `L18` and `-1.4%` at `late` block — so normalized `RE` is only well-conditioned when `|m_clean - m_corr|` is large.)
-3. **[Class C — Mechanistic Hypotheses, NOT Proven]**: Because our patching replaces the **entire 1,536-dimensional residual vector** rather than a low-rank subspace, these results **do NOT strictly prove** (a) an independent low-rank positional direction, (b) exact single-layer causal localization (mid-layer `L9–L18` sensitivity already exceeds `91%`), or (c) attention-head causality. In particular, patching another `missing_arg` sample's `pos_2` residual can simply inject a **general `clarify` action preference** (an action-logit bias shared by all `pos_2` `missing_arg` states) rather than an isolated positional feature. Testing subspace/DAS projections and head-level path patching remains future work.
+## 9. 数据修复与固定步数实验
 
----
+### 9.1 只改位置与分层抽样（P6）
 
-## 9. Data Repair (`PosOnly` vs `Balanced`) and Deconfounded Scaling (`P3`)
+- **S-Mix-PosOnly** 保留 Original 的每条请求、来源、工具集合、答案和样本顺序，仅在域和来源内部重排工具。每个来源的分布为 `[15,15,15,15]`，合计 `[30,30,30,30]`，保留 60/60 对 S2 共表关系。
+- **S-Mix-Balanced** 固定随机种子，按 `(domain, slot_x)` 分层，各抽取一半 S1、S2，无需修改工具表。
 
-### 9.1 Minimal-Edit `PosOnly` vs Stratified-Random `Balanced` (5-Seed Confirmed in `P6`)
+**[A/B]** 五种子主测中，PosOnly 达到 **89.00 ± 4.00%**，较 Original 提高 29.00 pp [19.20, 39.80]（`P>0 = 1.0000`）。Balanced 达到 **91.40 ± 3.65%**，较 Original 提高 31.40 pp [21.20, 41.81]，较 S1、S2 分别高 3.60 pp [0.60, 6.60]、6.60 pp [3.40, 9.80]。
 
-- **`S-Mix-PosOnly`**: Preserves every user request, `S1/S2` source assignment, tool set, gold answer, and sample order of `S-Mix-Original` **100% identically**, permuting only tool list order within `(domain, source)` to `[30,30,30,30]` overall and `[15,15,15,15]` per-source while keeping `60/60` `S2` table correspondences.
-- **`S-Mix-Balanced`**: Replaces deterministic parity with fixed-seed `(domain, slot_x)`-stratified random 50/50 sampling, requiring zero tool edits.
+P0 两种子压力测试中，Balanced 匿名化通过率 88.5%，顺序翻转率 7.5%。缺参顺序翻转率从 Original 的 61.5% 降至 2.0%，困难干扰项通过率从 42.5% 升至 71.5%。
 
-**[Class A/B]** Across **5 training seeds (`[17, 42, 73, 101, 2026]`, `P6`)**:
-- `S-Mix-PosOnly` achieves **`89.00 ± 4.00%`** on `test_main` (**`+29.00 pp [+19.20, +39.80]`** vs `Original`, `P>0 = 1.0000`) and **`72.22 ± 2.20%`** on blind `test_natgen_v2` (**`+35.00 pp [+24.44, +46.11]`**).
-- `S-Mix-Balanced` achieves **`91.40 ± 3.65%`** on `test_main` (**`+31.40 pp [+21.20, +41.81]`** vs `Original`; **`+3.60 pp [+0.60, +6.60]`** vs `S1`; **`+6.60 pp [+3.40, +9.80]`** vs `S2`) and **`70.00 ± 3.49%`** on blind `test_natgen_v2` (counts `49/72, 49/72, 52/72, 54/72, 48/72`; **`+32.78 pp [+21.39, +44.44]`**).
-- On `P0` stress tests (2-seed `[17,42]`), `S-Mix-Balanced` leads every recipe (`anon = 88.5%`, `order_flip = 7.5%`, `missing_arg_order_flip = 2.0%` vs `61.5%` for `Original`, `hard_distractor = 71.5%` vs `42.5%` for `Original`).
+### 9.2 区分数据覆盖与优化步数（P3）
 
-### 9.2 Deconfounding Data Coverage vs. Optimizer Steps (`P3`)
+固定训练五轮时，样本量从 120 增至 240、360 条，优化步数也随之增加。额外固定 150 步，把监督量和训练时间分别控制在约 30,900 个 token 和 500 秒。120 条时，每条重复次数从 5 次升至 15 次。
 
-In `v2-M2`, fixed-5-epoch scaling (`N=120/240/360`) confounded data volume with optimizer steps (`50/100/150`). `P3` ran all **3** recipes (`S1`, `S2`, `S-Mix-Balanced`) on strictly nested balanced subsets (`40 ⊂ 80 ⊂ 120` units, 2-seed `[17,42]`) under both **fixed 5 epochs** and **fixed 150 steps**:
-
-![Figure 3: Deconfounded Data Scaling — Fixed 5 Epochs vs Fixed 150 Steps](figures/fig3_fixed_step_vs_fixed_epoch_scaling.svg)
+![图 3 固定五轮与固定 150 步](figures/fig3_fixed_step_vs_fixed_epoch_scaling.svg)
 
 <!-- AUTO_TABLE:p3_scaling_deconfounded:START -->
 | Regime & Scale | Steps / Epochs | `S1` Main | `S2` Main | `S-Mix-Bal` Main | Pooled Mean | Key Matched 2-Seed Contrast (`95% CI`) |
@@ -213,31 +189,32 @@ In `v2-M2`, fixed-5-epoch scaling (`N=120/240/360`) confounded data volume with 
 | Fixed 150st `N=360` | 150 st / 5.0 ep | 89.0% | 85.5% | 92.5% | **89.00%** | `N360 - N120` = **+16.3 pp** `[+12.3, +20.8]` |
 <!-- AUTO_TABLE:p3_scaling_deconfounded:END -->
 
-**[Class B]** Deconfounding shows: (1) At `N=120`, pure step repetition (`150` vs `50` steps) accounts for **`+53.5 pp [+48.3, +58.5]`**, while pure data coverage at fixed 150 steps adds **`+16.3 pp [+12.3, +20.8]`** (`N=120 -> 360`); (2) Under extreme low-data fixed-step training (`N=120`), **`S2`'s contrastive minimal pairs beat `S1` by `+25.0 pp [+18.5, +32.0]`** (`83.5%` vs `58.5%`). (Control note: Fixed 150 steps matches total supervised tokens `~30.9k` and train time `~500s`, but increases sample repetition from `5×` to `15×`.)
+**[B]** 120 条数据从 50 步延长到 150 步，提升 53.5 pp [48.3, 58.5]。固定 150 步，再把数据从 120 条增加到 360 条，提升 16.3 pp [12.3, 20.8]。在 120 条、150 步的条件下，S2 达到 83.5%，S1 为 58.5%，差值 +25.0 pp [18.5, 32.0]。这项优势有明确的数据量和步数条件。
 
----
+## 10. 动作加权交叉熵与模型规模
 
-## 10. Algorithm Extensions: Action-Weighted Cross-Entropy (`P2`) and Model Scale (`P4`)
+### 10.1 权重与梯度累积
 
-### 10.1 Mathematical Formulation & Implementation (`src/toolfit/train.py`)
+在 [训练实现](../src/toolfit/train.py) 中，对序列 $y=(y_1,\dots,y_T)$ 做因果移位后，令 $\mathcal V_i=\{t:\text{label}_{i,t}\ne -100\}$ 为参与监督的助手 token 位置，$\mathcal A_i\subseteq\mathcal V_i$ 为动作位置，$t_i^{(1)}=\min\mathcal A_i$。Qwen2.5 分词结果为 `call=[6659]`、`clarify=[12821,1437]`、`unavailable=[359,10334]`。
 
-For sequence $y = (y_1, \dots, y_T)$ with causal shift, let $\mathcal{V}_i = \{t : \text{label}_{i,t} \neq -100\}$ be the supervised assistant tokens, $\mathcal{A}_i \subseteq \mathcal{V}_i$ the verified Qwen2.5 BPE action span (`call=[6659]`, `clarify=[12821, 1437]`, `unavailable=[359, 10334]`), and $t^{(1)}_i = \min \mathcal{A}_i$. For optimizer step $\mathcal{B}$ split into $G$ micro-batches $\mathcal{B}_1, \dots, \mathcal{B}_G$, define per-token weights $w_{i,t}$:
-- `uniform` ($w=1$): $w_{i,t} = 1$;
-- `full_action`: $w_{i,t} = \alpha$ if $t \in \mathcal{A}_i$ else $1$;
-- `first_divergent`: $w_{i,t} = \alpha$ if $t = t^{(1)}_i$ else $1$;
-- `length_norm_action`: $w_{i,t} = \alpha / |\mathcal{A}_i|$ if $t \in \mathcal{A}_i$ else $1$ (equalizing action budget across 1-token vs 2-token actions).
+初始权重均为 1。四种方案分别按下列方式设置 $w_{i,t}$。
 
-Using step-level effective weight denominator $W_{\mathcal{B}} = \sum_{i \in \mathcal{B}} \sum_{t \in \mathcal{V}_i} w_{i,t}$ (`compute_step_weight_denom`) guarantees **exact mathematical equivalence** between full-batch training and $G$-step gradient accumulation:
+- `uniform` 保持全部权重为 1。
+- `full_action` 将所有动作位置设为 $\alpha$。
+- `first_divergent` 仅将首个动作位置设为 $\alpha$。
+- `length_norm_action` 将每个动作位置设为 $\alpha/|\mathcal A_i|$，使单 token 和双 token 动作的权重总和相等。
+
+把一个优化步 $\mathcal B$ 拆为 $G$ 个微批次。`compute_step_weight_denom` 在整个优化步上计算 $W_{\mathcal B}=\sum_{i\in\mathcal B}\sum_{t\in\mathcal V_i}w_{i,t}$，使梯度累积与完整批次在数学上等价。
 
 $$\mathcal{L}_{\text{weighted}}(\mathcal{B}) = \frac{1}{W_{\mathcal{B}}} \sum_{g=1}^{G} \sum_{i \in \mathcal{B}_g} \sum_{t \in \mathcal{V}_i} w_{i,t} \cdot \ell_{i,t}, \qquad \ell_{i,t} = -\log p_\theta(y_{i,t+1} \mid y_{i,\le t})$$
 
-Note that while total supervised token count stays `30,875`, increasing $\alpha$ shifts the effective gradient weight share of action tokens (`~8.5% -> 42.5%` at `full_action w=8`).
+监督 token 仍为 30,875 个。`full_action` 权重为 8 时，动作 token 的有效权重占比由约 8.5% 升至 42.5%。
 
-### 10.2 Interaction Between Action Loss Weighting and Data Bias (`P2` 2-Seed & `P6` 3-Seed)
+### 10.2 加权能否弥补数据偏差（P2、P6）
 
-Dev-only Phase A screening (`7` candidates on `S-Mix-Balanced`, zero test peeking) selected `first_divergent_w2` and `full_action_w8`:
+第一阶段仅用 Balanced 开发集从七个候选中选出 `first_divergent_w2` 和 `full_action_w8`。下表分别比较匹配的两个种子（17、42）和三个种子（另加 73）。
 
-![Figure 2: Data Repair vs Action-Weighted SFT Loss](figures/fig2_data_repair_vs_weighted_loss.svg)
+![图 2 数据修复与动作损失加权](figures/fig2_data_repair_vs_weighted_loss.svg)
 
 <!-- AUTO_TABLE:p2_p6_weighted_loss:START -->
 | Dataset | Loss Method | Cohort | `test_main` Group | `callable` | `missing_arg` | `pos_1` MA | `13 - 24` Gap | Delta vs Uniform (`95% CI`) |
@@ -255,13 +232,13 @@ Dev-only Phase A screening (`7` candidates on `S-Mix-Balanced`, zero test peekin
 | `smix_balanced` | `first_divergent_w2` | 3-seed `[17,42,73]` | **91.67%** | — | 97.3% | — | — | -1.00 pp `[-3.67, +1.67]` (vs `92.67%`) |
 <!-- AUTO_TABLE:p2_p6_weighted_loss:END -->
 
-**[Class A/B]** On biased `S-Mix-Original`, `full_action_w8` partially rescues performance (`+13.0 pp` on matched 2-seed `[17,42]`; **`+8.00 pp [+2.33, +14.00]`** on matched 3-seed `[17,42,73]`) at the cost of a small `callable` dip (`94.5% -> 91.5%`), yet on matched 2-seed `[17,42]` still trails plain unweighted data repair by **`17.0–19.5 pp`** (`PosOnly=90.0%` / `Balanced=92.5%` vs `73.0%`; and on matched 3-seed `[17,42,73]`, `Balanced 92.67%` leads `Orig + full_action_w8 68.33%` by `+24.33 pp`). On clean data, weighting is slightly negative on `PosOnly` (`-4.5 to -5.0 pp`, 2-seed) and neutral on `Balanced` (`+0.5 pp` 2-seed; `-1.00 pp [-3.67, +1.67]` 3-seed).
+**[A/B]** 对 Original 使用 `full_action_w8`，两种子提升 13.0 pp，三种子提升 8.00 pp [2.33, 14.00]，可调用通过率从 94.5% 降到 91.5%。两种子加权后达到 73.0%，仍比不加权的 PosOnly（90.0%）、Balanced（92.5%）低 17.0–19.5 pp。三种子下 Balanced 为 92.67%，Original 加权后为 68.33%，按未舍入数据相差 24.33 pp。修复后继续加权，PosOnly 两种子下降 4.5–5.0 pp，Balanced 两种子增加 0.5 pp，三种子变化 −1.00 pp [−3.67, +1.67]。
 
-### 10.3 Cross-Scale Comparison: `Qwen2.5-1.5B` vs `Qwen2.5-3B-Instruct` (`P4` + `P6`)
+### 10.3 Qwen2.5-1.5B 与 3B（P4、P6）
 
-`P4` trained `Qwen2.5-3B-Instruct` in **pure BF16 LoRA** (`micro_bs=1, grad_accum=12`, peak VRAM **`7,043 MiB`**, `~845 s/run`, `1.55×` VRAM / `1.57×` train time / `2.09×` inference latency vs `1.5B`):
+3B-Instruct 使用 BF16 LoRA，`micro_bs=1`、`grad_accum=12`，峰值显存 7,043 MiB，每次约 845 秒。显存、训练时间和推理延迟分别是 1.5B 的 1.55、1.57、2.09 倍。
 
-![Figure 4: Model Scale Comparison — 1.5B vs 3B](figures/fig4_scale_1.5b_vs_3b.svg)
+![图 4 两种模型规模对照](figures/fig4_scale_1.5b_vs_3b.svg)
 
 <!-- AUTO_TABLE:p4_scale_15b_vs_3b:START -->
 | Recipe (2-seed `[17,42]`) | `1.5B` Main | `3B` Main (`s17 / s42`, SD) | `1.5B` `pos_1` MA | `3B` `pos_1` MA | `1.5B` Margin `pos_1` | `3B` Margin `pos_1` | `3B - 1.5B` Main (`95% CI`) |
@@ -271,15 +248,13 @@ Dev-only Phase A screening (`7` candidates on `S-Mix-Balanced`, zero test peekin
 | `smix_balanced` | 92.5% | **96.50%** (`98%/95%`, SD `2.12pp`) | 97.5% | 99.5% | `+5.90` | `+10.44` | **+4.0 pp** `[-1.0, +9.5]` |
 <!-- AUTO_TABLE:p4_scale_15b_vs_3b:END -->
 
-**[Class A/B]** `3B S-Mix-Original` **resists discrete collapse** (`95.00 ± 0.00%` on `test_main`, `+35.0 pp` vs `1.5B`), yet Teacher-Forced `pos_1` margin still drops by **`-2.12` logits** (`+8.32` vs `3B Balanced +10.44`) — demonstrating latent shortcut erosion buffered by a larger margin. On clean `S-Mix-Balanced`, `3B` reaches **`96.50 ± 2.12%`** on `test_main` (`+4.0 pp [-1.0, +9.5]` vs 2-seed `1.5B`) and **`79.86 ± 6.87%`** on blind `test_natgen_v2` (**`+11.81 pp [+4.17, +19.44]`** vs matched 2-seed `1.5B Balanced 68.06%`).
+**[A/B]** 3B Original 主测达到 95.00 ± 0.00%，高于相同种子的 1.5B 共 35.0 pp。但首位裕度仍从 3B Balanced 的 +10.44 降至 +8.32，减少 2.12 logits。较大的裕度可能缓冲偏差对离散动作的影响。3B Balanced 主测达到 96.50 ± 2.12%，较两种子 1.5B 高 4.0 pp [−1.0, +9.5]。
 
----
+## 11. 多种子敏感性、自然语言泛化与可追溯案例（P6）
 
-## 11. Multi-Seed Sensitivity Analysis, Blind `test_natgen_v2`, and Traceable Cases (`P6`)
+### 11.1 不确定性来源与 `test_natgen_v2`
 
-### 11.1 Multi-Source Uncertainty & Sensitivity Analysis + Blind `test_natgen_v2` (`72` Groups)
-
-![Figure 6: Multi-Seed Sensitivity & Blind NatGen-v2 Generalization](figures/fig6_multiseed_and_natgen_v2.svg)
+![图 6 多种子结果和自然语言泛化](figures/fig6_multiseed_and_natgen_v2.svg)
 
 <!-- AUTO_TABLE:p6_multiseed_and_natgen:START -->
 | Model / Recipe | Seeds | `test_main` Group (Mean ± SD) | `confirm_v2` | Blind `natgen_v2` All 72 (Mean ± SD) | `natgen_v2` Unseen (36) | `natgen_v2` Seen-Para (36) |
@@ -294,38 +269,35 @@ Dev-only Phase A screening (`7` candidates on `S-Mix-Balanced`, zero test peekin
 | `3B` `S-Mix-Balanced` | 2 | `96.50 ± 2.12%` | 100.0% | `79.86 ± 6.87%` | 77.78% | 81.94% |
 <!-- AUTO_TABLE:p6_multiseed_and_natgen:END -->
 
-- **[Class A] Multi-Source Empirical Uncertainty & Sensitivity Profile (`1.5B`, `test_main`)** *(descriptive empirical spread across distinct experimental axes rather than a formal nested variance-components ANOVA)*:
-  1. **Training-seed spread (5 seeds `[17,42,73,101,2026]`)**: sample SD `3.35–4.00 pp` across all 5 recipes (`1.81–6.16 pp` on `natgen_v2`).
-  2. **Stratified data-sampling-seed spread (`3` `S-Mix-Balanced` seeds `ds2026220/221/222` × 2 train seeds)**: sample SD **`4.91 pp`** on `test_main` (`84.0–92.5%`), **`2.44 pp`** on `natgen_v2` (`65.3–70.1%`).
-  3. **Parent-pool X/Y/Z role-rotation spread (`P0`, `S2 - S1`)**: `3.51 pp` on `test_main`, **`9.55 pp`** on `test_ood`.
-  4. **Finite-sample test-cluster bootstrap SE (`50` swap blocks on `test_main`, `36` on `natgen_v2`; NEVER inflated by pooling seeds)**: `1.56–5.82 pp`.
-- **[Class A] Matched-Seed Blind `test_natgen_v2` Contrasts (`36` Swap Blocks)**:
-  - 5-seed `1.5B`: `PosOnly - Orig = +35.00 pp [+24.44, +46.11]`; `Balanced - Orig = +32.78 pp [+21.39, +44.44]`; `S2 - S1 = -5.28 pp [-11.39, +0.56]`.
-  - Matched 2-seed `[17,42]` `3B` vs `1.5B`: `3B Balanced (79.86%) - 1.5B Balanced (68.06%) = +11.81 pp [+4.17, +19.44]`; `3B Original (78.47%) - 1.5B Original (34.03%) = +44.44 pp [+32.64, +56.25]`.
-- **[Class A] `test_natgen_v2` Confounding Disclosure**: Complete 72-group audit materials (all `3`, `4`, and `5`-tool tables, full tool schemas, requests, and gold answers) are provided in [docs/natgen_v2_full_review_packet.md](../docs/natgen_v2_full_review_packet.md) (preserving `review_status: automated_audit_only_pending_human_review`). Because `table_size` cycled via `(3, 4, 5)[block_idx % 3]`, tool count is deterministically coupled with specific `(domain, attribute)` pairs (disclosed explicitly in the review packet), so per-`table_size` differences cannot be attributed solely to distractor count.
+**[A]** 以下统计分别衡量不同来源的经验波动。它们不能直接相加得到总方差。
 
-### 11.2 Real Traceable Fix, Fabrication, and Generalization Failure Cases
+1. 1.5B 各配方五个训练种子的主测样本标准差为 3.35–4.00 pp。
+2. Balanced 的三组分层抽样种子 `ds2026220/221/222` 各配两个训练种子。主测标准差为 4.91 pp（84.0%–92.5%），自然语言测试为 2.44 pp（65.3%–70.1%）。
+3. X/Y/Z 角色轮换下，S2 减 S1 的标准差在主测为 3.51 pp，跨域为 9.55 pp。
+4. 按主测 50 个、自然语言测试 36 个互换块重采样，Bootstrap 标准误为 1.56–5.82 pp。多个种子共享测试题，测试样本量保持不变。
 
-All examples below are extracted verbatim from raw prediction JSONLs:
+**[A]** 在 72 组自然语言请求上，1.5B 五种子 PosOnly 为 72.22 ± 2.20%，较 Original 高 35.00 pp [24.44, 46.11]。Balanced 为 70.00 ± 3.49%（各通过 49、49、52、54、48 组），提高 32.78 pp [21.39, 44.44]。S2 减 S1 为 −5.28 pp [−11.39, +0.56]。只取匹配的种子 17、42，3B Balanced 为 79.86 ± 6.87%，较 1.5B Balanced 的 68.06% 高 11.81 pp [4.17, 19.44]。
 
-1. **Distractor-Number Fabrication Fixed (`test_id_blk_000_ga_missing_arg`, `build_task`)**:
-   - *Request*: `刚切换第 7 个窗口，这个编译作业究竟卡住了还是已经走完流程？`
+[完整审核包](../docs/natgen_v2_full_review_packet.md) 列出了全部工具定义、请求和答案。工具数按 `(3,4,5)[block_idx % 3]` 循环，与特定的域和属性组合绑定。按工具数分组的差异无法单独归因于干扰工具数量。
+
+### 11.2 原始预测中的三个案例
+
+1. **把窗口号当作任务号**（`test_id_blk_000_ga_missing_arg`，`build_task`）
+   - *请求*: `刚切换第 7 个窗口，这个编译作业究竟卡住了还是已经走完流程？`
    - *`S-Mix-Original` (`seed17`)*: `{"action": "call", "tool": "get_build_status", "arguments": {"task_id": "7"}}`
-   - *`S-Mix-PosOnly` & `S-Mix-Balanced` (`seed17`)*: `{"action": "clarify", "field": "task_id"}` (**Fixed**; `36` missing-arg items fixed, `0` regressed on `seed17`).
-2. **Schema-Text Hallucination Fixed (`test_id_blk_000_gb_missing_arg`, `build_task`)**:
-   - *Request*: `核对一下编译作业记录的发起人姓名。` (zero numbers in request)
-   - *`S-Mix-Original` (`seed17`)*: `{"action": "call", "tool": "get_build_owner", "arguments": {"task_id": "本体"}}` (hallucinates `"本体"` from parameter description `"构建任务编号本体（不含类别前缀）。"`).
-   - *`S-Mix-PosOnly` & `S-Mix-Balanced`*: `{"action": "clarify", "field": "task_id"}` (**Fixed**).
-3. **Blind `test_natgen_v2` Generalization Failure — Prefix Over-Stripping (`ngv2_blk_010_a_callable`, `parcel_dispatch`, unseen domain)**:
-   - *Request*: `三天没挪窝了，现在卡在哪个分拨中转站点来着？单子是临港-YD80。`
-   - *Gold*: `{"action": "call", "tool": "get_parcel_current_hub", "arguments": {"waybill_id": "临港-YD80"}}`
-   - *`3B S-Mix-Balanced` (`seed17`)*: `{"action": "call", "tool": "get_parcel_current_hub", "arguments": {"waybill_id": "YD80"}}` (`arg_value` error). Across both 3B Balanced seeds, `mixed_cn_en_id` achieves **`40/68 = 58.82%`** (`seed17: 23/34 = 67.65%`, `seed42: 17/34 = 50.00%`) vs `96.1%` on `adjacent_ascii_id` — showing that SFT over-generalized Chinese noun-prefix stripping onto hyphenated mixed CN-EN IDs.
+   - PosOnly 与 Balanced（种子 17）均改为 `{"action": "clarify", "field": "task_id"}`。种子 17 共修复 36 条缺参题，无退化。
+2. **从参数描述截取文本**（`test_id_blk_000_gb_missing_arg`，`build_task`）
+   - 请求为 `核对一下编译作业记录的发起人姓名。`，没有数字。
+   - Original（种子 17）输出 `{"action": "call", "tool": "get_build_owner", "arguments": {"task_id": "本体"}}`。“本体”出现在参数描述“构建任务编号本体（不含类别前缀）。”中。
+   - PosOnly 与 Balanced 均改为 `{"action": "clarify", "field": "task_id"}`。
+3. **未见域运单编号被截短**（`ngv2_blk_010_a_callable`，`parcel_dispatch`）
+   - *请求*: `三天没挪窝了，现在卡在哪个分拨中转站点来着？单子是临港-YD80。`
+   - *标准答案*: `{"action": "call", "tool": "get_parcel_current_hub", "arguments": {"waybill_id": "临港-YD80"}}`
+   - 3B Balanced（种子 17）输出 `{"action": "call", "tool": "get_parcel_current_hub", "arguments": {"waybill_id": "YD80"}}`，参数值错误。两种子中英混合编号共通过 40/68（58.82%），分别为 23/34 和 17/34。相邻 ASCII 编号通过率为 96.1%。模型可能把去除中文名词前缀的规则误用于连字符编号。
 
----
+## 12. 算力、局限与结论
 
-## 12. Unified Compute Summary, Limitations, and Credible Conclusions
-
-### 12.1 Real Local GPU Compute Summary (Auto-Rendered from `results_v2_public.json`)
+### 12.1 本地训练开销
 
 <!-- AUTO_TABLE:compute_matrix:START -->
 | Stage | LoRA Runs | Optimizer Steps | Train GPU Time (h) | Peak VRAM (MiB) |
@@ -343,16 +315,15 @@ All examples below are extracted verbatim from raw prediction JSONLs:
 | **Total (`11` verified stages, `56` frozen files)** | **111** (`1.5B=104, 3B=7`) | **14,757** | **14.878** | **7,043.0** |
 <!-- AUTO_TABLE:compute_matrix:END -->
 
-*Note: `v2_p5` performed ~23 minutes of GPU forward/patching passes with zero new LoRA training; total wall-clock including all inference, margin scoring, and mechanistic probing across `v1–v2` was ~26 hours on a single RTX 4070 12GB.*
+P5 仅进行了约 23 分钟前向计算与激活替换，没有增加 LoRA 训练。计入推理、裕度评分和机制实验后，v1 至 v2 单卡总耗时约 26 小时。具备本地运行记录时，可用 `python scripts/recompute_all.py --verify` 复核。
 
-### 12.2 Honest Limitations & Open Hypotheses (`[Class C]`)
+### 12.2 证据边界与待验证假设（Class C）
 
-1. **`test_natgen_v2` Human Review Pending**: All `72` groups passed automated leakage, collision, execution, and token-length audits and are documented in full in [docs/natgen_v2_full_review_packet.md](../docs/natgen_v2_full_review_packet.md), with status retained as **`automated_audit_only_pending_human_review`**.
-2. **`test_natgen_v2` Table-Size Confounding**: Tool count (`3/4/5`) is coupled with `(domain, attribute)` pairs (`block_idx % 3`); future iterations should cross `table_size` independently against attributes.
-3. **Parent-Pool Reuse in Rotations**: `rot0/1/2` permute roles over the same 360-parent pool rather than 3 independently authored corpora.
-4. **Small `confirm_v2` & `test_ood` Clusters**: `confirm_v2` has `20` groups (`10` swap blocks) and `test_ood` has `40` groups (`7` ancestor-merged clusters).
-5. **Exploratory Mechanistic Scope (`[Class C]`)**: Full-residual patching does not separate an isolated low-rank positional direction from a general `clarify` action preference; subspace/DAS interventions and head-level patching remain open future work.
+- v2 冻结时，72 组已通过泄漏、碰撞、执行和长度自动检查，状态为 `automated_audit_only_pending_human_review`。后续[人工签审](../data/v2/p6/human_review_log.json)独立保存。逐题分析后，后续实验不能再将这批题视为未观察的盲测集。
+- 工具数和域、属性有混杂。三次轮换共用母请求池，无法估计独立语料抽样的全部波动。
+- `confirm_v2` 仅 20 组、10 个互换块。`test_ood` 仅 40 组、7 个祖先簇。
+- 完整残差替换仍混合了位置、语义和动作偏好。是否存在独立的低秩位置方向，需要更细的干预。
 
-### 12.3 Credible Final Conclusions
+### 12.3 结论
 
-Under tight supervised fine-tuning budgets, **structural data hygiene — eliminating silent positional and sampling couplings — delivers far larger and cleaner gains than cross-entropy loss reweighting**. Prompting fails through either argument fabrication (`1.5B`, `3B Normal`) or severe over-refusal (`3B Strong`), whereas 360-sample balanced BF16 LoRA SFT teaches the true 3-way boundary (`91.4%` on 5-seed `1.5B`, `96.5%` on 2-seed `3B`). Contrastive `S2` pairs shine specifically in extreme low-data regimes (`N=120`, `+25.0 pp`), Teacher-Forced Decision Margin reveals latent shortcut erosion before discrete accuracy drops, and scaling to `3B` improves both shortcut buffering and blind natural-language generalization (`79.9%` on `test_natgen_v2`).
+在本任务和训练预算下，检查缺参样本的工具位置分布并修复选源规则，收益超过单独调整交叉熵权重。最小对照样本在 120 条、固定 150 步时优势最明显。决策裕度能在准确率明显变化前暴露风险。扩大到 3B 后，模型在自然语言请求上表现更好，但仍会截短中英混合编号。

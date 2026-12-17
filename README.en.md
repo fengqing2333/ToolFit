@@ -90,7 +90,7 @@ These runs use matched seeds 17 and 42. Reweighting kept the biased order and mu
 | S-Mix-Original | 8× | 73.0% | 79.0% |
 | S-Mix-PosOnly | 1× | 90.0% | 94.0% |
 
-PosOnly scored **17.0 percentage points** above the weighted run. Its 90.0% here averages two seeds, while the 89.00% above averages five. [Loss ablations](reports/v2_report.md)
+PosOnly scored **17.0 percentage points** above the weighted run. Its 90.0% here averages two seeds, while the 89.00% above averages five. [Loss ablations](reports/v2_report.en.md)
 
 ### 3. Perfect validation accuracy can hide failures
 
@@ -102,13 +102,13 @@ PosOnly scored **17.0 percentage points** above the weighted run. Its 90.0% here
 | 101 | 95.00% | 87.50% | 94.44% |
 | 2026 | 100.00% | 58.33% | 61.11% |
 
-All five runs used Balanced data. Seeds 42 and 2026 passed all 40 validation groups, yet seed 2026 passed only 42 of 72 Ortho V3 groups. In 27 of its 28 missing-argument failures, it attempted to call the correct tool, three times with an empty string. [Seed analysis](reports/v3_m0_1_anomaly_diagnosis.md)
+All five runs used Balanced data. Seeds 42 and 2026 passed all 40 validation groups, yet seed 2026 passed only 42 of 72 Ortho V3 groups. In 27 of its 28 missing-argument failures, it attempted to call the correct tool, three times with an empty string. [Seed analysis](reports/v3_m0_1_anomaly_diagnosis.en.md)
 
 ### 4. The cost of making the model ask for clarification
 
 A direction fitted on validation data was used to patch one component of the hidden state. For the same request, the second-position run supplied that component to the first-position run. On the original mix, this recovered 96.6% and 100.0% of position-sensitive failures across two seeds. Adding the mean shift to all inputs also made the model ask for clarification on some complete requests. Recovery alone cannot establish that the direction encodes position exclusively.
 
-This probe measures the **three-way decision at the first action token**. It does not score full generation or execution. [Subspace and path interventions](reports/v3_m1_report.md)
+This probe measures the **three-way decision at the first action token**. It does not score full generation or execution. [Subspace and path interventions](reports/v3_m1_report.en.md)
 
 ![Recovery and regression from subspace projection and additive steering across ranks](reports/figures/fig_v3_m1_2_subspace_rank_k.svg)
 
@@ -147,11 +147,11 @@ Both runs used seed 17 and were tested with the tool in first position. The orig
 
 | Topic | Evidence |
 |---|---|
-| [Supervision design](reports/v1_report.md) | Request diversity and minimal pairs |
-| [Positional shortcuts and data efficiency](reports/v2_report.md) | Order interventions, loss weighting, data and model scale |
-| [Orthogonal evaluation](reports/v2_1_m0_execution_report.md) | Tool count, ID style, and residual position confounding |
-| [Seed sensitivity](reports/v3_m0_1_anomaly_diagnosis.md) | Within-request flips, fabricated arguments, and decision margins |
-| [Model internals](reports/v3_m1_report.md) | Residual projections, attention heads, and direct paths |
+| [Supervision design](reports/v1_report.en.md) | Request diversity and minimal pairs |
+| [Positional shortcuts and data efficiency](reports/v2_report.en.md) | Order interventions, loss weighting, data and model scale |
+| [Orthogonal evaluation](reports/v2_1_m0_execution_report.en.md) | Tool count, ID style, and residual position confounding |
+| [Seed sensitivity](reports/v3_m0_1_anomaly_diagnosis.en.md) | Within-request flips, fabricated arguments, and decision margins |
+| [Model internals](reports/v3_m1_report.en.md) | Residual projections, attention heads, and direct paths |
 
 ## Quick start
 

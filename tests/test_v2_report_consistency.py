@@ -132,7 +132,7 @@ def test_v2_report_auto_tables_exact_match_and_key_prose_numbers() -> None:
             assert row in page.splitlines(), f"Missing or inaccurate README result: {row}"
 
     shared_tokens = ("results_v2_public.json", "results_v3_m0_ortho_public.json", "natgen_v2_full_review_packet.md",
-                     "docs/REPRODUCIBILITY.md", "reports/v3_m1_report.md")
+                     "docs/REPRODUCIBILITY.md")
     for token in shared_tokens:
         assert token in readme_text, f"README.md missing audited token {token!r}"
         assert token in readme_en_text, f"README.en.md missing audited token {token!r}"

@@ -470,6 +470,8 @@ def render_v1_report(analysis: dict[str, Any]) -> str:
     lines: list[str] = []
     lines.append("# ToolFit v1.0 正式实验与统计归因报告")
     lines.append("")
+    lines.append("**简体中文** · [English](v1_report.en.md) · [ToolFit](../README.md)")
+    lines.append("")
     lines.append("> **结论摘要（以真实重算数据为准）**：在完全相同的基座模型（`Qwen/Qwen2.5-1.5B-Instruct`）、相同有效更新步数（`150 steps`）、相同LoRA结构（`r=16, α=32, 18,464,768` 可训练参数）与逐 token 完全相等的监督答案序列（`30,875` supervised tokens）条件下，**数据配方选择呈现明显的部署域权衡（Regime-Dependent Split）**：")
     lines.append(
         f"> - **相比未微调基座**：裸模型严格整组通过率在主测集上为 **0.00%**（`Base(normal)` 0/100，`Base(strong)` 0/100），规则/词面捷径基线同样为 **0.00%**；SFT 后主测整组通过率跃升至 **{_pct(means['s1_mean']['test_main']['group_strict_rate'])}**（S1 两粒种子均值）与 **{_pct(means['s2_mean']['test_main']['group_strict_rate'])}**（S2 两粒种子均值）。"
