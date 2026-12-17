@@ -11,7 +11,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIG_DIR = REPO_ROOT / "reports" / "figures"
-V2_REPORT = REPO_ROOT / "reports" / "v2_report.md"
+V2_REPORT = REPO_ROOT / "reports" / "positional_shortcuts.md"
 LOCAL_GUIDE = REPO_ROOT / "docs" / "INTERVIEW_GUIDE.local.md"
 MASTER_AUDIT = REPO_ROOT / "runs" / "v2_p7_master_audit.json"
 
@@ -49,23 +49,23 @@ def test_all_six_v2_svg_figures_exist_valid_and_deterministic() -> None:
     assert before == after
 
 
-def test_v2_report_structure_epistemic_tags_and_privacy_hygiene() -> None:
-    """reports/v2_report.md exists, references all 6 figures, separates A/B/C claims, and has zero private/path leaks."""
+def test_v2_report_structure_evidence_and_privacy_hygiene() -> None:
+    """reports/positional_shortcuts.md exists, references all 6 figures, distinguishes interventions and limitations, and has zero private/path leaks."""
     assert V2_REPORT.exists()
     text = V2_REPORT.read_text(encoding="utf-8")
 
     # Epistemic classes & key sections
     for marker in (
-        "Class A",
-        "Class B",
-        "Class C",
-        "automated_audit_only_pending_human_review",
+        "固定权重，只移动目标工具",
+        "只修复位置",
+        "解释边界",
+        "human_review_log.json",
         "scripts/recompute_all.py --verify",
         "Decision Margin",
         "Activation Patching",
         "test_natgen_v2",
     ):
-        assert marker in text, f"Missing expected marker {marker!r} in reports/v2_report.md"
+        assert marker in text, f"Missing expected marker {marker!r} in reports/positional_shortcuts.md"
 
     for fname in EXPECTED_FIGURES:
         assert f"figures/{fname}" in text, f"Report missing figure link: figures/{fname}"
@@ -73,8 +73,8 @@ def test_v2_report_structure_epistemic_tags_and_privacy_hygiene() -> None:
     # Strict privacy & absolute-path hygiene
     priv_pat = re.compile(r"PROJECT\.md|PLAN\.md|启动提示词|EvalFlow|企业研发|求职|实习|简历")
     path_pat = re.compile(r"D:\\Projects|C:\\Users|D:/Projects|C:/Users")
-    assert not priv_pat.search(text), "Private keyword leaked into reports/v2_report.md"
-    assert not path_pat.search(text), "Absolute local path leaked into reports/v2_report.md"
+    assert not priv_pat.search(text), "Private keyword leaked into reports/positional_shortcuts.md"
+    assert not path_pat.search(text), "Absolute local path leaked into reports/positional_shortcuts.md"
 
 
 def test_local_interview_guide_is_gitignored() -> None:

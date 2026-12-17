@@ -1,4 +1,4 @@
-"""Recompute all v1.0 metrics, cluster bootstraps, transitions, and write reports/v1_report.md."""
+"""Recompute all v1.0 metrics, cluster bootstraps, transitions, and write reports/supervision_design.md."""
 
 from __future__ import annotations
 
@@ -457,43 +457,29 @@ def _ci_str(entry: dict[str, Any]) -> str:
 
 
 def render_v1_report(analysis: dict[str, Any]) -> str:
-    """Render reports/v1_report.md directly from the verified analysis dictionary."""
+    """Render reports/supervision_design.md directly from the verified analysis dictionary."""
     summ = analysis["summaries"]
     means = analysis["seed_means"]
     boot = analysis["bootstrap"]
     trans = analysis["transitions"]
     vfs = analysis["valid_format_subsets"]
     train = analysis["train_summaries"]
-    sha = analysis["data_manifest_sha256"]
     cases = analysis["case_studies"]
 
     lines: list[str] = []
-    lines.append("# ToolFit v1.0 正式实验与统计归因报告")
+    lines.append("# 监督数据组织方式对工具调用能力的影响")
     lines.append("")
-    lines.append("**简体中文** · [English](v1_report.en.md) · [ToolFit](../README.md)")
+    lines.append("**简体中文** · [English](supervision_design.en.md) · [ToolFit](../README.md)")
     lines.append("")
-    lines.append("> **结论摘要（以真实重算数据为准）**：在完全相同的基座模型（`Qwen/Qwen2.5-1.5B-Instruct`）、相同有效更新步数（`150 steps`）、相同LoRA结构（`r=16, α=32, 18,464,768` 可训练参数）与逐 token 完全相等的监督答案序列（`30,875` supervised tokens）条件下，**数据配方选择呈现明显的部署域权衡（Regime-Dependent Split）**：")
-    lines.append(
-        f"> - **相比未微调基座**：裸模型严格整组通过率在主测集上为 **0.00%**（`Base(normal)` 0/100，`Base(strong)` 0/100），规则/词面捷径基线同样为 **0.00%**；SFT 后主测整组通过率跃升至 **{_pct(means['s1_mean']['test_main']['group_strict_rate'])}**（S1 两粒种子均值）与 **{_pct(means['s2_mean']['test_main']['group_strict_rate'])}**（S2 两粒种子均值）。"
-    )
-    lines.append(
-        f"> - **域内对照（`test_id`, 60 组 / 180 题）**：S2 占优——S2 两粒种子均值为 **{_pct(means['s2_mean']['test_id']['group_strict_rate'])}**（seed17={_pct(summ['s2_seed17']['test_id']['group_strict_pass']['rate'])}, seed42={_pct(summ['s2_seed42']['test_id']['group_strict_pass']['rate'])}），高于 S1 的 **{_pct(means['s1_mean']['test_id']['group_strict_rate'])}**（seed17={_pct(summ['s1_seed17']['test_id']['group_strict_pass']['rate'])}, seed42={_pct(summ['s1_seed42']['test_id']['group_strict_pass']['rate'])}），块级配对差 `S2 - S1 = {_ci_str(boot['test_id']['s2_vs_s1_mean']['group_swap_block'])}`。"
-    )
-    lines.append(
-        f"> - **留出跨域（`test_ood`, 40 组 / 120 题）与总体主测（`test_main`, 100 组）**：S1 占优——跨域上 S1 均值为 **{_pct(means['s1_mean']['test_ood']['group_strict_rate'])}**（seed17={_pct(summ['s1_seed17']['test_ood']['group_strict_pass']['rate'])}, seed42={_pct(summ['s1_seed42']['test_ood']['group_strict_pass']['rate'])}），领先 S2 的 **{_pct(means['s2_mean']['test_ood']['group_strict_rate'])}**（seed17={_pct(summ['s2_seed17']['test_ood']['group_strict_pass']['rate'])}, seed42={_pct(summ['s2_seed42']['test_ood']['group_strict_pass']['rate'])}），差值 `S2 - S1 = {_ci_str(boot['test_ood']['s2_vs_s1_mean']['group_swap_block'])}`；因此按 60/40 合并的主测集总整组通过率上 S1 更高（**{_pct(means['s1_mean']['test_main']['group_strict_rate'])}** vs **{_pct(means['s2_mean']['test_main']['group_strict_rate'])}**，`S2 - S1 = {_ci_str(boot['test_main']['s2_vs_s1_mean']['group_swap_block'])}`）。"
-    )
-    lines.append(
-        f"> - **双缺泛化挑战（`challenge_double_missing`, 100 题）**：S2 均值为 **{_pct(means['s2_mean']['challenge_double_missing']['sample_strict_rate'])}**（seed17={_pct(summ['s2_seed17']['challenge_double_missing']['sample_strict_pass']['rate'])}, seed42={_pct(summ['s2_seed42']['challenge_double_missing']['sample_strict_pass']['rate'])}），略高于 S1 的 **{_pct(means['s1_mean']['challenge_double_missing']['sample_strict_rate'])}**（`S2 - S1 = {_ci_str(boot['challenge_double_missing']['s2_vs_s1_mean']['sample_swap_block'])}`）；值得注意 `Base(strong)` 在该单态挑战上亦可达到 **{_pct(summ['base_strong']['challenge_double_missing']['sample_strict_pass']['rate'])}**，但其在主测集上把可调用/缺参一并误判为不可用而崩溃为 0%。"
-    )
+    lines.append("同样是 360 条训练样本，应该尽量覆盖不同请求，还是让模型反复比较同一请求的不同条件？初始划分上，覆盖更多请求的 S1 在两个种子上平均通过 **89.0%** 的组，最小对照配方 S2 为 **85.5%**。轮换母请求后，这个优势没有稳定复现。")
     lines.append("")
 
     # Section 1: Controlled Setup & Frozen Artifacts
-    lines.append("## 1. 受控实验条件与预算相等性核验")
+    lines.append("## 相同预算下改变了什么")
     lines.append("")
-    lines.append("- **基座模型与推理协议**：`Qwen/Qwen2.5-1.5B-Instruct`（revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`），BF16 精度，统一使用固定 `system` + `user` 提示模板（禁用 `apply_chat_template(..., tools=...)` XML 注入），贪心解码（`max_seq_len=768`, `max_new_tokens=128`）。")
-    lines.append("- **冻结数据哈希（SHA256）**：")
-    for fname in ("train_s1.jsonl", "train_s2.jsonl", "dev.jsonl", "test_main.jsonl", "test_challenge_double_missing.jsonl"):
-        lines.append(f"  - `{fname}`: `{sha[fname]}`")
+    lines.append("**S1** 用 360 条母请求，每条只构造一种条件。**S2** 用 120 条母请求，每条分别构造可调用、缺参和缺工具三种条件，前两种还共用工具表。两套配方同时改变了请求覆盖和工具表复用，无法单独估计其中一个因素的作用。")
+    lines.append("")
+    lines.append("基座为 Qwen2.5-1.5B-Instruct。LoRA 秩为 16，缩放参数为 32。使用 BF16 和相同的系统提示、用户模板及贪心解码，输入序列上限 768，最多生成 128 个 token。")
     lines.append("")
     lines.append("| 训练运行 | 样本数 | 有效步数 | 监督 Token 数 | 可训练参数 | 峰值显存 (MiB) | 耗时 (s) | 初/末 Total Loss | 初/末 Action Loss | Adapter SHA256 (前12位) |")
     lines.append("|---|---|---|---|---|---|---|---|---|---|")
@@ -518,7 +504,7 @@ def render_v1_report(analysis: dict[str, Any]) -> str:
     lines.append("")
 
     # Section 2: Main 9-config Table
-    lines.append("## 2. 主实验结果表（9 个对齐配置 + 两粒种子均值）")
+    lines.append("## 两种配方与提示词基线")
     lines.append("")
     lines.append("主指标为**严格整组通过率（Strict Group Pass）**：同一母请求 `group_id` 下 `callable`、`missing_arg`、`missing_tool` 三条评测样本全部严格通过方计 1 组通过。括号附真实通过组数/总组数；互换翻转率（Swap Flip）为同一互换块下 `(callable, missing_tool)` 均严格通过的对数占比。")
     lines.append("")
@@ -537,7 +523,7 @@ def render_v1_report(analysis: dict[str, Any]) -> str:
             f"{_pct(to['rate'])} ({to['count']}/{to['total']}) | {_pct(sw['strict_flip_rate'])} ({sw['strict_flipped']}/{sw['total_pairs']}) | "
             f"{_pct(ch['rate'])} ({ch['count']}/{ch['total']}) |"
         )
-    for m_key, m_label in (("s1_mean", "**S1 两粒种子均值**"), ("s2_mean", "**S2 两粒种子均值**")):
+    for m_key, m_label in (("s1_mean", "**S1 两个种子均值**"), ("s2_mean", "**S2 两个种子均值**")):
         m = means[m_key]
         lines.append(
             f"| {m_label} | **{_pct(m['dev']['group_strict_rate'])}** | "
@@ -548,7 +534,7 @@ def render_v1_report(analysis: dict[str, Any]) -> str:
     lines.append("")
 
     # Condition breakdown on test_id and test_ood
-    lines.append("### 2.1 分情境通过率拆解（`test_id` vs `test_ood`）")
+    lines.append("### 域内与跨域的分条件通过率")
     lines.append("")
     lines.append("| 配置 | ID `callable` | ID `missing_arg` | ID `missing_tool` | OOD `callable` | OOD `missing_arg` | OOD `missing_tool` |")
     lines.append("|---|---|---|---|---|---|---|")
@@ -570,12 +556,12 @@ def render_v1_report(analysis: dict[str, Any]) -> str:
     s1_ood17 = summ["s1_seed17"]["test_ood"]
     s1_ood42 = summ["s1_seed42"]["test_ood"]
     lines.append(
-        f"上表揭示了 S1 与 S2 分化的直接原因：在**域内 (`test_id`)**，S2 在 `callable` 与 `missing_tool` 边界上与 S1 持平或略优（`s2_seed42` 域内高达 **{_pct(s2_id42['group_strict_pass']['rate'])}**, `{s2_id42['group_strict_pass']['count']}/{s2_id42['group_strict_pass']['total']}` 组）；但到了**留出跨域 (`test_ood`)**，S2 在 `missing_arg` 与 `missing_tool` 上出现明显下滑（以 `s2_seed17` 为例：OOD `callable` 为 **{_pct(s2_ood17['condition_pass']['callable']['strict']['rate'])}**、`missing_arg` 为 **{_pct(s2_ood17['condition_pass']['missing_arg']['strict']['rate'])}**、`missing_tool` 为 **{_pct(s2_ood17['condition_pass']['missing_tool']['strict']['rate'])}**，组合整组通过率降至 **{_pct(s2_ood17['group_strict_pass']['rate'])}**），而 S1 保持更高跨域稳定性（`s1_seed17` OOD **{_pct(s1_ood17['group_strict_pass']['rate'])}**, `s1_seed42` OOD **{_pct(s1_ood42['group_strict_pass']['rate'])}**）。"
+    f"分条件看这次划分：在**域内 (`test_id`)**，S2 在 `callable` 与 `missing_tool` 边界上与 S1 持平或略优（`s2_seed42` 域内为 **{_pct(s2_id42['group_strict_pass']['rate'])}**, `{s2_id42['group_strict_pass']['count']}/{s2_id42['group_strict_pass']['total']}` 组）；但到了**留出跨域 (`test_ood`)**，S2 在 `missing_arg` 与 `missing_tool` 上出现明显下滑（以 `s2_seed17` 为例：OOD `callable` 为 **{_pct(s2_ood17['condition_pass']['callable']['strict']['rate'])}**、`missing_arg` 为 **{_pct(s2_ood17['condition_pass']['missing_arg']['strict']['rate'])}**、`missing_tool` 为 **{_pct(s2_ood17['condition_pass']['missing_tool']['strict']['rate'])}**，组合整组通过率降至 **{_pct(s2_ood17['group_strict_pass']['rate'])}**），而 S1 保持更高跨域稳定性（`s1_seed17` OOD **{_pct(s1_ood17['group_strict_pass']['rate'])}**, `s1_seed42` OOD **{_pct(s1_ood42['group_strict_pass']['rate'])}**）。"
     )
     lines.append("")
 
     # Section 3: Paired Cluster Bootstrap & Transitions
-    lines.append("## 3. 统计显著性、两层簇级配对 Bootstrap 与配对转移矩阵")
+    lines.append("## 配对簇 Bootstrap 与逐组变化")
     lines.append("")
     cc = analysis["cluster_counts"]
     lines.append(
@@ -622,17 +608,18 @@ def render_v1_report(analysis: dict[str, Any]) -> str:
     id_42 = boot["test_id"]["s2_vs_s1_seed42"]["group_swap_block"]["diff_b_minus_a"]
     ood_17 = boot["test_ood"]["s2_vs_s1_seed17"]["group_swap_block"]["diff_b_minus_a"]
     ood_42 = boot["test_ood"]["s2_vs_s1_seed42"]["group_swap_block"]["diff_b_minus_a"]
-    lines.append("**统计解读要严谨**：")
+    lines.append("两类比较的证据强度不同。")
+    lines.append("")
     lines.append(
         f"1. SFT 相对基座 `Base(normal)` 的提升高度显著（S1 均值 `{_ci_str(s1_vs_bn)}`，S2 均值 `{_ci_str(s2_vs_bn)}`），95% CI 远大于 0。"
     )
     lines.append(
-        f"2. `S2 - S1` 在两条随机种子上呈现出高度一致的**方向性分裂**（`test_id` 两粒种子点差分别为 `{_pct_diff(id_17)}` 与 `{_pct_diff(id_42)}`，`test_ood` 两粒种子点差分别为 `{_pct_diff(ood_17)}` 与 `{_pct_diff(ood_42)}`）；在现有 {cc['test_main']['group_swap_block']} 块组规模下，部分两粒种子均值 95% 置信区间跨过零点，因此在报告中表述为**双种子一致的方向性权衡信号**，在 v2.0 中将通过 `X/Y/Z` 轮换复验与压力测试进一步检验其稳健性。"
+        f"2. 初始划分上，两个种子的 S2 减 S1 在域内分别为 `{_pct_diff(id_17)}`、`{_pct_diff(id_42)}`，跨域为 `{_pct_diff(ood_17)}`、`{_pct_diff(ood_42)}`。两个种子方向相同，但它们使用同一批母请求，不能替代角色轮换。"
     )
     lines.append("")
 
     # Paired Transitions
-    lines.append("### 3.1 配对转移矩阵（严格满足 `修对 - 改坏 == 净增通过组数`）")
+    lines.append("### 配对转移：修复数减去退化数等于净增通过组数")
     lines.append("")
     lines.append("| 切分 | 配对 (`A -> B`) | 总组数 | 同过 (`A✓ B✓`) | 修对 (`A✗ B✓`) | 改坏 (`A✓ B✗`) | 同错 (`A✗ B✗`) | 净增 (`修对 - 改坏`) |")
     lines.append("|---|---|---|---|---|---|---|---|")
@@ -657,7 +644,7 @@ def render_v1_report(analysis: dict[str, Any]) -> str:
     lines.append("")
 
     # Section 4: 4 Diagnostic Axes + 6-layer Attribution + Valid-Format Subset
-    lines.append("## 4. 四类错误诊断与六层错误归因")
+    lines.append("## 按失败类型拆解结果")
     lines.append("")
     lines.append("下表列出 `test_main`（300 主测题：100 `callable`、100 `missing_arg`、100 `missing_tool`）与 `challenge_double_missing`（100 双缺题）上的**精确分子/分母诊断计数**与**仅差前缀近似命中数**（`prefix_near_miss`）：")
     lines.append("")
@@ -678,7 +665,7 @@ def render_v1_report(analysis: dict[str, Any]) -> str:
             f"{dm['prefix_near_miss_count']} |"
         )
     lines.append("")
-    lines.append("### 4.1 6 层首错归因（`test_main` 主测 300 题）")
+    lines.append("### 300 条主测请求最先错在哪一步")
     lines.append("")
     lines.append("| 配置 | `format` | `action` | `tool` | `arg_field` | `arg_value` | `exec_result` | 失败总数 / 300 |")
     lines.append("|---|---|---|---|---|---|---|---|")
@@ -690,7 +677,7 @@ def render_v1_report(analysis: dict[str, Any]) -> str:
             f"{lc['arg_field']} | {lc['arg_value']} | {lc['exec_result']} | {fail_total} / 300 |"
         )
     lines.append("")
-    lines.append("### 4.2 双轨格式解耦：合法格式配对子集语义对比（`test_main`）")
+    lines.append("### 只比较双方格式都合法的回答")
     lines.append("")
     bn_fmt = summ["base_normal"]["test_main"]["diagnostics"]["main_format_valid"]
     bs_fmt = summ["base_strong"]["test_main"]["diagnostics"]["main_format_valid"]
@@ -726,7 +713,7 @@ def render_v1_report(analysis: dict[str, Any]) -> str:
     lines.append("")
 
     # Section 5: Traceable Case Studies
-    lines.append("## 5. 可追溯正/负案例原文（Test 主测集真实记录）")
+    lines.append("## 四个真实案例：修复、退化与共同失败")
     lines.append("")
     case_titles = (
         ("base_to_sft_fix", "案例 1：基座失败而 S1/S2 全通过（格式+参数精确抽取）"),
@@ -752,33 +739,30 @@ def render_v1_report(analysis: dict[str, Any]) -> str:
         lines.append("")
 
     # Section 6: Limitations & Applicability Boundaries
-    lines.append("## 6. 客观局限与适用边界声明")
+    lines.append("## 哪些结论能推广")
     lines.append("")
-    s2_id_17 = summ["s2_seed17"]["test_id"]["group_strict_pass"]["rate"]
-    s2_id_42 = summ["s2_seed42"]["test_id"]["group_strict_pass"]["rate"]
-    s2_ood_17 = summ["s2_seed17"]["test_ood"]["group_strict_pass"]["rate"]
-    s2_ood_42 = summ["s2_seed42"]["test_ood"]["group_strict_pass"]["rate"]
-    s1_ood_17 = summ["s1_seed17"]["test_ood"]["group_strict_pass"]["rate"]
-    s1_ood_42 = summ["s1_seed42"]["test_ood"]["group_strict_pass"]["rate"]
     bs_dm = summ["base_strong"]["challenge_double_missing"]["sample_strict_pass"]["rate"]
     bs_main = summ["base_strong"]["test_main"]["group_strict_pass"]["rate"]
-    lines.append("为保持研究透明与结论克制，以下边界在本 v1.0 中明确声明：")
     lines.append("1. **同参数互换与 `clarify.field` 辨别力**：同一互换块内所有工具共享同一 `required_param`（如 `task_id`），因此域内单个块内部不区分不同参数名；`clarify.field` 的跨领域字段泛化辨别力主要依赖留出跨域 `test_ood`（`book_code` / `room_code`）及后续多参数扩展检验。")
-    lines.append(
-        f"2. **部署域依赖权衡（S1 vs S2）**：在两粒种子与 `30,875` token 预算下，S2 在已知域边界（`test_id`）更精细（{_pct(s2_id_17)} / {_pct(s2_id_42)}），但对未见域（`test_ood`）泛化代价明显（{_pct(s2_ood_17)} / {_pct(s2_ood_42)} vs S1 {_pct(s1_ood_17)} / {_pct(s1_ood_42)}）。这提示数据配方选型与部署范围强相关——**封闭域可优先 S2 条件对比，开放跨域场景应偏重 S1 请求广度（或混合配方，将在 v2.0 检验）**。"
-    )
+    lines.append("2. **角色轮换**。同一批母请求轮换三次，每次使用两个种子。合并后 S2 减 S1 的主测差值为 −0.17 pp [−3.00, +2.67]，跨域为 −0.83 pp [−5.83, +3.75]。初始划分不足以支持按部署领域选择配方。")
     lines.append("3. **任务与模型规模边界**：当前仅检验中文、单轮、只读、单必填参数协议与单个 `1.5B` 基座模型的全参数量级下 LoRA 微调；不能直接外推至多轮规划、多参数依赖或更大参数量基座。")
     lines.append(
         f"4. **双缺挑战的基座现象**：`Base(strong)` 在 `challenge_double_missing` 达 {_pct(bs_dm)} 系强提示偏保守输出 `unavailable` 所致（同期主测集整组 {_pct(bs_main)}），双缺挑战不能单独作为主模型优劣判据。"
     )
     lines.append("")
+    lines.append("## 复现")
+    lines.append("")
+    lines.append("[S1](../data/v1/train_s1.jsonl) · [S2](../data/v1/train_s2.jsonl) · [统计代码](../scripts/analyze_v1_results.py) · [角色轮换与混合实验](positional_shortcuts.md)")
+    lines.append("")
+    lines.append("本地有原始预测和训练摘要时，运行 `python scripts/analyze_v1_results.py --verify` 复算初始对照。后续轮换结果来自[公开快照](results_v2_public.json)。")
+    lines.append("")
     return "\n".join(lines)
 
 
 def verify_v1_outputs(root: Path, recomputed: dict[str, Any]) -> None:
-    """Verify saved v1_analysis.json and reports/v1_report.md exactly match raw JSONL recomputation."""
+    """Verify saved v1_analysis.json and reports/supervision_design.md exactly match raw JSONL recomputation."""
     analysis_path = root / "runs" / "v1_m5_analysis" / "v1_analysis.json"
-    report_path = root / "reports" / "v1_report.md"
+    report_path = root / "reports" / "supervision_design.md"
     if not analysis_path.exists():
         raise FileNotFoundError(f"Missing saved analysis json: {analysis_path}")
     if not report_path.exists():
@@ -791,7 +775,7 @@ def verify_v1_outputs(root: Path, recomputed: dict[str, Any]) -> None:
     report_text = report_path.read_text(encoding="utf-8")
     expected_report = render_v1_report(recomputed)
     if report_text != expected_report:
-        raise AssertionError("Saved reports/v1_report.md differs from rendered analysis output!")
+        raise AssertionError("Saved reports/supervision_design.md differs from rendered analysis output!")
 
     # Verify conservation identity across all transition entries
     for sp, sp_map in recomputed["transitions"].items():
@@ -803,7 +787,7 @@ def verify_v1_outputs(root: Path, recomputed: dict[str, Any]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Analyze v1.0 results and verify reports/v1_report.md.")
+    parser = argparse.ArgumentParser(description="Analyze v1.0 results and verify reports/supervision_design.md.")
     parser.add_argument("--verify", action="store_true", help="Recompute from raw JSONL and verify saved outputs match exactly.")
     parser.add_argument("--n-boot", type=int, default=10000)
     parser.add_argument("--boot-seed", type=int, default=202605)
@@ -814,7 +798,7 @@ def main() -> int:
 
     if args.verify:
         verify_v1_outputs(root, analysis)
-        print("[OK] verify_v1_outputs passed: raw JSONL -> v1_analysis.json -> reports/v1_report.md exact match.")
+        print("[OK] verify_v1_outputs passed: raw JSONL -> v1_analysis.json -> reports/supervision_design.md exact match.")
         return 0
 
     out_dir = root / "runs" / "v1_m5_analysis"
@@ -824,7 +808,7 @@ def main() -> int:
         json.dumps(analysis, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n"
     )
     report_md = render_v1_report(analysis)
-    report_path = root / "reports" / "v1_report.md"
+    report_path = root / "reports" / "supervision_design.md"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(report_md, encoding="utf-8", newline="\n")
     print(f"[OK] Wrote {out_dir / 'v1_analysis.json'} and {report_path}")

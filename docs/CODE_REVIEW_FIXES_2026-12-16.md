@@ -116,8 +116,8 @@ OOD 泄漏直接 `RuntimeError`。当前冻结数据全部通过。
 现先读取已存 audit 再写入新值；`--verify` 时无历史文件则打印 `[WARN]` 说明首次运行无比对基准，
 有则严格比对并打印 `[OK]`。
 
-#### 20. Windows 换行不一致（`scripts/analyze_v1_results.py` + `reports/v1_report.md` + `.gitattributes`）
-`v1_analysis.json` / `v1_report.md` 写入补上 `newline="\n"`（全仓约定）；`.gitattributes` 补充 `reports/*.md text eol=lf`，已存在的 `reports/v1_report.md` 规范化为 LF（内容零变化，已确认不在冻结清单内）。
+#### 20. Windows 换行不一致（`scripts/analyze_v1_results.py` + `reports/supervision_design.md` + `.gitattributes`）
+`v1_analysis.json` / `supervision_design.md` 写入补上 `newline="\n"`（全仓约定）；`.gitattributes` 补充 `reports/*.md text eol=lf`，已存在的 `reports/supervision_design.md` 规范化为 LF（内容零变化，已确认不在冻结清单内）。
 
 #### 21. 快照构建器三处修复（`scripts/build_v2_public_artifacts.py`）
 - `_score_raw_pred` 现拒绝含 error 行的预测文件（与 P6 修复同口径）；

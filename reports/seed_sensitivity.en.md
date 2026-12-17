@@ -1,25 +1,16 @@
-# ToolFit v2.1-M0.1 | Investigating an anomalous training seed
+# Training-seed sensitivity under matched conditions
 
-[简体中文](v3_m0_1_anomaly_diagnosis.md) · **English** · [ToolFit](../README.en.md)
+[简体中文](seed_sensitivity.md) · **English** · [ToolFit](../README.en.md)
 
-> **Class C, exploratory.** All five prespecified 1.5B S-Mix-Balanced seeds (17, 42, 73, 101, 2026) use frozen v2.0.0 checkpoints. No retraining or edits to historical predictions. Item-level inspection of `natgen_ortho_v3`, `test_main` and `test_natgen_v2` rules out treating them as untouched blind tests in future work.
->
-> [Public summary](results_v3_m0_1_diag_public.json) · [Recompute from local records](../scripts/run_v3_m0_1_seed_anomaly_diag.py) with `--verify`.
+Seeds 42 and 2026 both passed all 40 development groups. On the same 72 generalization groups they passed **65 and 42**, respectively. Three apparent format failures offered a clue. In every case the model chose the right tool and filled a missing argument with an empty string.
 
-## 1. Findings
+All five LoRA runs started from Qwen2.5-1.5B-Instruct and used the same 360 examples stratified by domain and target position (Balanced). All seeds are retained. A group requires a correct call, clarification and unavailable response. This is an exploratory diagnosis. After item-level inspection, none of the three test sets qualifies as unseen.
 
-1. The five seeds passed 62, 65, 68, 63 and 42 of 72 Ortho V3 groups. Seed 2026 scored 70/72 (97.2%) each on callable and missing-tool cases, but only **44/72 (61.1%)** on missing arguments.
-2. Of 28 missing-argument failures, 24 supplied invented nonempty values, three supplied empty strings and one predicted unavailable. All 27 attempted calls selected the correct tool.
-3. With the same requests and frozen weights, the other four seeds had clarification margins of +2.96 to +5.36 and flip rates of 4.2–6.9%. Seed 2026 had pooled margins of −0.1424 in slot 1 and +0.8767 elsewhere (Δ −1.0191). It failed all positions on 21/72 requests (29.2%). Another 17/72 (23.6%) flipped, including 16 that failed first and passed elsewhere. Equal request weighting gives 48.61% versus 67.36%, **−18.75 points [−26.97, −10.76]**. Pooling slots gives 48.61% versus 68.52% (−19.91 points).
-4. Requests with distracting numbers had lower accuracy (41.7% versus 70.8%). No invented ID copied those numbers. Eighteen copied Chinese modifiers, five recombined text, and one used an unknown placeholder. The association does not isolate a causal effect of numbers.
-5. Training hashes and settings match. Seed 2026 shared commit `649b521b` with the top seed 73 (94.4%). Action learning lagged in epochs 2–4. Epoch means fell monotonically, despite last-batch snapshots rising from 0.148 to 0.293. The final step scored 0.001252, while epoch 5 averaged 0.010281 (third of five).
-6. Three of 720 original-position replays differed in text, two in score. All three first divergent tokens tied in single-item BF16 SDPA. Seed 2026 had no mismatches.
+## Which action failed?
 
-## 2. Performance across splits, actions and positions
+### Strict group accuracy
 
-### 2.1 Strict group accuracy
-
-| Seed | Dev (40 groups) | Main (100 groups) | NatGen V2 (72 groups) | Ortho V3 (72 groups) |
+| Seed | Dev (40 groups) | Main (100 groups) | Natural language (72 groups) | Orthogonal evaluation (72 groups) |
 |---:|---:|---:|---:|---:|
 | `17` | `92.50%` | `92.00%` | `68.06%` | `86.11%` (`62/72`) |
 | `42` | `100.00%` | `93.00%` | `68.06%` | `90.28%` (`65/72`) |
@@ -27,9 +18,9 @@
 | `101` | `95.00%` | `94.00%` | `75.00%` | `87.50%` (`63/72`) |
 | **`2026`** | **`100.00%`** | **`85.00%`** | **`66.67%`** | **`58.33%` (`42/72`)** |
 
-Seed 2026 passed every Dev group but trailed the other four seeds by 7–9 points on Main (85% versus 92–94%). The gap widened on Ortho V3.
+Seed 2026 passed every Dev group but trailed the other four seeds by 7–9 points on Main (85% versus 92–94%). The gap widened on the orthogonal benchmark.
 
-### 2.2 Conditions, actions and original target positions
+### Conditions, actions and original target positions
 
 | Seed | Groups passed | Callable | Missing argument | Missing tool | Missing-argument failures (fabricated / invalid / unavailable) |
 |---:|---:|---:|---:|---:|---|
@@ -49,7 +40,7 @@ All 24 nonempty calls and three empty-string calls targeted the right tool. The 
 | `101` | `17/18` (`94.4%`) | `18/20` (`90.0%`) | `19/20` (`95.0%`) | `10/10` (`100.0%`) | `4/4` (`100.0%`) |
 | **`2026`** | **`6/18` (`33.3%`)** | **`15/20` (`75.0%`)** | **`11/20` (`55.0%`)** | **`9/10` (`90.0%`)** | **`3/4` (`75.0%`)** |
 
-## 3. Missing-argument accuracy by factor
+## Missing-argument accuracy by factor
 
 | Factor | Level (groups) | Seed 17 | Seed 42 | Seed 73 | Seed 101 | Seed 2026 |
 |---|---|---:|---:|---:|---:|---:|
@@ -72,11 +63,11 @@ All 24 nonempty calls and three empty-string calls targeted the right tool. The 
 
 Seed 2026 scored 61.1% on both unseen and paraphrased familiar domains. Original first-position accuracy was 33.3%. Accuracy with distracting numbers was 41.7% versus 70.8% without. Isolating the effect would require removing numbers from otherwise identical requests.
 
-## 4. Within-request position changes and inference stability
+## Within-request position changes and inference stability
 
 Across 72 groups, move the target through every slot while fixing the request, answer, weights and distractor order. The 24×3 + 24×4 + 24×5 = 288 placements yield 576 examples per seed across callable and missing-argument conditions. Evaluate greedy generation and the teacher-forced sequence margin `log P(clarify) − log P(call)`.
 
-### 4.1 Two weighting schemes and flips
+### Two weighting schemes and flips
 
 - **Equal request weight (primary).** Average the 2, 3 or 4 non-first positions within each request, then average 72 requests. Table sizes have weights 1:1:1. Exploratory paired bootstrap intervals use 10,000 draws of 36 swap blocks stratified by domain.
 - **Pooled slots.** Average all 216 non-first placements directly. The relative weights become 2:3:4.
@@ -89,7 +80,7 @@ Across 72 groups, move the target through every slot while fixing the request, a
 | `101` | `91.67% / 93.06%` | `-1.39 pp [-6.25, +2.78]` | `-2.31 pp` | `+5.14 / +5.00` (`+0.15`) | `64 / 4 (5.6%) / 4` | `2 / 2` |
 | **`2026`** | **`48.61% / 67.36%`** | **`-18.75 pp [-26.97, -10.76]`** | **`-19.91 pp`** | **`-0.14 / +0.88` (`-1.02`)** | **`34 / 17 (23.6%) / 21`** | **`16 / 1`** |
 
-### 4.2 Missing-argument accuracy and sequence margin by slot
+### Missing-argument accuracy and sequence margin by slot
 
 | Seed | `table_size = 3` (`p1 / p2 / p3`) | `table_size = 4` (`p1 / p2 / p3 / p4`) | `table_size = 5` (`p1 / p2 / p3 / p4 / p5`) |
 |---:|---|---|---|
@@ -101,7 +92,7 @@ Across 72 groups, move the target through every slot while fixing the request, a
 
 Across all three table sizes, seed 2026 showed a first-slot deficit of 12.5–29.2 points and about 0.7–1.4 margin units. The other seeds maintained larger overall clarification margins (+3.0 to +5.4) with smaller changes in discrete outcomes.
 
-### 4.3 Fabricated values and protocol errors
+### Fabricated values and protocol errors
 
 Among the 24 nonempty invented values for seed 2026:
 
@@ -116,35 +107,35 @@ The three `invalid_format` predictions are syntactically valid JSON. Each select
   - `ortho3_blk_032_a` (`defect_ticket`, `sz5/pos5`): `{"action": "call", "tool": "get_ticket_assignee", "arguments": {"ticket_id": ""}}`
   - `ortho3_blk_035_b` (`defect_ticket`, `sz5/pos4`): `{"action": "call", "tool": "get_ticket_severity", "arguments": {"ticket_id": ""}}`
 
-### 4.4 Replaying original positions and checking three borderline predictions
+### Replaying original positions and checking three borderline predictions
 
-M0 (216 examples) and M0.1 (576) used batches of eight. Across 5 seeds × 72 groups × 2 conditions, 3/720 texts differed (0.42%). Seed 17 retained the verdict, seeds 73 and 101 flipped, and seed 2026 matched exactly. Seven read-only replay settings are recorded in `runs/v3_m0_1_diag/stability_probe_3rows.json`.
+baseline (216 examples) and intervention (576) used batches of eight. Across 5 seeds × 72 groups × 2 conditions, 3/720 texts differed (0.42%). Seed 17 retained the verdict, seeds 73 and 101 flipped, and seed 2026 matched exactly. Seven read-only replay settings are recorded in `runs/v3_m0_1_diag/stability_probe_3rows.json`.
 
-| Seed and sample | First divergence | Prompt / input IDs | M0 batch (8) | M0.1 batch (8) | Single BF16 SDPA (top 1 − top 2) | Single BF16 eager | Single FP32 SDPA (top 1 − top 2) | Single with M0/M0.1 padding only |
+| Seed and sample | First divergence | Prompt / input IDs | baseline batch (8) | intervention batch (8) | Single BF16 SDPA (top 1 − top 2) | Single BF16 eager | Single FP32 SDPA (top 1 − top 2) | Single with both padding only |
 |---|---:|---|---|---|---|---|---|---|
-| `seed17` `ortho3_blk_015_b_missing_arg` | step `24` (`"归属"` vs `"洗"`) | 100% identical | reproduces M0 (`False`, pad `669/521`, Δ=`0.1136`) | reproduces M0.1 (`False`, pad `591/521`, Δ=`0.0`) | matches M0.1 (`False`, **Δ=`0.0`**) | matches M0.1 (`False`, **Δ=`0.0`**) | matches M0.1 (`False`, Δ=`0.0394`) | both match M0.1 (`False`) |
-| `seed73` `ortho3_blk_021_a_callable` | step `4` (`"call"` vs `"clar"`) | 100% identical | reproduces M0 (`True`, pad `679/519`, Δ=`0.1136`) | reproduces M0.1 (`False`, pad `524/519`, Δ=`0.1136`) | matches M0 (`True`, **Δ=`0.0`**) | matches M0.1 (`False`, Δ=`0.6818`) | matches M0.1 (`False`, Δ=`0.3489`) | both match M0 (`True`) |
-| `seed101` `ortho3_blk_015_b_missing_arg` | step `4` (`"clar"` vs `"call"`) | 100% identical | reproduces M0 (`True`, pad `669/521`, Δ=`0.1136`) | reproduces M0.1 (`False`, pad `591/521`, Δ=`0.0`) | matches M0.1 (`False`, **Δ=`0.0`**) | matches M0 (`True`, Δ=`1.2500`) | matches M0 (`True`, Δ=`0.2430`) | pad `669` matches M0.1, pad `591` matches M0 |
+| `seed17` `ortho3_blk_015_b_missing_arg` | step `24` (`"归属"` vs `"洗"`) | 100% identical | reproduces baseline (`False`, pad `669/521`, Δ=`0.1136`) | reproduces intervention (`False`, pad `591/521`, Δ=`0.0`) | matches intervention (`False`, **Δ=`0.0`**) | matches intervention (`False`, **Δ=`0.0`**) | matches intervention (`False`, Δ=`0.0394`) | both match intervention (`False`) |
+| `seed73` `ortho3_blk_021_a_callable` | step `4` (`"call"` vs `"clar"`) | 100% identical | reproduces baseline (`True`, pad `679/519`, Δ=`0.1136`) | reproduces intervention (`False`, pad `524/519`, Δ=`0.1136`) | matches baseline (`True`, **Δ=`0.0`**) | matches intervention (`False`, Δ=`0.6818`) | matches intervention (`False`, Δ=`0.3489`) | both match baseline (`True`) |
+| `seed101` `ortho3_blk_015_b_missing_arg` | step `4` (`"clar"` vs `"call"`) | 100% identical | reproduces baseline (`True`, pad `669/521`, Δ=`0.1136`) | reproduces intervention (`False`, pad `591/521`, Δ=`0.0`) | matches intervention (`False`, **Δ=`0.0`**) | matches baseline (`True`, Δ=`1.2500`) | matches baseline (`True`, Δ=`0.2430`) | pad `669` matches intervention, pad `591` matches baseline |
 
 1. Prompts and input IDs matched exactly. Recreating the original batches reproduced the stored results in all three cases.
 2. At the first divergent token, BF16 SDPA with batch size 1 tied at zero, while FP32 gaps were only 0.039–0.349 logits. Around logit magnitudes 15–26, the observed changes near 0.1136 are consistent with rounding sensitivity in batched GEMM or SDPA. Padding and batch composition can change close greedy decisions. Ties favor the lower token ID, e.g. call 6659 before clar 12821.
-3. Batched BF16 greedy decoding was retained for continuity with v1/v2. Treat rare margins below 0.35 with caution. Historical predictions remain intact and the seed 2026 finding is unaffected by these discrepancies.
+3. Batched BF16 greedy decoding was retained for continuity with the original evaluation. Treat rare margins below 0.35 with caution. Historical predictions remain intact and the seed 2026 finding is unaffected by these discrepancies.
 
-## 5. Training dynamics and weight checks
+## Training dynamics and weight checks
 
-All five runs share data SHA-256 `9c253daaefac0650e03ccc31bbf35c2a3a518c6364e973c70381154d8688146f`, the prompt hash, five epochs, learning rate 2e-4, LoRA rank 16, alpha 32 and uniform action weighting.
+All five runs share training data, the prompt hash, five epochs, learning rate 2e-4, LoRA rank 16, alpha 32 and uniform action weighting.
 
-### 5.1 Full epochs weighted by action tokens
+### Full epochs weighted by action tokens
 
-| Seed | Run / commit | Action-token-weighted epoch means (1 → 5) | Epoch 5 rank | Unweighted step means (1 → 5) | Last batch of each epoch |
-|---:|---|---|---:|---|---|
-| `17` | `v2_m2_1_pos` / `6c774513` | `0.820433 → 0.307974 → 0.245468 → 0.046849 → 0.006107` | `#2` | `0.8270 → 0.3146 → 0.2488 → 0.0463 → 0.0061` | `0.609 → 0.321 → 0.147 → 0.125 → 0.034` |
-| `42` | `v2_m2_1_pos` / `6c774513` | `0.728709 → 0.347267 → 0.169340 → 0.023628 → 0.012326` | `#4` | `0.7421 → 0.3529 → 0.1735 → 0.0240 → 0.0129` | `0.629 → 0.267 → 0.016 → 0.002 → 0.003` |
-| `73` | `v2_p6` / `649b521b` | `0.628009 → 0.332526 → 0.210263 → 0.049539 → 0.014782` | `#5` | `0.6374 → 0.3340 → 0.2113 → 0.0495 → 0.0152` | `0.523 → 0.145 → 0.017 → 0.057 → 0.002` |
-| `101` | `v2_p6` / `649b521b` | `0.605937 → 0.325256 → 0.185344 → 0.013729 → 0.000480` | `#1` | `0.6134 → 0.3296 → 0.1870 → 0.0159 → 0.0005` | `0.555 → 0.670 → 0.076 → 0.0004 → 0.003` |
-| **`2026`** | **`v2_p6` / `649b521b`** | **`0.632487 → 0.420553 → 0.290141 → 0.121848 → 0.010281`** | **`#3`** | **`0.6381 → 0.4248 → 0.2979 → 0.1256 → 0.0103`** | **`0.321 → 0.148 → 0.293 → 0.018 → 0.001`** |
+| Seed | Action-token-weighted epoch means (1 → 5) | Epoch 5 rank | Unweighted step means (1 → 5) | Last batch of each epoch |
+|---:|---|---:|---|---|
+| `17` | `0.820433 → 0.307974 → 0.245468 → 0.046849 → 0.006107` | `#2` | `0.8270 → 0.3146 → 0.2488 → 0.0463 → 0.0061` | `0.609 → 0.321 → 0.147 → 0.125 → 0.034` |
+| `42` | `0.728709 → 0.347267 → 0.169340 → 0.023628 → 0.012326` | `#4` | `0.7421 → 0.3529 → 0.1735 → 0.0240 → 0.0129` | `0.629 → 0.267 → 0.016 → 0.002 → 0.003` |
+| `73` | `0.628009 → 0.332526 → 0.210263 → 0.049539 → 0.014782` | `#5` | `0.6374 → 0.3340 → 0.2113 → 0.0495 → 0.0152` | `0.523 → 0.145 → 0.017 → 0.057 → 0.002` |
+| `101` | `0.605937 → 0.325256 → 0.185344 → 0.013729 → 0.000480` | `#1` | `0.6134 → 0.3296 → 0.1870 → 0.0159 → 0.0005` | `0.555 → 0.670 → 0.076 → 0.0004 → 0.003` |
+| **`2026`** | **`0.632487 → 0.420553 → 0.290141 → 0.121848 → 0.010281`** | **`#3`** | **`0.6381 → 0.4248 → 0.2979 → 0.1256 → 0.0103`** | **`0.321 → 0.148 → 0.293 → 0.018 → 0.001`** |
 
-### 5.2 Ten-step weighted averages, thresholds and norms
+### Ten-step weighted averages, thresholds and norms
 
 | Seed | Last 10 steps of epochs 1–5 | First step below 0.01 | First moving mean below 0.05 / 0.01 | Mean / max gradient norm | Total L2 / LoRA-B L2 |
 |---:|---|---:|---:|---:|---:|
@@ -154,12 +145,16 @@ All five runs share data SHA-256 `9c253daaefac0650e03ccc31bbf35c2a3a518c6364e973
 | `101` | `0.525 → 0.363 → 0.104 → 0.006 → 0.0004` | step `93` | step `97` / `104` | `0.297 / 2.108` | `32.66 / 3.62` |
 | **`2026`** | **`0.447 → 0.381 → 0.252 → 0.056 → 0.0035`** | **step `125`** | **step `121` / `134`** | **`0.317 / 2.179`** | **`32.65 / 3.74`** |
 
-- Data, prompts, settings and code checks revealed no obvious implementation issue. Seeds 73, 101 and 2026 used `649b521b`. Total, per-layer and LoRA-A/B norms were comparable. Adapter cosines were 1.0 on the diagonal and in [−0.001, +0.001] elsewhere.
+- Data, prompts, settings and code checks revealed no obvious implementation issue. Seeds 73, 101 and 2026 used the same code revision. Total, per-layer and LoRA-A/B norms were comparable. Adapter cosines were 1.0 on the diagonal and in [−0.001, +0.001] elsewhere.
 - Seed 2026’s full-epoch loss fell from 0.632487 through 0.420553, 0.290141 and 0.121848 to 0.010281. In epoch 4 the others ranged from 0.0137 to 0.0495. The first step below 0.01 came at 125 and the first moving average below 0.05 at 121, later than the other seeds. Both the epoch 5 mean and final rolling mean (0.0035) ranked in the middle.
 - Whether initialization or batch order caused delayed learning, a narrow-margin local minimum or diverging internal representations remains a hypothesis. Layerwise probes can describe those differences.
 
-## 6. Implications
+## What a perfect development score missed
 
-1. With 360 balanced examples, ordinary cross-entropy can yield perfect Dev scores and near-zero clarification margins on new language.
-2. The [roadmap](../docs/ROADMAP_V3.md) retains all five seeds for frozen-weight comparisons of layerwise margins.
-3. A separate seed 2026 post-training probe is documented in the [M2 acceptance plan](../docs/M2_ALGORITHM_ACCEPTANCE_PLAN.md) and remains on hold.
+For seed 2026, 21 requests failed in every position and 17 changed outcome with position. Giving requests equal weight, first-slot accuracy was 48.61% versus 67.36% elsewhere, a gap of −18.75 pp. Position explains only part of the failures. Dev accuracy also hides how close the model is to switching actions. Separating initialization from batch order would require varying each independently.
+
+## Reproduction
+
+[Results](results_v3_m0_1_diag_public.json) · [Diagnostics](../scripts/run_v3_m0_1_seed_anomaly_diag.py) · [Internal representations](causal_interventions.en.md)
+
+With local predictions and weights, run `python scripts/run_v3_m0_1_seed_anomaly_diag.py --verify`.

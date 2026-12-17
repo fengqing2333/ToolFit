@@ -14,7 +14,7 @@ uv sync --locked --dev
 ## Core Rules
 
 1. **Never mutate frozen historical datasets or results**: Files under `data/v1/` and `data/v2/` (and their `manifest.json` SHA256 hashes) are immutable. Any new benchmark or training variant must be placed in a versioned directory (e.g., `data/v3/`).
-2. **Never hand-edit auto-rendered report tables**: Quantitative tables in `reports/v2_report.md` between `<!-- AUTO_TABLE:...:START -->` and `END` markers are generated deterministically from `reports/results_v2_public.json` via:
+2. **Never hand-edit auto-rendered report tables**: Quantitative tables in `reports/positional_shortcuts.md` between `<!-- AUTO_TABLE:...:START -->` and `END` markers are generated deterministically from `reports/results_v2_public.json` via:
    ```bash
    python scripts/build_v2_public_artifacts.py --render-tables --verify-report --verify-bootstraps
    ```

@@ -119,23 +119,24 @@ def test_valid_format_paired_subset_separation() -> None:
 @pytest.mark.requires_runs
 def test_v1_analysis_and_report_reproducibility_and_hygiene() -> None:
     analysis_path = ROOT / "runs" / "v1_m5_analysis" / "v1_analysis.json"
-    report_path = ROOT / "reports" / "v1_report.md"
+    report_path = ROOT / "reports" / "supervision_design.md"
     assert analysis_path.exists(), "Run scripts/analyze_v1_results.py before running M5 test"
-    assert report_path.exists(), "reports/v1_report.md missing"
+    assert report_path.exists(), "reports/supervision_design.md missing"
 
     recomputed = analyze_v1_results.compute_v1_analysis(ROOT)
     analyze_v1_results.verify_v1_outputs(ROOT, recomputed)
 
     text = report_path.read_text(encoding="utf-8")
     for required_heading in (
-        "## 1. 受控实验条件与预算相等性核验",
-        "## 2. 主实验结果表",
-        "## 3. 统计显著性、两层簇级配对 Bootstrap 与配对转移矩阵",
-        "## 4. 四类错误诊断与六层错误归因",
-        "## 5. 可追溯正/负案例原文",
-        "## 6. 客观局限与适用边界声明",
+        "## 相同预算下改变了什么",
+        "## 两种配方与提示词基线",
+        "## 配对簇 Bootstrap 与逐组变化",
+        "## 按失败类型拆解结果",
+        "## 四个真实案例：修复、退化与共同失败",
+        "## 哪些结论能推广",
+        "## 复现",
     ):
         assert required_heading in text
 
     forbidden = re.compile(r"PROJECT\.md|PLAN\.md|启动提示词|EvalFlow|企业研发|求职|实习|简历", re.IGNORECASE)
-    assert not forbidden.search(text), "Forbidden private/internal keyword found in reports/v1_report.md"
+    assert not forbidden.search(text), "Forbidden private/internal keyword found in reports/supervision_design.md"

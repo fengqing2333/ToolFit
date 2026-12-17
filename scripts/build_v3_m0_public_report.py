@@ -1,4 +1,4 @@
-"""Pure-Python auto-table renderer and verifier for reports/v2_1_m0_execution_report.md."""
+"""Pure-Python auto-table renderer and verifier for reports/generalization_evaluation.md."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_JSON_PATH = REPO_ROOT / "reports" / "results_v3_m0_ortho_public.json"
-REPORT_PATH = REPO_ROOT / "reports" / "v2_1_m0_execution_report.md"
+REPORT_PATH = REPO_ROOT / "reports" / "generalization_evaluation.md"
 
 
 def _pct(x: float, digits: int = 1) -> str:
@@ -185,20 +185,20 @@ def inject_v3_m0_auto_tables(report_text: str, tables: dict[str, str]) -> str:
             re.DOTALL,
         )
         if not pat.search(out):
-            raise ValueError(f"Missing AUTO_TABLE block {name!r} in reports/v2_1_m0_execution_report.md")
+            raise ValueError(f"Missing AUTO_TABLE block {name!r} in reports/generalization_evaluation.md")
         out = pat.sub(lambda m: f"{m.group(1)}{body}{m.group(3)}", out, count=1)
     return out
 
 
 def verify_v3_m0_report(root: Path) -> None:
-    """Assert every AUTO_TABLE in reports/v2_1_m0_execution_report.md matches results_v3_m0_ortho_public.json."""
+    """Assert every AUTO_TABLE in reports/generalization_evaluation.md matches results_v3_m0_ortho_public.json."""
     pub = json.loads((root / "reports" / "results_v3_m0_ortho_public.json").read_text(encoding="utf-8"))
-    report_path = root / "reports" / "v2_1_m0_execution_report.md"
+    report_path = root / "reports" / "generalization_evaluation.md"
     current = report_path.read_text(encoding="utf-8")
     expected = inject_v3_m0_auto_tables(current, render_v3_m0_auto_tables(pub))
     if current != expected:
         raise AssertionError(
-            "reports/v2_1_m0_execution_report.md AUTO_TABLE blocks are out of sync with "
+            "reports/generalization_evaluation.md AUTO_TABLE blocks are out of sync with "
             "reports/results_v3_m0_ortho_public.json; run scripts/build_v3_m0_public_report.py --update-report"
         )
 
@@ -219,7 +219,7 @@ def main() -> None:
 
     if args.verify_report:
         verify_v3_m0_report(REPO_ROOT)
-        print("[OK] Verified all 5 AUTO_TABLE blocks in reports/v2_1_m0_execution_report.md match public JSON.")
+        print("[OK] Verified all 5 AUTO_TABLE blocks in reports/generalization_evaluation.md match public JSON.")
         return
 
     parser.print_help()

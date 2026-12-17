@@ -25,8 +25,8 @@
 
 | 阶段 | 状态 / 顺序 | 分支名 | 核心研究 / 工程目标 | 粗略 GPU 估算 | 核心交付物 |
 |---|---|---|---|---:|---|
-| **M0 (`v2.1`)** | **已完成**（待合并确认） | `feat/v2.1-m0-human-audit-ortho` | `test_natgen_v2` 真实人工签审 + 正交集 `natgen_ortho_v3` + 34 模型零重训基线 + fail-closed provenance | ~0.5 h | `data/v2/p6/human_review_log.json`、`data/v3/natgen_ortho_v3.jsonl`、`reports/v2_1_m0_execution_report.md` |
-| **M0.1 (`v2.1-diag`)** | **立即执行**（零重训） | `feat/v2.1-m0-human-audit-ortho` | **`1.5B S-Mix-Balanced` 五种子（含 `seed2026` 58.33%）探索性异常诊断** | ~0.25 h | `scripts/run_v3_m0_1_seed_anomaly_diag.py`、`reports/v3_m0_1_anomaly_diagnosis.md`、`reports/results_v3_m0_1_diag_public.json` |
+| **M0 (`v2.1`)** | **已完成**（待合并确认） | `feat/v2.1-m0-human-audit-ortho` | `test_natgen_v2` 真实人工签审 + 正交集 `natgen_ortho_v3` + 34 模型零重训基线 + fail-closed provenance | ~0.5 h | `data/v2/p6/human_review_log.json`、`data/v3/natgen_ortho_v3.jsonl`、`reports/generalization_evaluation.md` |
+| **M0.1 (`v2.1-diag`)** | **立即执行**（零重训） | `feat/v2.1-m0-human-audit-ortho` | **`1.5B S-Mix-Balanced` 五种子（含 `seed2026` 58.33%）探索性异常诊断** | ~0.25 h | `scripts/run_v3_m0_1_seed_anomaly_diag.py`、`reports/seed_sensitivity.md`、`reports/results_v3_m0_1_diag_public.json` |
 | **M1 (`v3.0-M1`)** | 阶段 2（零重训） | `feat/v3-m1-causal-subspace` | **位置捷径因果机制闭环**：全集/翻转/稳定正确分层、2×2 残差干预、子空间 vs 随机基线、组件替换 vs Path Patching | ~3–4 h | `src/toolfit/causal_subspace.py`、双向干预与退化率曲线、Path Patching 热力图 |
 | **M2-Pilot (`v3.0-M2`)** | 阶段 3A（先验审计） | `feat/v3-m2-rlvr-grpo-dpo` | **训练侧 RLVR/DPO 信号审计 + 双适配器 `KL≈0` 合约验证 + 独立算法代码复核** | ~0.5–1 h | `src/toolfit/rlvr.py`、`tests/test_v3_m2_rlvr.py`、`docs/M2_ALGORITHM_ACCEPTANCE_PLAN.md`、M2-Pilot 诊断报告 |
 | **M2 (`v3.0-M2`)** | 阶段 3B（**v3.0 重点**） | `feat/v3-m2-rlvr-grpo-dpo` | **`Original-SFT` 起点 `4×2=8` 完整对照矩阵 + `Balanced-SFT` 起点对照 + `seed2026` 后训练鲁棒性探索** | ~14–18 h | `{Continue-SFT, Offline DPO, GRPO-Binary, GRPO-Shaped} × {Original, Online-Balanced}` 完整算力与评测报告 |
@@ -94,7 +94,7 @@
 - **Pass Gate**：
   - 单元测试验证 $k = d_{\text{model}}$ 时子空间补丁与完整残差替换数值误差 $< 10^{-5}$、2×2 分解恒等性以及 Path Patching 旁路冻结恒等性；
   - Dev 拟合与 Test 评测零样本重叠；
-  - 产出机器可读公开快照 `reports/results_v3_m1_public.json`、自动渲染报告 `reports/v3_m1_report.md` 及确定性矢量图，复用冻结权重零重训。
+  - 产出机器可读公开快照 `reports/results_v3_m1_public.json`、自动渲染报告 `reports/causal_interventions.md` 及确定性矢量图，复用冻结权重零重训。
 
 ---
 

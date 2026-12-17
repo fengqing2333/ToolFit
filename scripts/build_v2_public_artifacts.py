@@ -16,7 +16,7 @@ from toolfit.stats import build_group_clusters, group_pass_map, stratified_paire
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_JSON_PATH = REPO_ROOT / "reports" / "results_v2_public.json"
-V2_REPORT_PATH = REPO_ROOT / "reports" / "v2_report.md"
+V2_REPORT_PATH = REPO_ROOT / "reports" / "positional_shortcuts.md"
 FULL_NATGEN_PACKET_PATH = REPO_ROOT / "docs" / "natgen_v2_full_review_packet.md"
 
 
@@ -801,7 +801,7 @@ def inject_auto_tables(report_text: str, tables: dict[str, str]) -> str:
             re.DOTALL,
         )
         if not pat.search(out):
-            raise ValueError(f"Missing AUTO_TABLE markers for {name!r} in reports/v2_report.md")
+            raise ValueError(f"Missing AUTO_TABLE markers for {name!r} in reports/positional_shortcuts.md")
         out = pat.sub(lambda m: f"{m.group(1)}{md}\n{m.group(2)}", out, count=1)
     return out
 
@@ -1048,8 +1048,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build & verify ToolFit v2 public snapshot, auto-tables, bootstraps, and full NatGen packet")
     parser.add_argument("--build", action="store_true", help="Write reports/results_v2_public.json from runs/")
     parser.add_argument("--verify-from-runs", action="store_true", help="Verify reports/results_v2_public.json matches runs/ raw JSONLs")
-    parser.add_argument("--render-tables", action="store_true", help="Inject auto-generated tables into reports/v2_report.md")
-    parser.add_argument("--verify-report", action="store_true", help="Verify reports/v2_report.md auto-tables match reports/results_v2_public.json")
+    parser.add_argument("--render-tables", action="store_true", help="Inject auto-generated tables into reports/positional_shortcuts.md")
+    parser.add_argument("--verify-report", action="store_true", help="Verify reports/positional_shortcuts.md auto-tables match reports/results_v2_public.json")
     parser.add_argument("--verify-bootstraps", action="store_true", help="Independently recompute main paired cluster bootstrap CIs from public per-group pass matrices (no runs/ needed)")
     parser.add_argument("--build-natgen-full-packet", action="store_true", help="Write docs/natgen_v2_full_review_packet.md")
     args = parser.parse_args()
@@ -1087,8 +1087,8 @@ def main() -> None:
         text = V2_REPORT_PATH.read_text(encoding="utf-8")
         expected = inject_auto_tables(text, tables)
         if text != expected:
-            raise AssertionError("reports/v2_report.md auto-tables are out of sync with reports/results_v2_public.json")
-        print(f"[OK] Verified all {len(tables)} auto-tables in reports/v2_report.md match reports/results_v2_public.json.")
+            raise AssertionError("reports/positional_shortcuts.md auto-tables are out of sync with reports/results_v2_public.json")
+        print(f"[OK] Verified all {len(tables)} auto-tables in reports/positional_shortcuts.md match reports/results_v2_public.json.")
 
     if args.verify_bootstraps:
         snap = _load_json(PUBLIC_JSON_PATH)

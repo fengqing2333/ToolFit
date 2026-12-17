@@ -37,11 +37,11 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 V3_DATA_DIR = REPO_ROOT / "data" / "v3"
 ORTHO_SUMMARY_PATH = REPO_ROOT / "runs" / "v3_m0_ortho" / "v3_m0_summary.json"
 ORTHO_PUBLIC_PATH = REPO_ROOT / "reports" / "results_v3_m0_ortho_public.json"
-M0_EXEC_REPORT_PATH = REPO_ROOT / "reports" / "v2_1_m0_execution_report.md"
+M0_EXEC_REPORT_PATH = REPO_ROOT / "reports" / "generalization_evaluation.md"
 HUMAN_REVIEW_LOG_PATH = REPO_ROOT / "data" / "v2" / "p6" / "human_review_log.json"
 M0_1_SUMMARY_PATH = REPO_ROOT / "runs" / "v3_m0_1_diag" / "v3_m0_1_summary.json"
 M0_1_PUBLIC_PATH = REPO_ROOT / "reports" / "results_v3_m0_1_diag_public.json"
-M0_1_REPORT_PATH = REPO_ROOT / "reports" / "v3_m0_1_anomaly_diagnosis.md"
+M0_1_REPORT_PATH = REPO_ROOT / "reports" / "seed_sensitivity.md"
 
 FROZEN_P0_EXEMPLARS_SHA256 = "55861507ca4e6d7131296801886813bb1201155b7c8fd89ace6598374179e3d9"
 
@@ -637,20 +637,20 @@ def test_natgen_v2_human_review_log_validator(tmp_path: Path) -> None:
 
 
 def test_v2_1_m0_execution_report_privacy_and_consistency() -> None:
-    """Verify reports/v2_1_m0_execution_report.md is privacy-clean and all 5 AUTO_TABLEs match public JSON."""
+    """Verify reports/generalization_evaluation.md is privacy-clean and all 5 AUTO_TABLEs match public JSON."""
     assert M0_EXEC_REPORT_PATH.exists(), f"Missing {M0_EXEC_REPORT_PATH}"
     text = M0_EXEC_REPORT_PATH.read_text(encoding="utf-8")
-    assert not path_pat.search(text), "Absolute local path leaked into v2_1_m0_execution_report.md"
-    assert not _PRIV_PAT.search(text), "Private keyword leaked into v2_1_m0_execution_report.md"
+    assert not path_pat.search(text), "Absolute local path leaked into generalization_evaluation.md"
+    assert not _PRIV_PAT.search(text), "Private keyword leaked into generalization_evaluation.md"
 
     for marker in (
-        "Class A",
-        "Class C",
+        "配方差异",
+        "首位比例与共同槽位",
         "data/v3/manifest.json",
-        "reports/results_v3_m0_ortho_public.json",
-        "feat/v2.1-m0-human-audit-ortho",
+        "(results_v3_m0_ortho_public.json)",
+        "多重比较",
     ):
-        assert marker in text, f"Missing expected marker {marker!r} in v2_1_m0_execution_report.md"
+        assert marker in text, f"Missing expected marker {marker!r} in generalization_evaluation.md"
 
     if not HUMAN_REVIEW_LOG_PATH.exists():
         assert "automated_audit_only_pending_human_review" in text
@@ -670,7 +670,7 @@ def test_v3_m0_1_diag_artifacts_privacy_and_consistency() -> None:
 
     pub_text = M0_1_PUBLIC_PATH.read_text(encoding="utf-8")
     rep_text = M0_1_REPORT_PATH.read_text(encoding="utf-8")
-    for label, txt in (("results_v3_m0_1_diag_public.json", pub_text), ("v3_m0_1_anomaly_diagnosis.md", rep_text)):
+    for label, txt in (("results_v3_m0_1_diag_public.json", pub_text), ("seed_sensitivity.md", rep_text)):
         assert not path_pat.search(txt), f"Absolute local path leaked into {label}"
         assert not _PRIV_PAT.search(txt), f"Private keyword leaked into {label}"
 
@@ -709,10 +709,10 @@ def test_v3_m0_1_diag_artifacts_privacy_and_consistency() -> None:
     assert cons["strict_pass_flip_count"] == 2
     assert cons["seed2026_diff_count"] == 0
 
-    for marker in ("Class C", "seed2026", "未观察的独立盲测集", "0.632487", "-18.75 pp", "待验证假设", "48.61%", "67.36%"):
-        assert marker in rep_text, f"Missing expected marker {marker!r} in v3_m0_1_anomaly_diagnosis.md"
+    for marker in ("探索性诊断", "seed2026", "未观察的独立盲测集", "0.632487", "-18.75 pp", "待验证假设", "48.61%", "67.36%"):
+        assert marker in rep_text, f"Missing expected marker {marker!r} in seed_sensitivity.md"
     for forbidden in ("触发决策失稳", "唯一可追溯训练动力学差异", "过自信收敛"):
-        assert forbidden not in rep_text, f"Retracted over-claim {forbidden!r} still in v3_m0_1_anomaly_diagnosis.md"
+        assert forbidden not in rep_text, f"Retracted over-claim {forbidden!r} still in seed_sensitivity.md"
 
 
 @pytest.mark.requires_runs

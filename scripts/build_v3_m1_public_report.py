@@ -1,4 +1,4 @@
-"""Auto-render and byte-verify AUTO_TABLE blocks in reports/v3_m1_report.md from reports/results_v3_m1_public.json."""
+"""Auto-render and byte-verify AUTO_TABLE blocks in reports/causal_interventions.md from reports/results_v3_m1_public.json."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_JSON_PATH = REPO_ROOT / "reports" / "results_v3_m1_public.json"
-REPORT_MD_PATH = REPO_ROOT / "reports" / "v3_m1_report.md"
+REPORT_MD_PATH = REPO_ROOT / "reports" / "causal_interventions.md"
 
 
 def _fmt_pct(v: float | None) -> str:
@@ -187,27 +187,27 @@ def _replace_blocks(text: str, tables: dict[str, str]) -> str:
         i = out.find(start)
         j = out.find(end)
         if i == -1 or j == -1 or j < i:
-            raise ValueError(f"Missing AUTO_TABLE block markers for {name!r} in reports/v3_m1_report.md")
+            raise ValueError(f"Missing AUTO_TABLE block markers for {name!r} in reports/causal_interventions.md")
         out = out[: i + len(start)] + "\n" + content + "\n" + out[j:]
     return out
 
 
 def verify_v3_m1_report(root: Path) -> None:
     pub = json.loads((root / "reports" / "results_v3_m1_public.json").read_text(encoding="utf-8"))
-    report_path = root / "reports" / "v3_m1_report.md"
+    report_path = root / "reports" / "causal_interventions.md"
     current = report_path.read_text(encoding="utf-8")
     tables = render_m1_tables(pub)
     expected = _replace_blocks(current, tables)
     if current != expected:
         raise AssertionError(
-            "reports/v3_m1_report.md AUTO_TABLE blocks do not match reports/results_v3_m1_public.json; "
+            "reports/causal_interventions.md AUTO_TABLE blocks do not match reports/results_v3_m1_public.json; "
             "run scripts/build_v3_m1_public_report.py to regenerate."
         )
-    print(f"[OK] Verified all {len(tables)} AUTO_TABLE blocks in reports/v3_m1_report.md match public JSON.")
+    print(f"[OK] Verified all {len(tables)} AUTO_TABLE blocks in reports/causal_interventions.md match public JSON.")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Render or verify AUTO_TABLE blocks in reports/v3_m1_report.md.")
+    parser = argparse.ArgumentParser(description="Render or verify AUTO_TABLE blocks in reports/causal_interventions.md.")
     parser.add_argument("--verify-report", action="store_true", help="Verify existing report matches public JSON.")
     args = parser.parse_args()
     if args.verify_report:

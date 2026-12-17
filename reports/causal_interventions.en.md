@@ -1,18 +1,22 @@
-# ToolFit v3.0-M1 | How tool order changes action selection
+# Internal representations and causal interventions in tool calling
 
-[简体中文](v3_m1_report.md) · **English** · [ToolFit](../README.en.md)
+[简体中文](causal_interventions.md) · **English** · [ToolFit](../README.en.md)
+
+When moving a tool from second to first turns a clarification into a call, can a single change to the forward pass reverse that decision? Would the same change also make the model ask unnecessary questions on complete requests?
 
 For 1.5B Original, transferring one projected component of the same request’s position-2 residual restored clarification on 96.6% and 100.0% of position-flip cases across two seeds. Adding the average displacement indiscriminately also pushed valid calls toward clarification. **Recovery alone cannot identify a purely positional direction.**
 
-## Measurements and scope
+## What counts as recovery
 
-Tables and cases come from the [public snapshot](results_v3_m1_public.json). The [runner](../scripts/run_v3_m1_causal_subspace.py) selected layers, fitted directions and screened path senders on Dev, then evaluated on Test. The splits share zero groups. Earlier analysis of `test_main`, `natgen_ortho_v3` and `test_natgen_v2` informed the research questions, so none is an untouched blind test.
+The models are LoRA-tuned Qwen2.5-Instruct variants. In the [position study](positional_shortcuts.en.md), Original saw targets for incomplete requests only in even slots. PosOnly changed the order alone. Balanced resampled by domain and slot. A donor supplies an activation and a recipient receives the edit.
+
+Layer selection, direction fitting and sender selection used Dev only. Dev and Test share no groups. Earlier behavioral analyses already examined Test, so these results explain an observed failure and cannot serve as a fresh blind evaluation.
 
 In the [implementation](../src/toolfit/causal_subspace.py), `tokenize_action_prefix` finds the prediction position for the first action token. `logits_3way_to_metrics` selects the largest logit among call, clarify and unavailable. Passing means selecting clarify for missing arguments or call for complete requests. This excludes full generation, argument validation and group scoring. With $M=z_{clarify}-z_{call}$ and $\Delta M=M_{after}-M_{before}$, unavailable can still win when $M>0$.
 
 `assign_cohorts` groups missing-argument outcomes at positions 1 and 2 as fail/pass (pos_flip), pass/pass (stably_correct), fail/fail (always_fail) or pass/fail (other_flip). `summarize_cohort_intervention` divides recoveries by baseline failures and regressions by baseline passes. Net gain is the pass-rate difference. NormR divides the mean margin shift by the target-minus-original mean margin and may exceed 1. Dashes indicate missing results or an undefined denominator.
 
-## M1.1 | Separating donor position and action
+## Separating donor position and action
 
 The recipient stays at missing_arg(pos_1). Replace the decision residual at the chosen layer and recompute downstream layers with `forward_from_layer`. A and B denote margins after using callable donors in slots 1 and 2. C and D use missing-argument donors in those slots. Same-item C is the identity control. `build_cross_sample_derangement` excludes donors from the same domain or swap block.
 
@@ -68,7 +72,7 @@ These examples from `core_models.smix_orig_seed17.case_studies` illustrate behav
 - **B can succeed.** Library case `test_ood_blk_004_gb` started at 0 without a clear win for clarify. Both B (+2.125) and D (+6.875) succeeded.
 - **The same donor can hurt.** The callable build example started at −11.375. B kept it at −4.5 while D moved it to +2.625, losing the correct call.
 
-## M1.2 | Subspace replacement and additive steering
+## Subspace replacement and additive steering
 
 `fit_subspace_bases` normalizes the mean of paired Dev differences $d_i=h_{i,2}-h_{i,1}$ for the one-dimensional direction. Centered PCA uses $d_i-\bar d$, while the uncentered variant retains the common displacement. QR decomposition supplies equal-rank random orthogonal controls. For orthonormal columns of $U$, `project_subspace_patch` computes
 
@@ -105,7 +109,7 @@ Projection requires a Test donor. Additive steering uses only the Dev mean, addi
 
 Across 10 split halves in `compute_dev_split_half_stability`, mean-direction cosine similarity averaged 0.987 and 0.994. Centered PC1 averaged 0.411 and 0.760 in absolute cosine and recovered 35.2% and 60.7% of flips. Random bases yielded little gain. The common shift was more stable than the leading centered variation. At strength 1.0, callable regression reached 39.8% and 17.7%. At 1.5 both reached 100%, limiting general use.
 
-## M1.3 | Total component effects and direct paths
+## Total component effects and direct paths
 
 Using missing-argument position 2 as donor, compare two effects of each head or MLP output difference $\delta$. Total permits downstream responses. `direct_to_logits_patch` adds only $\delta$ to the final residual before normalization and vocabulary projection. For senders selected on Dev, `sender_to_receiver_1hop_patch` transmits only the specified receiver response to the readout, excluding the direct sender edge. `spearman_rank_corr` compares component rankings.
 
@@ -118,7 +122,7 @@ Using missing-argument position 2 as donor, compare two effects of each head or 
 
 Both correlations were about 0.40. L22.H5 had negative total effect, L18.H3 and L21.H11 positive effects, and all three small direct effects. One-hop probes implicated attention receivers in L23 or L26. L27.MLP showed equal effects, consistent with no subsequent decoder block. The results support indirect influence without proving unique paths or linear additivity.
 
-## M1.4 | Five Balanced seeds and the seed 2026 anomaly
+## Five Balanced seeds and the seed 2026 anomaly
 
 The Logit Lens in `extract_dec_pos_cache` applies final normalization and vocabulary projection at each depth. Here L0 is the input and L28 the final output, offset by one from zero-based component labels. Means cover paired missing-argument items in `natgen_ortho_v3` for all seeds.
 
@@ -134,14 +138,19 @@ The Logit Lens in `extract_dec_pos_cache` applies final normalization and vocabu
 
 Seed 2026 fell from +1.90 at L20, within the other seeds’ range, to −3.02 at L24. At L28 it recovered only to +0.23 versus +3.07 to +5.99 elsewhere. Seed 17 also went negative at L24 before reaching +3.07. A temporary dip is insufficient to explain failure.
 
-**Class C.** At Dev-selected L17, a 1.5× shift recovered 10 of 72 position-1 cases with zero regressions. Three-way accuracy rose from 52.8% to 66.7%. Both measurements use first-token decisions and cannot be combined with M0.1 greedy generation. This seed was selected after observing the anomaly. Cross-seed benefit and call safety remain unverified.
+**Exploratory intervention.** At Dev-selected L17, a 1.5× shift recovered 10 of 72 position-1 cases with zero regressions. Three-way accuracy rose from 52.8% to 66.7%. Both measurements use first-token decisions and cannot be compared directly with full greedy generation in the [seed study](seed_sensitivity.en.md). This seed was selected after observing the anomaly. Cross-seed benefit and call safety remain unverified.
 
-## Validation, compute and limits
+## What remains unresolved
+
+- Same-item, deranged, reverse and random-basis controls support a position-related displacement affecting action choice. Side effects show overlap with clarification. Downstream attention can mediate large total effects.
+- Late readouts as an explanation for seed 2026 and transfer across models remain open. Most interventions use one or two seeds. Generalization to other tasks, training distributions and end-to-end tool use is untested.
+
+## Reproduction and numerical precision
+
+[Public results](results_v3_m1_public.json) · [Experiment code](../scripts/run_v3_m1_causal_subspace.py) · [Seed analysis](seed_sensitivity.en.md)
+
+`python scripts/build_v3_m1_public_report.py --verify-report`
 
 [CPU tests](../tests/test_v3_m1_causal_subspace.py) cover full-rank donor recovery, mean versus centered directions, factorial decomposition, identity controls, synthetic direct and total effects, split isolation, derangements, cohorts, continuous bootstrap and rank correlation. Public checks cover privacy, tables and figures. Local checks recompute summaries from cached data.
 
 The snapshot records adapter SHA-256 hashes. The frozen-model experiments took 17,177 GPU seconds. BF16 KV caching at L14 differed from full forward passes by at most 0.125 both with and without intervention, below tolerance 0.15. Small identity-patch drift matters near ties.
-
-- **Class A.** Counts, margins, intervals and rates are traceable. Original had 88 and 89 flips but only 6 and 7 stable passes, so a few changes can strongly affect percentages.
-- **Class B.** Same-item, deranged, reverse and random-basis controls support a position-related displacement affecting action choice. Side effects show overlap with clarification. Downstream attention can mediate large total effects.
-- **Class C.** Late readouts as an explanation for seed 2026 and transfer across models remain open. Most interventions use one or two seeds. Generalization to other tasks, training distributions and end-to-end tool use is untested.

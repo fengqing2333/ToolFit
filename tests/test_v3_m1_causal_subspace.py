@@ -29,7 +29,7 @@ from toolfit.stats import ClusterSpec
 REPO_ROOT = Path(__file__).resolve().parents[1]
 M1_SUMMARY_PATH = REPO_ROOT / "runs" / "v3_m1_causal" / "v3_m1_summary.json"
 M1_PUBLIC_PATH = REPO_ROOT / "reports" / "results_v3_m1_public.json"
-M1_REPORT_PATH = REPO_ROOT / "reports" / "v3_m1_report.md"
+M1_REPORT_PATH = REPO_ROOT / "reports" / "causal_interventions.md"
 
 _PRIV_PAT = re.compile(
     r"(?<![A-Za-z0-9_])(?:PROJECT\.md|PLAN\.md)|启动提示词|EvalFlow|企业研发|求职|实习|简历|ecnu",
@@ -237,7 +237,7 @@ def test_v3_m1_public_artifacts_privacy_and_consistency() -> None:
 
     pub_text = M1_PUBLIC_PATH.read_text(encoding="utf-8")
     rep_text = M1_REPORT_PATH.read_text(encoding="utf-8")
-    for label, txt in (("results_v3_m1_public.json", pub_text), ("v3_m1_report.md", rep_text)):
+    for label, txt in (("results_v3_m1_public.json", pub_text), ("causal_interventions.md", rep_text)):
         assert not path_pat.search(txt), f"Absolute local path leaked into {label}"
         assert not _PRIV_PAT.search(txt), f"Private keyword leaked into {label}"
 

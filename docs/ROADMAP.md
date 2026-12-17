@@ -93,7 +93,7 @@ ToolFit/
 | **核心目标** | 回答主问题：相同监督答案与更新次数下，S1 与 S2 在主测（60 域内 + 40 跨域）与双缺挑战上的决策差异及统计边界 | 检验 v1 结论是否稳健：是否依赖工具名/位置记忆、数据抽样、`X/Y/Z` 混合比例，以及与更大基座/加权监督的对照 |
 | **数据范围** | S1(360)、S2(360)、Dev(40 组/120 条)、Test(100 组/300 条)、双缺挑战(100 条)，冻结后不可变 | **冻结 v1 主测集不变**；新增匿名重命名/置乱/强干扰压力测试副本、`X/Y/Z` 角色轮换与 `S-Mix` 配方子集 |
 | **训练/推理规模** | 6 神经配置（`Base normal/strong` + `S1(17,42)` + `S2(17,42)`）+ 规则/词面基线，约 1.5–5.5h GPU | 压力副本推理 + 轮换/混合/缩放 LoRA 复验 + 按 v1 诊断选做 `3B` 零样本或决策 token 加权消融 |
-| **终期交付** | `reports/v1_report.md`、完整可复算预测与日志、本地里程碑标签 `v1.0.0` | `reports/v2_report.md`、`scripts/recompute_all.py` 综合复核、本地里程碑标签 `v2.0.0` |
+| **终期交付** | `reports/supervision_design.md`、完整可复算预测与日志、本地里程碑标签 `v1.0.0` | `reports/positional_shortcuts.md`、`scripts/recompute_all.py` 综合复核、本地里程碑标签 `v2.0.0` |
 
 ---
 
@@ -106,7 +106,7 @@ ToolFit/
 | **v1-M2** 全量数据与冻结（6–9h） | `feat/v1-m2-dataset-freeze` | 实现 3 训练域（各 6 工具）+ 2 跨域数据生成、360 池切分 `X/Y/Z`、S1/S2 配对、跨集查重与泄漏审计、生成 `data/manifest.json` | 1) 跨集精确/去实体/近重复检查结果为 **0 泄漏**；<br>2) 全部 360 对 `(S1_i, S2_i)` 监督 `label_ids` 逐 token **100% 一致**；<br>3) Test 50 个互换块 **100% 逐块人工复核**，Train 分层抽查 $\ge 20\%$ 无系统性错误；记录 SHA256 哈希冻结。 |
 | **v1-M3** 训练验证与测速（3–5h） | `feat/v1-m3-trainer-verify` | 实现 `train.py`（显式 PyTorch + PEFT LoRA, `q/k/v/o`, `r=8, \alpha=16`）；完成小样本过拟合、梯度/权重差/重载/`disable_adapter` 验证；实测 10 步吞吐与显存峰值，在 Dev 上锁定配置 | 1) 至少一层 LoRA 梯度有限非零、冻结原权重改变量严格为 0、`disable_adapter()` 恢复基座 logits 误差 $< 10^{-5}$；<br>2) 保存/重载后固定输入推理结果与 logits 完全一致；<br>3) 峰值显存安全位于可用显存内，无截断样本，正式配置与真实耗时预算写入冻结配置。 |
 | **v1-M4** 正式对照实验（2–3h + GPU 1.5–5.5h） | `feat/v1-m4-experiments` | 从同一干净基座串行运行并完成全量评测：`Base(normal)`、`Base(strong)`、`S1(seed 17, 42)`、`S2(seed 17, 42)` 及规则/词面基线 | 1) 4 次训练日志完整保存（含每步 loss、action-token loss、梯度范数、显存、耗时、适配器校验值）；<br>2) 6 个神经模型配置 $\times$ 520 题（Dev 120 + Test 300 + 双缺 100）逐条对齐，无静默缺失或覆盖；<br>3) 所有原始未修改响应均落地 JSONL。 |
-| **v1-M5** 统计归因与 v1 交付（3–5h） | `feat/v1-m5-report-v1` | 实现 `stats.py`；重算主表（整组通过率 + 4 类诊断 + 6 层归因）；执行 10,000 次域分层簇级配对 Bootstrap；撰写 `reports/v1_report.md` | 1) 由原始预测 JSONL 一键重算所有表内数字，且严格满足 `修对 - 改坏 == 净增通过组数`；<br>2) 报告显式包含 95% CI、两种子一致性、正/负案例原文与完整适用边界声明；<br>3) 合入 `main` 后打本地标签 `v1.0.0`，无缓存/权重/私有文件入库。 |
+| **v1-M5** 统计归因与 v1 交付（3–5h） | `feat/v1-m5-report-v1` | 实现 `stats.py`；重算主表（整组通过率 + 4 类诊断 + 6 层归因）；执行 10,000 次域分层簇级配对 Bootstrap；撰写 `reports/supervision_design.md` | 1) 由原始预测 JSONL 一键重算所有表内数字，且严格满足 `修对 - 改坏 == 净增通过组数`；<br>2) 报告显式包含 95% CI、两种子一致性、正/负案例原文与完整适用边界声明；<br>3) 合入 `main` 后打本地标签 `v1.0.0`，无缓存/权重/私有文件入库。 |
 
 ---
 
@@ -117,7 +117,7 @@ ToolFit/
 | **v2-M1** 反记忆与压力测试 | `feat/v2-m1-robustness-stress` | 在不改动 v1 主测集的前提下构建 3 套诊断副本：工具匿名重命名（`tool_1..tool_5`）、3 组随机工具顺序置换、高混淆近义干扰工具副本，评测 v1 全部模型 | 1) v1 主测集文件 SHA256 保持零变化；<br>2) 完整输出并对比 S1/S2 的工具名敏感度（Tool-Name Drop）、顺序翻转率（Order Flip Rate）与强干扰误调率。 |
 | **v2-M2** 抽样轮换与配方消融 | `feat/v2-m2-rotation-ablation` | 执行 `X/Y/Z` 角色轮换复验（排除单次抽样运气）；新增 `S-Mix`（50% S1 + 50% S2）混合配方与 `120 / 240 / 360` 数据规模曲线 | 1) 新增对比实验全部保持逐对 `target_token_ids` 100% 一致与相同优化步数；<br>2) 给出 S1、S2、`S-Mix` 的学习曲线与配对 Bootstrap 对比结论。 |
 | **v2-M3** 尺度对照或决策加权 | `feat/v2-m3-model-or-method` | 依 v1 诊断结果二选一（或主选路径 A）：<br>- **路径 A（默认）**：`Qwen2.5-3B-Instruct` 零样本（normal/strong）推理对比“更大模型免微调 vs. 1.5B SFT”性价比；<br>- **路径 B（若 v1 显示 action loss 被格式淹没）**：决策关键 token 加权交叉熵微调消融 | 1) 评测协议与 v1 严格同题同判分器，不修改测试集；<br>2) 明确给出边际收益、显存/时延代价与适用条件。 |
-| **v2-M4** 综合报告与 v2 发布 | `feat/v2-m4-report-v2` | 整合 v1+v2 全量实验，撰写 `reports/v2_report.md` 与 `scripts/recompute_all.py` 一键复算脚本 | 1) `recompute_all.py` 从原始产物全量复算零误差；<br>2) 全套 `pytest` 通过；<br>3) 仓库卫生与隐私边界审计全过，合入 `main` 后打本地标签 `v2.0.0`。 |
+| **v2-M4** 综合报告与 v2 发布 | `feat/v2-m4-report-v2` | 整合 v1+v2 全量实验，撰写 `reports/positional_shortcuts.md` 与 `scripts/recompute_all.py` 一键复算脚本 | 1) `recompute_all.py` 从原始产物全量复算零误差；<br>2) 全套 `pytest` 通过；<br>3) 仓库卫生与隐私边界审计全过，合入 `main` 后打本地标签 `v2.0.0`。 |
 
 ---
 

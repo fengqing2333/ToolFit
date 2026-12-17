@@ -1,4 +1,4 @@
-"""Strict consistency tests between reports/results_v2_public.json, reports/v2_report.md, README.md, figures, and raw runs/."""
+"""Strict consistency tests between reports/results_v2_public.json, reports/positional_shortcuts.md, README.md, figures, and raw runs/."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_JSON = REPO_ROOT / "reports" / "results_v2_public.json"
-V2_REPORT = REPO_ROOT / "reports" / "v2_report.md"
+V2_REPORT = REPO_ROOT / "reports" / "positional_shortcuts.md"
 README = REPO_ROOT / "README.md"
 FULL_NATGEN_PACKET = REPO_ROOT / "docs" / "natgen_v2_full_review_packet.md"
 
@@ -61,13 +61,13 @@ def test_public_bootstraps_recompute_without_runs() -> None:
 
 
 def test_v2_report_auto_tables_exact_match_and_key_prose_numbers() -> None:
-    """All 9 auto-rendered tables in reports/v2_report.md match results_v2_public.json byte-for-byte, and key audited numbers agree."""
+    """All 9 auto-rendered tables in reports/positional_shortcuts.md match results_v2_public.json byte-for-byte, and key audited numbers agree."""
     mod = _load_builder_mod()
     snap = json.loads(PUBLIC_JSON.read_text(encoding="utf-8"))
     tables = mod.render_all_auto_tables(snap)
     report_text = V2_REPORT.read_text(encoding="utf-8")
     expected = mod.inject_auto_tables(report_text, tables)
-    assert report_text == expected, "reports/v2_report.md auto-tables are out of sync with results_v2_public.json"
+    assert report_text == expected, "reports/positional_shortcuts.md auto-tables are out of sync with results_v2_public.json"
 
     # Spot-check all P7.1 external-audit fixed numbers directly against snapshot
     by_base = {(r["scale"], r["config"]): r for r in snap["base_and_prompting"]}

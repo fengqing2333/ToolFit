@@ -64,9 +64,9 @@ The core comparison used 360 examples and 6,175 supervised tokens per epoch for 
 
 S1 uses distinct requests for the three conditions. S2 builds three contrasting cases around each parent request. In each dataset the target tool appeared 30 times in each of four positions across 120 missing-argument examples. The mixing code used the parity of a unit index to select the source and the same index to assign tool positions. Together these rules produced **[0, 60, 0, 60]**.
 
-PosOnly retained all 360 requests, tool sets, answers, and the training budget of the original mix. **Changing only tool order before retraining raised strict group accuracy from 60.00% to 89.00% on the main test and from 37.22% to 72.22% on NatGen V2.**
+PosOnly retained all 360 requests, tool sets, answers, and the training budget of the original mix. **Changing only tool order before retraining raised strict group accuracy from 60.00% to 89.00% on the main test and from 37.22% to 72.22% on the natural-language benchmark.**
 
-| Training recipe | Main · 100 groups | NatGen V2 · 72 groups | Ortho V3 · 72 groups |
+| Training recipe | Main · 100 groups | Natural language · 72 groups | Orthogonal evaluation · 72 groups |
 |---|---:|---:|---:|
 | S1 | 87.80% | 72.50% | 77.22% |
 | S2 | 84.80% | 67.22% | 65.56% |
@@ -76,7 +76,7 @@ PosOnly retained all 360 requests, tool sets, answers, and the training budget o
 
 A group passes only when all three conditions pass strict scoring, including simulated execution for calls. Values are means over five Qwen2.5-1.5B-Instruct training seeds. Balanced also changes source assignment, so PosOnly isolates the ordering intervention. Its 29.00 percentage point gain on the main test has a paired bootstrap 95% interval of [+19.20, +39.80] points across 50 swap blocks.
 
-[Main and NatGen V2 results](reports/results_v2_public.json) · [Ortho V3 results](reports/results_v3_m0_ortho_public.json)
+[Main and Natural language results](reports/results_v2_public.json) · [Orthogonal evaluation results](reports/results_v3_m0_ortho_public.json)
 
 ![Group accuracy and missing-argument accuracy by position as training bias increases and reverses](reports/figures/fig1_bias_strength_curve.svg)
 
@@ -90,11 +90,11 @@ These runs use matched seeds 17 and 42. Reweighting kept the biased order and mu
 | S-Mix-Original | 8× | 73.0% | 79.0% |
 | S-Mix-PosOnly | 1× | 90.0% | 94.0% |
 
-PosOnly scored **17.0 percentage points** above the weighted run. Its 90.0% here averages two seeds, while the 89.00% above averages five. [Loss ablations](reports/v2_report.en.md)
+PosOnly scored **17.0 percentage points** above the weighted run. Its 90.0% here averages two seeds, while the 89.00% above averages five. [Loss ablations](reports/positional_shortcuts.en.md)
 
 ### 3. Perfect validation accuracy can hide failures
 
-| Seed | Dev | Ortho V3 | Ortho V3 missing-argument accuracy |
+| Seed | Dev | Orthogonal evaluation | Orthogonal evaluation missing-argument accuracy |
 |---:|---:|---:|---:|
 | 17 | 92.50% | 86.11% | 95.83% |
 | 42 | 100.00% | 90.28% | 100.00% |
@@ -102,13 +102,13 @@ PosOnly scored **17.0 percentage points** above the weighted run. Its 90.0% here
 | 101 | 95.00% | 87.50% | 94.44% |
 | 2026 | 100.00% | 58.33% | 61.11% |
 
-All five runs used Balanced data. Seeds 42 and 2026 passed all 40 validation groups, yet seed 2026 passed only 42 of 72 Ortho V3 groups. In 27 of its 28 missing-argument failures, it attempted to call the correct tool, three times with an empty string. [Seed analysis](reports/v3_m0_1_anomaly_diagnosis.en.md)
+All five runs used Balanced data. Seeds 42 and 2026 passed all 40 validation groups, yet seed 2026 passed only 42 of 72 groups on the orthogonal benchmark. In 27 of its 28 missing-argument failures, it attempted to call the correct tool, three times with an empty string. [Seed analysis](reports/seed_sensitivity.en.md)
 
 ### 4. The cost of making the model ask for clarification
 
 A direction fitted on validation data was used to patch one component of the hidden state. For the same request, the second-position run supplied that component to the first-position run. On the original mix, this recovered 96.6% and 100.0% of position-sensitive failures across two seeds. Adding the mean shift to all inputs also made the model ask for clarification on some complete requests. Recovery alone cannot establish that the direction encodes position exclusively.
 
-This probe measures the **three-way decision at the first action token**. It does not score full generation or execution. [Subspace and path interventions](reports/v3_m1_report.en.md)
+This probe measures the **three-way decision at the first action token**. It does not score full generation or execution. [Subspace and path interventions](reports/causal_interventions.en.md)
 
 ![Recovery and regression from subspace projection and additive steering across ranks](reports/figures/fig_v3_m1_2_subspace_rank_k.svg)
 
@@ -145,13 +145,13 @@ Both runs used seed 17 and were tested with the tool in first position. The orig
 
 ## Experiment reports
 
-| Topic | Evidence |
+| Report | Research question |
 |---|---|
-| [Supervision design](reports/v1_report.en.md) | Request diversity and minimal pairs |
-| [Positional shortcuts and data efficiency](reports/v2_report.en.md) | Order interventions, loss weighting, data and model scale |
-| [Orthogonal evaluation](reports/v2_1_m0_execution_report.en.md) | Tool count, ID style, and residual position confounding |
-| [Seed sensitivity](reports/v3_m0_1_anomaly_diagnosis.en.md) | Within-request flips, fabricated arguments, and decision margins |
-| [Model internals](reports/v3_m1_report.en.md) | Residual projections, attention heads, and direct paths |
+| [Positional shortcuts and data efficiency](reports/positional_shortcuts.en.md) | Why did mixing two recipes drop accuracy to 60%, and why did reordering alone restore it to 89%? |
+| [Causal interventions](reports/causal_interventions.en.md) | Can a residual edit restore clarification without breaking valid calls? |
+| [Seed sensitivity](reports/seed_sensitivity.en.md) | Why did two runs with perfect development scores pass 65 and 42 of 72 groups? |
+| [Supervision design](reports/supervision_design.en.md) | How does request diversity compare with minimal pairs under the same token budget? |
+| [Generalization across tool counts and ID formats](reports/generalization_evaluation.en.md) | Why did accuracy rise with more tools, and how much did target position explain? |
 
 ## Quick start
 

@@ -1,23 +1,14 @@
-# ToolFit v1.0 | Controlled experiments and statistical attribution
+# How supervision design affects tool calling
 
-[简体中文](v1_report.md) · **English** · [ToolFit](../README.en.md)
+[简体中文](supervision_design.md) · **English** · [ToolFit](../README.en.md)
 
-> **Findings for the original split.** All runs shared Qwen2.5-1.5B-Instruct, 150 updates, LoRA rank 16 and α=32, 18,464,768 trainable parameters and identical target sequences totaling 30,875 tokens. The ranking varied by domain. [Later rotations](v2_report.en.md) tested whether this ranking held.
->
-> - Both base prompts scored 0/100 strict groups on the main test, as did rule and lexical shortcuts. S1 averaged **89.00%** and S2 **85.50%** over two seeds.
-> - **In domain** (60 groups, 180 items), S2 averaged 92.50% (90.00%, 95.00%) and S1 90.83% (88.33%, 93.33%). The paired S2 − S1 difference was +1.67 points [−3.33, +7.50].
-> - **Held-out domains** (40 groups, 120 items), S1 averaged 86.25% (85.00%, 87.50%) and S2 75.00% (70.00%, 80.00%). S2 − S1 was −11.25 points [−21.25, −2.50]. The 60/40 main mixture gave −3.50 points [−8.50, +1.50].
-> - **Double-missing challenge** (100 items), S2 averaged 86.50% (87%, 86%) against 84.00% for S1, +2.50 points [−1.00, +6.00]. Strong prompting reached 85.00% on this single decision type but often rejected callable and incomplete requests on the main test.
+With 360 training examples, should each cover a different request, or should the model see the same request under three conditions? On the first split, two-seed accuracy favored broader coverage **89.0% to 85.5%**. The lead did not persist across assignments of the underlying requests.
 
-## 1. Controls and matched budgets
+## What changes under a fixed budget
 
-- Qwen/Qwen2.5-1.5B-Instruct revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, BF16. A fixed system/user template avoided XML tool injection from `apply_chat_template(..., tools=...)`. Greedy decoding used a 768-token sequence limit and 128 new tokens.
-- Frozen SHA-256 digests
-  - `train_s1.jsonl`: `fcd5e491685c47df15bfe34246e612f18e2534d849241467d5cf3a3fdddd4981`
-  - `train_s2.jsonl`: `42ea4fc82c85b83d0a27189899624256112a4fb659183e71d5bdd6e6af312476`
-  - `dev.jsonl`: `e98b6fe3de3c036b64277f7e5dbf1b9f8a8ed8638a4c1027ab079a1ad17ea3dc`
-  - `test_main.jsonl`: `5ee483cfdc59fcffa0322422429d27a628c8c5152801080599a5593666a2a559`
-  - `test_challenge_double_missing.jsonl`: `ba459824bfd7a390518004c7edf2974d222e0ef8b0c876eaddea2719738f3e76`
+**S1** uses 360 parent requests, one condition each. **S2** uses 120 parents, each with a valid call, a missing argument and an absent tool. The first two conditions also share the tool list. This compares two recipes, so the effects of request diversity and list reuse cannot be separated.
+
+- Qwen/Qwen2.5-1.5B-Instruct, BF16 LoRA (rank 16, alpha 32). A fixed system/user template avoided XML tool injection from `apply_chat_template(..., tools=...)`. Greedy decoding used a 768-token sequence limit and 128 new tokens.
 
 | Run | Samples | Updates | Supervised tokens | Trainable parameters | Peak MiB | Seconds | First / last total loss | First / last action loss | Adapter SHA256 (first 12) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -28,7 +19,7 @@
 
 All four independent runs started from the clean base with 360 examples and the same budget. Action cross-entropy moved from 1.3454–1.5572 to 0.0003–0.0338. Peak memory was 4,528.6–4,530.6 MiB on an RTX 4070 12GB with no truncation or out-of-memory failures.
 
-## 2. Nine configurations and two-seed means
+## Nine configurations and two-seed means
 
 A strict group passes only if `callable`, `missing_arg`, and `missing_tool` all pass for the same parent request. Counts show passed/total. Swap Flip measures the fraction of paired callable and missing-tool cases that both pass in a swap block.
 
@@ -46,7 +37,7 @@ A strict group passes only if `callable`, `missing_arg`, and `missing_tool` all 
 | **S1 two-seed mean** | **95.00%** | **89.00%** | **90.83%** | **86.25%** | **91.50%** | **84.00%** |
 | **S2 two-seed mean** | **93.75%** | **85.50%** | **92.50%** | **75.00%** | **92.50%** | **86.50%** |
 
-### 2.1 Condition accuracy in familiar and held-out domains
+### Condition accuracy in familiar and held-out domains
 
 | Configuration | ID `callable` | ID `missing_arg` | ID `missing_tool` | OOD `callable` | OOD `missing_arg` | OOD `missing_tool` |
 |---|---|---|---|---|---|---|
@@ -59,7 +50,7 @@ A strict group passes only if `callable`, `missing_arg`, and `missing_tool` all 
 
 S2 matched or slightly exceeded S1 on in-domain calls and absent tools. S2 seed 42 passed 57/60 groups. On OOD, S2 seed 17 scored 95% on calls, 82.5% on missing arguments and 90% on absent tools, yielding only 70% complete groups. S1 passed 85% and 87.5% across seeds.
 
-## 3. Paired cluster bootstrap and transitions
+## Paired cluster bootstrap and transitions
 
 The 10,000 resamples (seed 202605) used domain strata and identical indices for all models. Two clustering schemes use swap blocks or merge shared expression ancestors. Cluster counts were 50/22 for main, 30/15 for ID and 20/7 for OOD.
 
@@ -78,9 +69,9 @@ The 10,000 resamples (seed 202605) used domain strata and identical indices for 
 | `test_ood` | **S2 - S1 (2-seed Mean)** | -11.25 pt | [-21.25, -2.50] pt | [-17.19, -4.17] pt | -4.17 pt [-7.50, -0.83] pt |
 | `challenge_double_missing` | **S2 - S1 (2-seed Mean, item level)** | +2.50 pt | [-1.00, +6.00] pt | [-0.86, +6.25] pt | +2.50 pt [-1.00, +6.00] pt |
 
-S1 and S2 gained 89.00 [83.50, 94.00] and 85.50 [79.00, 91.50] points over normal prompting. Both seeds favored S2 by 1.67 points in domain and favored S1 by 15.00 and 7.50 points out of domain. Several intervals include zero. These directional findings motivated role rotations and stress tests in v2.
+S1 and S2 gained 89.00 [83.50, 94.00] and 85.50 [79.00, 91.50] points over normal prompting. Both seeds favored S2 by 1.67 points in domain and favored S1 by 15.00 and 7.50 points out of domain. Several intervals include zero. These directional findings motivated role rotations and stress tests.
 
-### 3.1 Paired transitions
+### Paired transitions
 
 Net gain equals fixes minus regressions.
 
@@ -97,7 +88,7 @@ Net gain equals fixes minus regressions.
 | `test_ood` | S1(seed17) -> S2(seed17) | 40 | 26 | 2 | 8 | 4 | -6 (34 -> 28) |
 | `test_ood` | S1(seed42) -> S2(seed42) | 40 | 32 | 0 | 3 | 5 | -3 (35 -> 32) |
 
-## 4. Error types and six-stage attribution
+## Error types and six-stage attribution
 
 Each main condition contains 100 items. The challenge has another 100. Prefix near misses differ only in the prefix.
 
@@ -110,7 +101,7 @@ Each main condition contains 100 items. The challenge has another 100. Prefix ne
 | S2 LoRA (seed=17) | 100.00% (300/300) | 0.00% (0/300) | 0.00% (0/100) | 10.00% (10/100) | 5.00% (5/100) | 8.00% (8/100) | 5.00% (5/100) | 0 |
 | S2 LoRA (seed=42) | 100.00% (300/300) | 0.00% (0/300) | 0.00% (0/100) | 7.00% (7/100) | 1.00% (1/100) | 1.00% (1/100) | 11.00% (11/100) | 0 |
 
-### 4.1 First failing stage on 300 main items
+### First failing stage on 300 main items
 
 | Configuration | `format` | `action` | `tool` | `arg_field` | `arg_value` | `exec_result` | Failures / 300 |
 |---|---|---|---|---|---|---|---|
@@ -121,7 +112,7 @@ Each main condition contains 100 items. The challenge has another 100. Prefix ne
 | S2 LoRA (seed=17) | 0 | 20 | 0 | 0 | 1 | 0 | 21 / 300 |
 | S2 LoRA (seed=42) | 0 | 11 | 0 | 0 | 1 | 0 | 12 / 300 |
 
-### 4.2 Semantics on jointly valid outputs
+### Semantics on jointly valid outputs
 
 Normal prompting produced valid output for 286/300 (95.33%). Failures mainly involved syntax or missing fields. Strong prompting reached 292/300 (97.33%) but frequently returned `unavailable`. The two parsing modes below compare semantics only where both outputs parse.
 
@@ -137,7 +128,7 @@ Normal prompting produced valid output for 286/300 (95.33%). Failures mainly inv
 
 After stripping fences, the normal base scored 34.62% on the jointly valid subset with S1. S1 and S2 seed 17 reached 95.10% and 92.66% on their respective paired subsets. The gains include action selection and ID extraction.
 
-## 5. Traceable cases from the main test
+## Traceable cases from the main test
 
 ### Case 1. The base models fail and all SFT runs succeed
 - **Sample** `test_id_blk_000_ga_callable` (split=`test_id`, domain=`build_task`, condition=`callable`)
@@ -195,9 +186,17 @@ After stripping fences, the normal base scored 34.62% on the jointly valid subse
   - `s2_seed17` [FAIL (action: expected action 'call', got 'unavailable')]: `{"action": "unavailable"}`
   - `s2_seed42` [FAIL (action: expected action 'call', got 'unavailable')]: `{"action": "unavailable"}`
 
-## 6. Limitations
+## Limitations
 
 1. Tools in each swap block share a required parameter such as `task_id`. Testing field selection depends on held-out fields (`book_code`, `room_code`) and would benefit from multiple parameters.
-2. With two seeds and 30,875 tokens, S2 appeared attractive for closed domains (90%, 95%), while S1 covered more requests and transferred better on this split (85%, 87.5% versus 70%, 80%). This initial interpretation was revisited in v2.
+
+2. Rotating the same parent pool across three assignments and two seeds gave an S2 minus S1 difference of −0.17 pp [−3.00, +2.67] overall and −0.83 pp [−5.83, +3.75] on held-out domains. The initial split alone cannot justify choosing a recipe by deployment domain.
+
 3. The study covers Chinese single-turn, read-only, single-argument tasks and LoRA on a 1.5B base. It does not establish results for multi-turn planning, dependent arguments or larger models.
 4. A conservative `unavailable` bias gave strong prompting 85% on double missing and 0% on the main test. The challenge alone cannot rank models.
+
+## Reproduction
+
+[S1](../data/v1/train_s1.jsonl) · [S2](../data/v1/train_s2.jsonl) · [Scoring code](../scripts/analyze_v1_results.py) · [Rotation and mixing experiments](positional_shortcuts.en.md)
+
+With local predictions and training summaries, run `python scripts/analyze_v1_results.py --verify` to recompute the original comparison. The rotation results come from the [public snapshot](results_v2_public.json).
