@@ -1,29 +1,34 @@
+<div align="center">
+
 # ToolFit
 
 **Data Quality, Positional Shortcuts, and Post-Training Robustness in Chinese Tool Calling**
 
-[简体中文](README.md) · English · [Research reports](#research-reports) · [Reproducibility](docs/REPRODUCIBILITY.md)
+[简体中文](README.md) · English · [Findings](#key-findings) · [Methods](#experimental-methods) · [Reports](#research-reports)
 
-## Why does a model pick the right tool and invent its argument?
+`Qwen2.5` · `LoRA` · `SFT` · `Mechanistic Interpretability` · `PyTorch`
 
-> 刚切换第 7 个窗口，这个编译作业究竟卡住了还是已经走完流程？
->
-> I just switched to window 7. Is this build stuck, or has it finished?
+</div>
 
-The user never supplied a build ID. A fine-tuned Qwen2.5-1.5B selected the correct tool but used the window number as the build ID. With the weights and request fixed, moving the target tool from first to second made the model ask for the missing ID.
+## Overview
 
-| Target position | Model output |
-|---|---|
-| First | `{"action": "call", "tool": "get_build_status", "arguments": {"task_id": "7"}}` |
-| Second | `{"action": "clarify", "field": "task_id"}` |
-
-[Source sample](data/v1/test_main.jsonl) · `test_id_blk_000_ga_missing_arg` · S-Mix-Original, seed 17
+**Why does a model pick the right tool and invent its argument?** In a build query, a model took the window number 7 as a build ID. Moving the same tool from first to second made it ask for the ID instead.
 
 ToolFit uses original Chinese simulations to study three decisions. A model should call a tool when the request is complete (`call`), ask for a missing argument (`clarify`), or report that the required tool is absent (`unavailable`).
 
-What shortcuts can training data introduce? How does changing tool order compare with reweighting the loss? Do the gains hold across training seeds and new scenarios?
+The study combines LoRA fine-tuning of Qwen2.5-1.5B and 3B on one RTX 4070 12GB with data ablations, within-request position changes, and interventions on hidden states.
 
-## How did two balanced datasets produce a biased mix?
+## Research questions
+
+- **RQ1 · Supervision** — How do request diversity and minimal pairs compare under the same supervision budget?
+- **RQ2 · Position** — Why can mixing two balanced datasets produce a shortcut based on tool order?
+- **RQ3 · Intervention** — How does reordering tools compare with increasing action-token loss weights?
+- **RQ4 · Mechanism** — Can a hidden-state intervention restore clarification without disrupting valid calls?
+- **RQ5 · Stability** — Do the benefits of data repair generalize across training seeds and new scenarios?
+
+## Key findings
+
+### 1. How did two balanced datasets produce a biased mix?
 
 S1 uses distinct requests for the three conditions. S2 builds three contrasting cases around each parent request. In each dataset the target tool appeared 30 times in each of four positions across 120 missing-argument examples. The mixing code used the parity of a unit index to select the source and the same index to assign tool positions. Together these rules produced **[0, 60, 0, 60]**.
 
@@ -43,17 +48,31 @@ A group passes only when all three conditions pass strict scoring, including sim
 
 ![Group accuracy and missing-argument accuracy by position as training bias increases and reverses](reports/figures/fig1_bias_strength_curve.svg)
 
-## Which interventions helped?
+### 2. Data repair and loss weighting
 
-### Data repair and loss weighting
+These runs use matched seeds 17 and 42. Reweighting kept the biased order and multiplied the cross-entropy weight of action tokens by eight.
 
-For matched seeds 17 and 42, the original mix scored 60.0% on the main test. Giving action tokens eight times the loss weight raised the score to 73.0%. PosOnly with uniform weighting reached 90.0%, **17.0 points above the weighted run**. [Loss ablations](reports/v2_report.md)
+| Recipe | Action weight | Main group accuracy | Missing-argument accuracy |
+|---|---:|---:|---:|
+| S-Mix-Original | 1× | 60.0% | 64.0% |
+| S-Mix-Original | 8× | 73.0% | 79.0% |
+| S-Mix-PosOnly | 1× | 90.0% | 94.0% |
 
-### Perfect validation accuracy can hide failures
+PosOnly scored **17.0 percentage points** above the weighted run. Its 90.0% here averages two seeds, while the 89.00% above averages five. [Loss ablations](reports/v2_report.md)
 
-The five Balanced runs passed 62, 65, 68, 63, and 42 groups on Ortho V3. The last run (seed 2026) passed all 40 validation groups but only 44 of 72 missing-argument cases on Ortho V3. In 27 of its 28 failures, it attempted to call the correct tool, three times with an empty string. Changing tool order flipped the verdict on 17 requests. [Seed analysis](reports/v3_m0_1_anomaly_diagnosis.md)
+### 3. Perfect validation accuracy can hide failures
 
-### The cost of making the model ask for clarification
+| Seed | Dev | Ortho V3 | Ortho V3 missing-argument accuracy |
+|---:|---:|---:|---:|
+| 17 | 92.50% | 86.11% | 95.83% |
+| 42 | 100.00% | 90.28% | 100.00% |
+| 73 | 95.00% | 94.44% | 98.61% |
+| 101 | 95.00% | 87.50% | 94.44% |
+| 2026 | 100.00% | 58.33% | 61.11% |
+
+All five runs used Balanced data. Seeds 42 and 2026 passed all 40 validation groups, yet seed 2026 passed only 42 of 72 Ortho V3 groups. In 27 of its 28 missing-argument failures, it attempted to call the correct tool, three times with an empty string. [Seed analysis](reports/v3_m0_1_anomaly_diagnosis.md)
+
+### 4. The cost of making the model ask for clarification
 
 A direction fitted on validation data was used to patch one component of the hidden state. For the same request, the second-position run supplied that component to the first-position run. On the original mix, this recovered 96.6% and 100.0% of position-sensitive failures across two seeds. Adding the mean shift to all inputs also made the model ask for clarification on some complete requests. Recovery alone cannot establish that the direction encodes position exclusively.
 
@@ -61,11 +80,52 @@ This probe measures the **three-way decision at the first action token**. It doe
 
 ![Recovery and regression from subspace projection and additive steering across ranks](reports/figures/fig_v3_m1_2_subspace_rank_k.svg)
 
-## Methods and scope
+## Experimental methods
 
-- **Training** — BF16 LoRA on Qwen2.5-1.5B and 3B-Instruct using one RTX 4070 12GB. The core recipe comparison used 360 examples and 6,175 supervised tokens per epoch for five epochs.
-- **Evaluation** — The [strict scorer](src/toolfit/scorer.py) checks format, action, tool, argument fields, values, and simulated execution. Outcomes are averaged across seeds per group before resampling paired swap blocks.
-- **Limits** — The tasks are single-turn simulations. All three test sets have been examined for errors. The interval above measures test sampling uncertainty conditional on the fitted models. It does not cover new training seeds or production deployments.
+| Module | Experimental design |
+|---|---|
+| Backbone | Qwen2.5-1.5B-Instruct / Qwen2.5-3B-Instruct |
+| Fine-tuning | BF16 LoRA SFT |
+| Data Construction | Original simulated tool calls and minimal pairs |
+| Training Objective | Cross-Entropy, Action Token Reweighting |
+| Controlled Experiments | Position Intervention, Reverse Bias, Fixed-Step Scaling |
+| Interpretability | Logit Lens, Activation Patching, PCA, Subspace Intervention |
+| Evaluation | [Strict structured scoring](src/toolfit/scorer.py) and simulated tool execution |
+| Statistics | Multi-Seed Evaluation, Paired Cluster Bootstrap |
+| Hardware | NVIDIA RTX 4070 12GB |
+
+The core comparison used 360 examples and 6,175 supervised tokens per epoch for five epochs. Outcomes were averaged across seeds per group before resampling paired swap blocks.
+
+## Failure case
+
+> 刚切换第 7 个窗口，这个编译作业究竟卡住了还是已经走完流程？
+>
+> I just switched to window 7. Is this build stuck, or has it finished?
+
+**Original mix · S-Mix-Original**
+
+```json
+{
+  "action": "call",
+  "tool": "get_build_status",
+  "arguments": {
+    "task_id": "7"
+  }
+}
+```
+
+**After retraining with reordered tools · S-Mix-PosOnly**
+
+```json
+{
+  "action": "clarify",
+  "field": "task_id"
+}
+```
+
+Both runs used seed 17 and were tested with the tool in first position. The original model used the window number as a build ID. PosOnly asked for the missing ID. In a separate check, moving the tool to second position at inference time also fixed this example with the original weights.
+
+[Source sample](data/v1/test_main.jsonl) · `test_id_blk_000_ga_missing_arg`
 
 ## Research reports
 
@@ -79,12 +139,22 @@ This probe measures the **three-way decision at the first action token**. It doe
 
 ## Quick verification
 
-With [uv](https://docs.astral.sh/uv/) installed, run these commands from the repository root to verify the main report tables and 13 paired bootstrap contrasts from the public snapshot. No GPU or model weights are required.
+Install [uv](https://docs.astral.sh/uv/) to run the public tests and recompute 13 paired bootstrap contrasts from the snapshot without a GPU or model weights.
 
 ```bash
+git clone https://github.com/fengqing2333/ToolFit.git
+cd ToolFit
 uv python install 3.11
 uv sync --locked --dev
+uv run pytest -q -m "not requires_tokenizer and not requires_runs"
 uv run python scripts/build_v2_public_artifacts.py --verify-report --verify-bootstraps
 ```
 
 [Reproducibility guide](docs/REPRODUCIBILITY.md) · [Review packet](docs/natgen_v2_full_review_packet.md) · [Human review log](data/v2/p6/human_review_log.json)
+
+## Limitations
+
+- The tasks are single-turn simulations. Multi-turn production workflows remain untested.
+- The training comparison covers two Qwen2.5 model sizes. Results may differ across model families.
+- All three test sets have informed error analysis. Paired intervals measure test sampling uncertainty conditional on the fitted models, excluding variation from retraining.
+- Hidden-state interventions are exploratory. Recovering the action decision guarantees neither a valid full call nor a uniquely positional representation.
