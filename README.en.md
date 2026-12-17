@@ -2,31 +2,63 @@
 
 # ToolFit
 
-**Data Quality, Positional Shortcuts, and Post-Training Robustness in Chinese Tool Calling**
+**LLM Post-Training and Evaluation for Reliable Tool Calling**
 
-[简体中文](README.md) · English · [Findings](#key-findings) · [Methods](#experimental-methods) · [Reports](#research-reports)
+`PyTorch` · `Qwen2.5` · `BF16 LoRA` · `SFT` · `Mechanistic Interpretability`
 
-`Qwen2.5` · `LoRA` · `SFT` · `Mechanistic Interpretability` · `PyTorch`
+[简体中文](README.md) · English · [Implementation](#implementation) · [Results](#results) · [Quick start](#quick-start)
 
 </div>
 
-## Overview
+## Project overview
 
-**Why does a model pick the right tool and invent its argument?** In a build query, a model took the window number 7 as a build ID. Moving the same tool from first to second made it ask for the ID instead.
+ToolFit is a Chinese tool-calling project that combines synthetic data generation, LoRA fine-tuning, simulated execution, and error analysis on one RTX 4070 12GB. The model chooses among three actions. It should call a tool when the request is complete (`call`), ask for a missing argument (`clarify`), or report that no suitable tool is available (`unavailable`).
 
-ToolFit uses original Chinese simulations to study three decisions. A model should call a tool when the request is complete (`call`), ask for a missing argument (`clarify`), or report that the required tool is absent (`unavailable`).
+**Why did the model use window number 7 as a build ID?** Investigating [failures like this one](#failure-case) by reordering tools exposed a positional bias in the training data. Keeping all 360 requests and answers fixed and changing only tool order before retraining raised the 1.5B model’s strict group accuracy from **60% to 89%** across five seeds.
 
-The study combines LoRA fine-tuning of Qwen2.5-1.5B and 3B on one RTX 4070 12GB with data ablations, within-request position changes, and interventions on hidden states.
+## Architecture
 
-## Research questions
+```mermaid
+flowchart TD
+    A[Simulated scenarios and tools] --> B[Build three decision conditions]
+    B --> C[Check leakage, tool positions and target alignment]
+    C --> D[Qwen2.5 · BF16 LoRA fine-tuning]
+    D --> E[Generate predictions and execute mock calls]
+    D --> F[Reorder tools and intervene on hidden states]
+    E --> G[Score outputs and attribute errors]
+    F --> H[Measure action scores and position flips]
+    G --> I[Aggregate seeds and verify public results]
+    H --> I
+```
 
-- **RQ1 · Supervision** — How do request diversity and minimal pairs compare under the same supervision budget?
-- **RQ2 · Position** — Why can mixing two balanced datasets produce a shortcut based on tool order?
-- **RQ3 · Intervention** — How does reordering tools compare with increasing action-token loss weights?
-- **RQ4 · Mechanism** — Can a hidden-state intervention restore clarification without disrupting valid calls?
-- **RQ5 · Stability** — Do the benefits of data repair generalize across training seeds and new scenarios?
+## Implementation
 
-## Key findings
+| Module | Implementation | Source |
+|---|---|---|
+| Data construction | Derive three conditions from a request, swap out the target tool, and compare request diversity with minimal pairs | [Generator](src/toolfit/data_gen.py) · [Domains](src/toolfit/domains.py) |
+| Data auditing | Check split leakage, joint action and position distributions, and paired target token equality | [Positions](src/toolfit/position_study.py) · [Token alignment](src/toolfit/prompts.py) |
+| Training | Mask prompt and padding tokens, reweight action tokens, and normalize accumulated gradients by effective supervision weight | [Trainer and losses](src/toolfit/train.py) |
+| Evaluation | Check format, action, tool, argument fields, values, and execution results. Record the first failure stage | [Scorer](src/toolfit/scorer.py) · [Mock runtime](src/toolfit/mock_runtime.py) |
+| Interpretability | Reorder tools at fixed weights, track layerwise action scores, and measure recovery and regressions after residual and subspace interventions | [Layer probes](src/toolfit/mech_interp.py) · [Subspace interventions](src/toolfit/causal_subspace.py) |
+| Statistics | Average training seeds per group and resample related tool-swap examples together in paired comparisons | [Cluster bootstrap](src/toolfit/stats.py) |
+
+## Stack and experimental setup
+
+| Module | Experimental design |
+|---|---|
+| Backbone | Qwen2.5-1.5B-Instruct / Qwen2.5-3B-Instruct |
+| Fine-tuning | BF16 LoRA SFT |
+| Data Construction | Original simulated tool calls and minimal pairs |
+| Training Objective | Cross-Entropy, Action Token Reweighting |
+| Controlled Experiments | Position Intervention, Reverse Bias, Fixed-Step Scaling |
+| Interpretability | Logit Lens, Activation Patching, PCA, Subspace Intervention |
+| Evaluation | [Strict structured scoring](src/toolfit/scorer.py) and simulated tool execution |
+| Statistics | Multi-Seed Evaluation, Paired Cluster Bootstrap |
+| Hardware | NVIDIA RTX 4070 12GB |
+
+The core comparison used 360 examples and 6,175 supervised tokens per epoch for five epochs.
+
+## Results
 
 ### 1. How did two balanced datasets produce a biased mix?
 
@@ -80,22 +112,6 @@ This probe measures the **three-way decision at the first action token**. It doe
 
 ![Recovery and regression from subspace projection and additive steering across ranks](reports/figures/fig_v3_m1_2_subspace_rank_k.svg)
 
-## Experimental methods
-
-| Module | Experimental design |
-|---|---|
-| Backbone | Qwen2.5-1.5B-Instruct / Qwen2.5-3B-Instruct |
-| Fine-tuning | BF16 LoRA SFT |
-| Data Construction | Original simulated tool calls and minimal pairs |
-| Training Objective | Cross-Entropy, Action Token Reweighting |
-| Controlled Experiments | Position Intervention, Reverse Bias, Fixed-Step Scaling |
-| Interpretability | Logit Lens, Activation Patching, PCA, Subspace Intervention |
-| Evaluation | [Strict structured scoring](src/toolfit/scorer.py) and simulated tool execution |
-| Statistics | Multi-Seed Evaluation, Paired Cluster Bootstrap |
-| Hardware | NVIDIA RTX 4070 12GB |
-
-The core comparison used 360 examples and 6,175 supervised tokens per epoch for five epochs. Outcomes were averaged across seeds per group before resampling paired swap blocks.
-
 ## Failure case
 
 > 刚切换第 7 个窗口，这个编译作业究竟卡住了还是已经走完流程？
@@ -127,7 +143,7 @@ Both runs used seed 17 and were tested with the tool in first position. The orig
 
 [Source sample](data/v1/test_main.jsonl) · `test_id_blk_000_ga_missing_arg`
 
-## Research reports
+## Experiment reports
 
 | Topic | Evidence |
 |---|---|
@@ -137,7 +153,7 @@ Both runs used seed 17 and were tested with the tool in first position. The orig
 | [Seed sensitivity](reports/v3_m0_1_anomaly_diagnosis.md) | Within-request flips, fabricated arguments, and decision margins |
 | [Model internals](reports/v3_m1_report.md) | Residual projections, attention heads, and direct paths |
 
-## Quick verification
+## Quick start
 
 Install [uv](https://docs.astral.sh/uv/) to run the public tests and recompute 13 paired bootstrap contrasts from the snapshot without a GPU or model weights.
 
@@ -151,10 +167,3 @@ uv run python scripts/build_v2_public_artifacts.py --verify-report --verify-boot
 ```
 
 [Reproducibility guide](docs/REPRODUCIBILITY.md) · [Review packet](docs/natgen_v2_full_review_packet.md) · [Human review log](data/v2/p6/human_review_log.json)
-
-## Limitations
-
-- The tasks are single-turn simulations. Multi-turn production workflows remain untested.
-- The training comparison covers two Qwen2.5 model sizes. Results may differ across model families.
-- All three test sets have informed error analysis. Paired intervals measure test sampling uncertainty conditional on the fitted models, excluding variation from retraining.
-- Hidden-state interventions are exploratory. Recovering the action decision guarantees neither a valid full call nor a uniquely positional representation.

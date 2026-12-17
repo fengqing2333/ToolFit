@@ -2,33 +2,65 @@
 
 # ToolFit
 
-**中文工具调用中的数据质量、位置捷径与后训练鲁棒性研究**
+**面向可靠工具调用的大模型后训练与评测**
 
-*Data Quality, Positional Shortcuts, and Post-Training Robustness in Chinese Tool Calling*
+*LLM Post-Training and Evaluation for Reliable Tool Calling*
 
-简体中文 · [English](README.en.md) · [核心发现](#核心研究发现) · [实验方法](#实验方法) · [研究报告](#研究报告)
+`PyTorch` · `Qwen2.5` · `BF16 LoRA` · `SFT` · `Mechanistic Interpretability`
 
-`Qwen2.5` · `LoRA` · `SFT` · `Mechanistic Interpretability` · `PyTorch`
+简体中文 · [English](README.en.md) · [技术实现](#核心技术实现) · [实验结果](#核心实验结果) · [快速开始](#快速开始)
 
 </div>
 
-## 研究简介
+## 项目介绍
 
-**为什么模型选对了工具，却编造了参数？** 在一次编译任务查询中，用户只提到了“第 7 个窗口”，模型却把 7 当成任务编号。把同一个工具从列表第一位移到第二位，模型就改为追问编号。
+ToolFit 是一个中文工具调用后训练与评测项目。它在单张 RTX 4070 12GB 上串联了模拟数据构造、LoRA 微调、工具执行评测和错误归因。模型根据请求和工具表选择动作。参数齐全时调用工具（`call`），缺参时追问（`clarify`），没有合适工具时说明无法调用（`unavailable`）。
 
-ToolFit 用原创中文模拟场景研究工具调用中的三种决策。当信息齐全时，模型应调用工具（`call`）。缺少必要参数时，应追问（`clarify`）。工具列表中缺少所需能力时，应明确说明无法调用（`unavailable`）。
+**用户只提到“第 7 个窗口”，模型为什么把 7 当成编译任务编号？** 从这类[误调用案例](#典型失败案例)出发，ToolFit 通过同题换序定位了训练数据中的位置偏差。保留 360 条训练请求和答案，仅调整工具排列后重新微调，1.5B 模型的主测整组通过率从 **60% 提升至 89%**（五种子均值）。
 
-实验在单张 RTX 4070 12GB 上微调 Qwen2.5-1.5B 和 3B，结合数据消融、同题位置干预与模型内部分析，研究工具顺序如何影响决策。
+## 项目架构
 
-## 核心研究问题
+```mermaid
+flowchart TD
+    A[原创业务场景与模拟工具] --> B[构造调用、缺参与缺工具样本]
+    B --> C[泄漏检测、位置分布与监督对齐检查]
+    C --> D[Qwen2.5 · BF16 LoRA 微调]
+    D --> E[生成预测与模拟执行]
+    D --> F[固定权重换序与内部状态干预]
+    E --> G[严格判分与错误归因]
+    F --> H[动作分数与位置翻转分析]
+    G --> I[多种子统计与公开结果复算]
+    H --> I
+```
 
-- **RQ1 · 数据组织**　监督预算相同时，扩大请求覆盖和构造最小对照样本各有什么效果？
-- **RQ2 · 位置捷径**　两份各自均衡的数据混合后，模型为什么会依赖工具顺序？
-- **RQ3 · 修复方法**　调整工具排列与提高动作损失权重，哪种方法更能减少误调用？
-- **RQ4 · 内部机制**　改变模型内部状态能否恢复追问判断？会不会误伤本应调用的请求？
-- **RQ5 · 训练稳定性**　修复数据后，不同随机种子在新场景中的表现是否一致？
+## 核心技术实现
 
-## 核心研究发现
+| 模块 | 实现内容 | 关键代码 |
+|---|---|---|
+| 数据构造 | 从同一请求派生三种条件，替换目标工具构造缺工具样本，比较请求覆盖与最小对照策略 | [样本生成](src/toolfit/data_gen.py) · [场景定义](src/toolfit/domains.py) |
+| 数据审计 | 检查跨集合泄漏、动作与工具位置的联合分布，以及配对样本的监督 token 是否一致 | [位置审计](src/toolfit/position_study.py) · [分词与对齐](src/toolfit/prompts.py) |
+| 模型训练 | 屏蔽提示词和填充位置，只对回答计算损失。支持动作 token 加权，按有效监督权重归一化累积梯度 | [训练与损失函数](src/toolfit/train.py) |
+| 工具调用评测 | 逐层检查格式、动作、工具、参数字段、参数值和执行结果，记录首次失败环节 | [判分器](src/toolfit/scorer.py) · [模拟执行](src/toolfit/mock_runtime.py) |
+| 机制分析 | 固定权重移动目标工具，跟踪各层动作分数，用残差替换和子空间投影检查恢复效果与副作用 | [层间读出](src/toolfit/mech_interp.py) · [子空间干预](src/toolfit/causal_subspace.py) |
+| 统计分析 | 按原题汇总多个训练种子的表现，再将互换工具的关联样本作为一个整体配对重采样 | [配对簇 Bootstrap](src/toolfit/stats.py) |
+
+## 技术栈与实验配置
+
+| 模块 | 实验设计 |
+|---|---|
+| Backbone | Qwen2.5-1.5B-Instruct / Qwen2.5-3B-Instruct |
+| Fine-tuning | BF16 LoRA SFT |
+| Data Construction | 原创模拟工具调用场景、最小对立样本 |
+| Training Objective | Cross-Entropy, Action Token Reweighting |
+| Controlled Experiments | Position Intervention, Reverse Bias, Fixed-Step Scaling |
+| Interpretability | Logit Lens, Activation Patching, PCA, Subspace Intervention |
+| Evaluation | [严格结构化判分](src/toolfit/scorer.py)、模拟工具执行 |
+| Statistics | Multi-Seed Evaluation, Paired Cluster Bootstrap |
+| Hardware | NVIDIA RTX 4070 12GB |
+
+核心配方对照每轮使用 360 条样本、6,175 个监督 token，训练 5 轮。
+
+## 核心实验结果
 
 ### 1. 两份均衡的数据，混合后为什么失衡？
 
@@ -82,22 +114,6 @@ S1 用不同请求覆盖三种决策，S2 围绕同一请求构造三个对照�
 
 ![不同维数的子空间投影与加性干预对错误恢复和正确样本退化的影响](reports/figures/fig_v3_m1_2_subspace_rank_k.svg)
 
-## 实验方法
-
-| 模块 | 实验设计 |
-|---|---|
-| Backbone | Qwen2.5-1.5B-Instruct / Qwen2.5-3B-Instruct |
-| Fine-tuning | BF16 LoRA SFT |
-| Data Construction | 原创模拟工具调用场景、最小对立样本 |
-| Training Objective | Cross-Entropy, Action Token Reweighting |
-| Controlled Experiments | Position Intervention, Reverse Bias, Fixed-Step Scaling |
-| Interpretability | Logit Lens, Activation Patching, PCA, Subspace Intervention |
-| Evaluation | [严格结构化判分](src/toolfit/scorer.py)、模拟工具执行 |
-| Statistics | Multi-Seed Evaluation, Paired Cluster Bootstrap |
-| Hardware | NVIDIA RTX 4070 12GB |
-
-核心配方对照每轮使用 360 条样本、6,175 个监督 token，训练 5 轮。评测时先按原题汇总种子表现，再按互换块配对重采样，避免重复计算测试样本。
-
 ## 典型失败案例
 
 > 刚切换第 7 个窗口，这个编译作业究竟卡住了还是已经走完流程？
@@ -127,7 +143,7 @@ S1 用不同请求覆盖三种决策，S2 围绕同一请求构造三个对照�
 
 [原始样本](data/v1/test_main.jsonl) · `test_id_blk_000_ga_missing_arg`
 
-## 研究报告
+## 实验报告
 
 | 主题 | 实验与证据 |
 |---|---|
@@ -137,7 +153,7 @@ S1 用不同请求覆盖三种决策，S2 围绕同一请求构造三个对照�
 | [训练种子敏感性](reports/v3_m0_1_anomaly_diagnosis.md) | 逐题位置翻转、编造来源与决策裕度 |
 | [模型内部机制](reports/v3_m1_report.md) | 残差投影、注意力头与直接路径 |
 
-## 快速复现
+## 快速开始
 
 安装 [uv](https://docs.astral.sh/uv/) 后即可运行公开测试，并从快照复算主报告的 13 项配对 Bootstrap 结果。无需 GPU 或模型权重。
 
@@ -151,10 +167,3 @@ uv run python scripts/build_v2_public_artifacts.py --verify-report --verify-boot
 ```
 
 [完整复现指南](docs/REPRODUCIBILITY.md) · [人工审核材料](docs/natgen_v2_full_review_packet.md) · [签审记录](data/v2/p6/human_review_log.json)
-
-## 研究局限
-
-- 实验使用原创单轮模拟请求，尚未验证真实业务中的多轮工具调用。
-- 训练对照覆盖 Qwen2.5 的两个模型规模，跨模型家族的效果仍需验证。
-- 三个测试集均已用于误差分析。配对置信区间反映给定训练运行下的测试抽样波动，无法覆盖重新训练的全部不确定性。
-- 内部状态干预属于探索性分析。动作判断恢复不代表完整调用成功，也不能单独证明模型学到了独立的位置方向。
