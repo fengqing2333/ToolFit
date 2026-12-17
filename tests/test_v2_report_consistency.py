@@ -114,7 +114,25 @@ def test_v2_report_auto_tables_exact_match_and_key_prose_numbers() -> None:
     readme_en_text = readme_en_path.read_text(encoding="utf-8")
     assert "README.en.md" in readme_text and "README.md" in readme_en_text
 
-    shared_tokens = ("96.50 ± 2.12%", "70.00 ± 3.49%", "91.83%", "11.11%", "58.82%", "results_v2_public.json", "natgen_v2_full_review_packet.md")
+    # Compare each recipe's three scores in order, not isolated numbers anywhere on the page.
+    ortho = json.loads((PUBLIC_JSON.parent / "results_v3_m0_ortho_public.json").read_text(encoding="utf-8"))
+    recipes = {
+        "S1": "s1", "S2": "s2", "S-Mix-Original": "smix_orig",
+        "S-Mix-PosOnly": "smix_posonly", "S-Mix-Balanced": "smix_balanced",
+    }
+    for label, key in recipes.items():
+        core = snap["p6_multiseed_and_natgen"]["core_5seed"][key]
+        scores = (
+            core["test_main_group_strict"]["mean"],
+            core["natgen_v2_group_strict"]["mean"],
+            ortho["lora_1_5b_5seed_agg"][key]["overall_group_strict_pass_rate"]["mean"],
+        )
+        row = "| " + " | ".join([label, *(f"{score:.2%}" for score in scores)]) + " |"
+        for page in (readme_text, readme_en_text):
+            assert row in page.splitlines(), f"Missing or inaccurate README result: {row}"
+
+    shared_tokens = ("results_v2_public.json", "results_v3_m0_ortho_public.json", "natgen_v2_full_review_packet.md",
+                     "docs/REPRODUCIBILITY.md", "reports/v3_m1_report.md")
     for token in shared_tokens:
         assert token in readme_text, f"README.md missing audited token {token!r}"
         assert token in readme_en_text, f"README.en.md missing audited token {token!r}"
