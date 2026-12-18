@@ -42,7 +42,7 @@ Keeping model weights, user requests, tool sets, descriptions, and gold answers 
 
 $$\text{Decision Margin}(x) = \log P(y_{\mathrm{clarify}}\mid x,\mathrm{prefix}) - \log P(y_{\mathrm{call}}\mid x,\mathrm{prefix})$$
 
-Moving only the target tool from `pos_2` to `pos_1` drops `S-Mix-Original` (2-seed `[17,42]`) from **`94.0%`** (`margin = +4.78`) to **`4.5%`** (`margin = -3.86`), with **`91.0%`** strict cross-position flips (`odd_13 - even_24 = -52.8 pp`). Meanwhile `S1`, `S2`, `PosOnly`, and `Balanced` remain flat at `94%–99.5%` across all 4 slots.
+Moving only the target tool from `pos_2` to `pos_1` drops `S-Mix-Original` (2-seed `[17,42]`) from **`94.0%`** (`margin = +4.78`) to **`4.5%`** (`margin = -3.86`), with **`91.0%`** strict cross-position flips (`odd_13 - even_24 = -52.8 pp`). Meanwhile the other four recipes stay flat across all 4 slots (2-seed means, slot 1–4): `S1` 99.0/99.0/97.5/97.0%, `S2` 92.0/91.5/92.0/91.0%, `PosOnly` 92.5/94.5/94.5/95.0%, `Balanced` 97.5/99.5/98.5/97.5% — an overall range of **91.0%–99.5%** (erratum: an earlier revision of this section misstated the lower bound as 94%; the true minimum is `S2` at 91.0% in slot 4; see `runs/v2_m2_1_pos/v2_m2_1_summary.json`).
 
 ## How much does changing order alone recover?
 
@@ -113,7 +113,7 @@ Using step-level effective weight denominator $W_{\mathcal{B}} = \sum_{i \in \ma
 
 $$\mathcal{L}_{\text{weighted}}(\mathcal{B}) = \frac{1}{W_{\mathcal{B}}} \sum_{g=1}^{G} \sum_{i \in \mathcal{B}_g} \sum_{t \in \mathcal{V}_i} w_{i,t} \cdot \ell_{i,t}, \qquad \ell_{i,t} = -\log p_\theta(y_{i,t+1} \mid y_{i,\le t})$$
 
-Note that while total supervised token count stays `30,875`, increasing $\alpha$ shifts the effective gradient weight share of action tokens (`~8.5% -> 42.5%` at `full_action w=8`).
+Total supervised tokens stay at `30,875`, of which `3,000` are action tokens; the weighted effective-weight sum is `51,875`. At `full_action w=8`, the action-token loss-weight share is `3,000/30,875 ≈ 9.72%` unweighted and `8×3,000/51,875 ≈ 46.27%` weighted over the whole run. Averaging the per-step shares arithmetically gives 46.56%–46.58% across runs — a different measure that should not be mixed with the whole-run share. Note that a loss-weight share is not the same as the empirical gradient-norm contribution share (erratum: an earlier revision misstated these as `~8.5% -> 42.5%`, and early personal notes wrongly called this share a gradient-contribution rate).
 
 <!-- AUTO_TABLE:p2_p6_weighted_loss:START -->
 | Dataset | Loss Method | Cohort | `test_main` Group | `callable` | `missing_arg` | `pos_1` MA | `13 - 24` Gap | Delta vs Uniform (`95% CI`) |

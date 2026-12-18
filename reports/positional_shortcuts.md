@@ -40,7 +40,7 @@ Original 按单元奇偶交替选取 S1 和 S2。单看任一来源，缺参目�
 
 $$\text{Decision Margin}(x) = \log P(y_{\mathrm{clarify}}\mid x,\mathrm{prefix}) - \log P(y_{\mathrm{call}}\mid x,\mathrm{prefix})$$
 
-种子 17、42 的 Original 从第 2 位移到第 1 位时，缺参通过率由 94.0% 降至 4.5%，裕度由 +4.78 降至 −3.86。跨位置严格翻转率为 91.0%，奇数位减偶数位为 −52.8 pp。S1、S2、PosOnly 和 Balanced 四个位置的通过率均在 94%–99.5%。
+种子 17、42 的 Original 从第 2 位移到第 1 位时，缺参通过率由 94.0% 降至 4.5%，裕度由 +4.78 降至 −3.86。跨位置严格翻转率为 91.0%，奇数位减偶数位为 −52.8 pp。其余四个配方的逐槽双种子均值为：S1 99.0/99.0/97.5/97.0%，S2 92.0/91.5/92.0/91.0%，PosOnly 92.5/94.5/94.5/95.0%，Balanced 97.5/99.5/98.5/97.5%，总体范围 91.0%–99.5%（勘误：本节早期版本误写为 94%–99.5%，下限实际由 S2 在第 4 槽的 91.0% 决定；原始记录见 `runs/v2_m2_1_pos/v2_m2_1_summary.json`）。
 
 ## 只修复位置，能恢复多少性能？
 
@@ -113,7 +113,7 @@ PosOnly 是判断位置影响的关键对照。Balanced 还改变了选源方式
 
 $$\mathcal{L}_{\text{weighted}}(\mathcal{B}) = \frac{1}{W_{\mathcal{B}}} \sum_{g=1}^{G} \sum_{i \in \mathcal{B}_g} \sum_{t \in \mathcal{V}_i} w_{i,t} \cdot \ell_{i,t}, \qquad \ell_{i,t} = -\log p_\theta(y_{i,t+1} \mid y_{i,\le t})$$
 
-监督 token 仍为 30,875 个。`full_action` 权重为 8 时，动作 token 的有效权重占比由约 8.5% 升至 42.5%。
+监督 token 仍为 30,875 个，其中动作 token 3,000 个，加权后总有效权重 51,875。`full_action` 权重为 8 时，动作 token 的损失权重占比全程为 3,000/30,875 ≈ 9.72%（未加权口径）升至 8×3,000/51,875 ≈ 46.27%（加权口径）。若按每个优化步的占比取算术均值，各次运行为 46.56%–46.58%，这是另一种口径，不应与全程占比混用。注意：损失权重占比不等于实际梯度范数贡献占比（勘误：本节早期版本误写为约 8.5% 升至 42.5%，且早期个人笔记曾把该占比称为梯度贡献率，均不正确）。
 
 <!-- AUTO_TABLE:p2_p6_weighted_loss:START -->
 | Dataset | Loss Method | Cohort | `test_main` Group | `callable` | `missing_arg` | `pos_1` MA | `13 - 24` Gap | Delta vs Uniform (`95% CI`) |
